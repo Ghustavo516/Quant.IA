@@ -1,0 +1,48 @@
+# IntelliJ
+.idea
+
+# Compiled class files
+*.class
+
+# Log files
+*.log
+
+# Maven wrapper and internal files
+.mvn/
+!mvnw
+!mvnw.cmd
+!.mvn/wrapper/
+!.mvn/wrapper/maven-wrapper.jar
+!.mvn/wrapper/maven-wrapper.properties
+
+#Maven target directories
+target/
+
+# Dependency reduced POM (em shade plugin)
+dependency-reduced-pom.xml
+
+# Build helpers
+release.properties
+buildNumber.properties
+
+# Annotation processing
+generated/
+
+# Environment / Temp
+*.tmp
+*.bak
+*.swp
+*.swo
+*.swn
+*.pid
+*.seed
+*.pid.lock
+
+# Arquivos de ambiente
+.env
+.env.*
+
+# Caches
+.cache/
+dist/
+build/

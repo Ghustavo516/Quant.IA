@@ -1,9 +1,848 @@
-openapi: 3.1.0
+openapi: 3.0.3
 info:
-  title: Title
-  description: Title
-  version: 1.0.0
+  title: DeepValue API
+  description: |
+    API de rastreamento e análise de preços de ativos financeiros.
+    
+    **Primeiro build cobre:**
+    - Cadastro e gestão de ativos monitorados
+    - Alertas de preço por ativo e usuário
+    - Consulta de preços históricos coletados
+  version: 0.0.1-SNAPSHOT
+  contact:
+    name: DeepValue
+
 servers:
-  - url: 'https'
+  - url: http://localhost:8080/api/v1
+    description: Local
+
+tags:
+  - name: Ativos
+    description: Cadastro e gestão de ativos financeiros monitorados
+  - name: Preços
+    description: Consulta de preços históricos coletados
+  - name: Alertas
+    description: Alertas de preço configurados por usuário
+
 paths:
-  
+
+  # ─────────────────────────────────────────
+  # ATIVOS
+  # ─────────────────────────────────────────
+
+  /ativos:
+    get:
+      tags: [Ativos]
+      summary: Lista todos os ativos cadastrados
+      operationId: listarAtivos
+      parameters:
+        - name: tipo
+          in: query
+          required: false
+          description: Filtra por tipo de ativo
+          schema:
+            $ref: '#/components/schemas/TipoAtivo'
+        - name: ativo
+          in: query
+          required: false
+          description: Filtra por status ativo/inativo
+          schema:
+            type: boolean
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Lista de ativos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageAtivoResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      tags: [Ativos]
+      summary: Cadastra um novo ativo para monitoramento
+      operationId: cadastrarAtivo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CadastrarAtivoRequest'
+      responses:
+        '201':
+          description: Ativo cadastrado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtivoResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /ativos/{ticker}:
+    get:
+      tags: [Ativos]
+      summary: Busca um ativo pelo ticker
+      operationId: buscarAtivoPorTicker
+      parameters:
+        - $ref: '#/components/parameters/Ticker'
+      responses:
+        '200':
+          description: Ativo encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtivoResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    put:
+      tags: [Ativos]
+      summary: Atualiza dados de um ativo
+      operationId: atualizarAtivo
+      parameters:
+        - $ref: '#/components/parameters/Ticker'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtualizarAtivoRequest'
+      responses:
+        '200':
+          description: Ativo atualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtivoResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      tags: [Ativos]
+      summary: Remove um ativo do monitoramento
+      operationId: removerAtivo
+      parameters:
+        - $ref: '#/components/parameters/Ticker'
+      responses:
+        '204':
+          description: Ativo removido com sucesso
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  # ─────────────────────────────────────────
+  # PREÇOS HISTÓRICOS
+  # ─────────────────────────────────────────
+
+  /ativos/{ticker}/precos:
+    get:
+      tags: [Preços]
+      summary: Consulta o histórico de preços de um ativo
+      operationId: consultarPrecos
+      parameters:
+        - $ref: '#/components/parameters/Ticker'
+        - name: dataInicio
+          in: query
+          required: false
+          description: "Data inicial do período (formato: yyyy-MM-dd)"
+          schema:
+            type: string
+            format: date
+            example: "2024-01-01"
+        - name: dataFim
+          in: query
+          required: false
+          description: "Data final do período (formato: yyyy-MM-dd)"
+          schema:
+            type: string
+            format: date
+            example: "2024-12-31"
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Histórico de preços
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagePrecoResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /ativos/{ticker}/precos/ultimo:
+    get:
+      tags: [Preços]
+      summary: Retorna o último preço coletado do ativo
+      operationId: consultarUltimoPreco
+      parameters:
+        - $ref: '#/components/parameters/Ticker'
+      responses:
+        '200':
+          description: Último preço coletado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrecoResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /ativos/{ticker}/precos/resumo:
+    get:
+      tags: [Preços]
+      summary: Retorna resumo estatístico de preços (min, max, média, variação)
+      operationId: consultarResumoPrecos
+      parameters:
+        - $ref: '#/components/parameters/Ticker'
+        - name: periodo
+          in: query
+          required: false
+          description: Período de análise em dias (padrão 30)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 365
+            default: 30
+            example: 30
+      responses:
+        '200':
+          description: Resumo estatístico do período
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumoPrecoResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  # ─────────────────────────────────────────
+  # ALERTAS
+  # ─────────────────────────────────────────
+
+  /alertas:
+    get:
+      tags: [Alertas]
+      summary: Lista todos os alertas cadastrados
+      operationId: listarAlertas
+      parameters:
+        - name: ticker
+          in: query
+          required: false
+          description: Filtra alertas por ticker
+          schema:
+            type: string
+            example: PETR4
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/StatusAlerta'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Lista de alertas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageAlertaResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      tags: [Alertas]
+      summary: Cria um novo alerta de preço
+      operationId: criarAlerta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarAlertaRequest'
+      responses:
+        '201':
+          description: Alerta criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlertaResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          description: Ticker não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroResponse'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /alertas/{alertaId}:
+    get:
+      tags: [Alertas]
+      summary: Busca um alerta pelo ID
+      operationId: buscarAlertaPorId
+      parameters:
+        - $ref: '#/components/parameters/AlertaId'
+      responses:
+        '200':
+          description: Alerta encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlertaResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    put:
+      tags: [Alertas]
+      summary: Atualiza o preço-alvo ou canal de notificação de um alerta
+      operationId: atualizarAlerta
+      parameters:
+        - $ref: '#/components/parameters/AlertaId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtualizarAlertaRequest'
+      responses:
+        '200':
+          description: Alerta atualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlertaResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      tags: [Alertas]
+      summary: Remove um alerta
+      operationId: removerAlerta
+      parameters:
+        - $ref: '#/components/parameters/AlertaId'
+      responses:
+        '204':
+          description: Alerta removido com sucesso
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /alertas/{alertaId}/pausar:
+    patch:
+      tags: [Alertas]
+      summary: Pausa um alerta ativo temporariamente
+      operationId: pausarAlerta
+      parameters:
+        - $ref: '#/components/parameters/AlertaId'
+      responses:
+        '200':
+          description: Alerta pausado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlertaResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Alerta já está pausado ou disparado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroResponse'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /alertas/{alertaId}/reativar:
+    patch:
+      tags: [Alertas]
+      summary: Reativa um alerta pausado
+      operationId: reativarAlerta
+      parameters:
+        - $ref: '#/components/parameters/AlertaId'
+      responses:
+        '200':
+          description: Alerta reativado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlertaResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Alerta já está ativo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroResponse'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+# ─────────────────────────────────────────
+# COMPONENTS
+# ─────────────────────────────────────────
+
+components:
+
+  parameters:
+    Ticker:
+      name: ticker
+      in: path
+      required: true
+      description: "Código do ativo (ex: PETR4, BTC, AAPL)"
+      schema:
+        type: string
+        example: PETR4
+
+    AlertaId:
+      name: alertaId
+      in: path
+      required: true
+      description: ID único do alerta
+      schema:
+        type: integer
+        format: int64
+        example: 1
+
+    Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        default: 0
+        minimum: 0
+
+    Size:
+      name: size
+      in: query
+      required: false
+      schema:
+        type: integer
+        default: 20
+        minimum: 1
+        maximum: 100
+
+  schemas:
+
+    # ── Enums ──────────────────────────────
+
+    TipoAtivo:
+      type: string
+      enum:
+        - ACAO_BR
+        - FII
+        - ACAO_INT
+        - CRIPTO
+      description: |
+        - ACAO_BR: Ação brasileira (B3)
+        - FII: Fundo de Investimento Imobiliário
+        - ACAO_INT: Ação internacional
+        - CRIPTO: Criptomoeda
+
+    TipoAlerta:
+      type: string
+      enum:
+        - PRECO_ABAIXO
+        - PRECO_ACIMA
+      description: |
+        - PRECO_ABAIXO: Dispara quando o preço cai abaixo do valor alvo (oportunidade de compra)
+        - PRECO_ACIMA: Dispara quando o preço sobe acima do valor alvo
+
+    StatusAlerta:
+      type: string
+      enum:
+        - ATIVO
+        - PAUSADO
+        - DISPARADO
+      description: |
+        - ATIVO: Monitorando
+        - PAUSADO: Temporariamente desativado
+        - DISPARADO: Condição atingida, notificação enviada
+
+    CanalNotificacao:
+      type: string
+      enum:
+        - TELEGRAM
+        - EMAIL
+      description: Canal pelo qual o alerta será enviado
+
+    # ── Ativo ──────────────────────────────
+
+    CadastrarAtivoRequest:
+      type: object
+      required:
+        - ticker
+        - nome
+        - tipo
+      properties:
+        ticker:
+          type: string
+          minLength: 1
+          maxLength: 10
+          example: PETR4
+          description: Código de negociação do ativo
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Petrobras PN
+        tipo:
+          $ref: '#/components/schemas/TipoAtivo'
+        fonte:
+          type: string
+          maxLength: 50
+          example: brapi
+          description: Fonte de dados usada para coletar preços (brapi, yfinance, coingecko)
+
+    AtualizarAtivoRequest:
+      type: object
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Petrobras PN
+        ativo:
+          type: boolean
+          description: Ativa ou desativa o monitoramento do ativo
+          example: true
+        fonte:
+          type: string
+          maxLength: 50
+          example: brapi
+
+    AtivoResponse:
+      type: object
+      properties:
+        ticker:
+          type: string
+          example: PETR4
+        nome:
+          type: string
+          example: Petrobras PN
+        tipo:
+          $ref: '#/components/schemas/TipoAtivo'
+        fonte:
+          type: string
+          example: brapi
+        ativo:
+          type: boolean
+          example: true
+        criadoEm:
+          type: string
+          format: date-time
+          example: "2024-01-15T10:30:00"
+        atualizadoEm:
+          type: string
+          format: date-time
+          example: "2024-06-01T08:00:00"
+
+    PageAtivoResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtivoResponse'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+
+    # ── Preço ──────────────────────────────
+
+    PrecoResponse:
+      type: object
+      properties:
+        ticker:
+          type: string
+          example: PETR4
+        precoFechamento:
+          type: number
+          format: double
+          example: 38.75
+        precoAbertura:
+          type: number
+          format: double
+          example: 38.20
+        precoMaximo:
+          type: number
+          format: double
+          example: 39.10
+        precoMinimo:
+          type: number
+          format: double
+          example: 37.90
+        volume:
+          type: integer
+          format: int64
+          example: 15200000
+        dataReferencia:
+          type: string
+          format: date
+          example: "2024-06-28"
+        coletadoEm:
+          type: string
+          format: date-time
+          example: "2024-06-28T18:15:00"
+
+    ResumoPrecoResponse:
+      type: object
+      properties:
+        ticker:
+          type: string
+          example: PETR4
+        periodo:
+          type: integer
+          example: 30
+          description: Período analisado em dias
+        precoAtual:
+          type: number
+          format: double
+          example: 38.75
+        precoMinimo:
+          type: number
+          format: double
+          example: 35.40
+        precoMaximo:
+          type: number
+          format: double
+          example: 42.10
+        precoMedio:
+          type: number
+          format: double
+          example: 38.92
+        variacaoPercent:
+          type: number
+          format: double
+          example: -3.21
+          description: Variação percentual no período
+        sma20:
+          type: number
+          format: double
+          example: 39.10
+          description: Média móvel simples de 20 dias
+        abaixoDaMedia:
+          type: boolean
+          example: true
+          description: Indica se o preço atual está abaixo da SMA20 (possível oportunidade)
+        dataInicio:
+          type: string
+          format: date
+          example: "2024-05-29"
+        dataFim:
+          type: string
+          format: date
+          example: "2024-06-28"
+
+    PagePrecoResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/PrecoResponse'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+
+    # ── Alerta ─────────────────────────────
+
+    CriarAlertaRequest:
+      type: object
+      required:
+        - ticker
+        - tipoAlerta
+        - precoAlvo
+        - canalNotificacao
+        - destinatario
+      properties:
+        ticker:
+          type: string
+          example: PETR4
+        tipoAlerta:
+          $ref: '#/components/schemas/TipoAlerta'
+        precoAlvo:
+          type: number
+          format: double
+          minimum: 0.01
+          example: 35.00
+          description: Preço que dispara o alerta
+        canalNotificacao:
+          $ref: '#/components/schemas/CanalNotificacao'
+        destinatario:
+          type: string
+          maxLength: 150
+          example: "usuario@email.com"
+          description: E-mail ou chat ID do Telegram
+        observacao:
+          type: string
+          maxLength: 255
+          example: "PETR4 abaixo de 35 é oportunidade histórica"
+
+    AtualizarAlertaRequest:
+      type: object
+      properties:
+        precoAlvo:
+          type: number
+          format: double
+          minimum: 0.01
+          example: 33.00
+        canalNotificacao:
+          $ref: '#/components/schemas/CanalNotificacao'
+        destinatario:
+          type: string
+          maxLength: 150
+          example: "usuario@email.com"
+        observacao:
+          type: string
+          maxLength: 255
+
+    AlertaResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        ticker:
+          type: string
+          example: PETR4
+        tipoAlerta:
+          $ref: '#/components/schemas/TipoAlerta'
+        precoAlvo:
+          type: number
+          format: double
+          example: 35.00
+        precoAtualNoMomento:
+          type: number
+          format: double
+          example: 38.75
+          description: Preço do ativo no momento da consulta
+        canalNotificacao:
+          $ref: '#/components/schemas/CanalNotificacao'
+        destinatario:
+          type: string
+          example: "usuario@email.com"
+        status:
+          $ref: '#/components/schemas/StatusAlerta'
+        observacao:
+          type: string
+          example: "PETR4 abaixo de 35 é oportunidade histórica"
+        disparadoEm:
+          type: string
+          format: date-time
+          nullable: true
+          example: null
+          description: Data/hora em que o alerta foi disparado (null se ainda não disparou)
+        criadoEm:
+          type: string
+          format: date-time
+          example: "2024-01-15T10:30:00"
+
+    PageAlertaResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/AlertaResponse'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+
+    # ── Shared ─────────────────────────────
+
+    PageInfo:
+      type: object
+      properties:
+        number:
+          type: integer
+          example: 0
+        size:
+          type: integer
+          example: 20
+        totalElements:
+          type: integer
+          format: int64
+          example: 42
+        totalPages:
+          type: integer
+          example: 3
+
+    ErroResponse:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          example: "2024-06-28T10:30:00"
+        status:
+          type: integer
+          example: 404
+        erro:
+          type: string
+          example: "Not Found"
+        mensagem:
+          type: string
+          example: "Ativo com ticker PETR4 não encontrado"
+        path:
+          type: string
+          example: "/api/v1/ativos/PETR4"
+
+  responses:
+    BadRequest:
+      description: Requisição inválida — verifique os campos enviados
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErroResponse'
+
+    NotFound:
+      description: Recurso não encontrado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErroResponse'
+
+    Conflict:
+      description: Conflito — recurso já existe
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErroResponse'
+
+    InternalServerError:
+      description: Erro interno do servidor
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErroResponse'
