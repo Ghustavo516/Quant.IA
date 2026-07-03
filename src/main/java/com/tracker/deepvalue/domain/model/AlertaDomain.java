@@ -1,4 +1,4 @@
-package com.tracker.deepvalue.domain;
+package com.tracker.deepvalue.domain.model;
 
 import java.math.BigDecimal;
 
