@@ -18,6 +18,6 @@ public class CarteiraDocument {
 
     private String nome;
 
-    @ManyToOne()
+    @OneToMany(mappedBy = "carteira", fetch = FetchType.LAZY)
     private List<AlertaDocument> alertas;
 }

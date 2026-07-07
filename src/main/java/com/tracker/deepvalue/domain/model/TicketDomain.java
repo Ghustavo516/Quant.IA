@@ -1,12 +1,16 @@
 package com.tracker.deepvalue.domain.model;
 
+import com.tracker.deepvalue.domain.enums.CondicaoEnum;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.util.List;
 
+@Getter
+@Setter
 public class TicketDomain {
 
     private Long id;
     private String nome;
-//    private TipoEnum tipoEnum
-
     private List<HistoricoPrecoDomain> historicoPrecoDomains;
 }

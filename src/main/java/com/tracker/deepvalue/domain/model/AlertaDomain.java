@@ -1,13 +1,21 @@
 package com.tracker.deepvalue.domain.model;
 
-import java.math.BigDecimal;
+import com.tracker.deepvalue.domain.enums.CondicaoEnum;
+import com.tracker.deepvalue.domain.enums.StatusAlertaEnum;
+import lombok.Getter;
+import lombok.Setter;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+@Getter
+@Setter
 public class AlertaDomain {
 
     private Long id;
-    private CarteiraDomain carteiraDomain;
-    private TicketDomain ticketDomain;
+    private TicketDomain ativo;
     private BigDecimal precoAlvo;
-    private String condicao;
-    private String status;
+    private CondicaoEnum condicao;
+    private StatusAlertaEnum status;
+    private LocalDate dataCriacao;
 }
