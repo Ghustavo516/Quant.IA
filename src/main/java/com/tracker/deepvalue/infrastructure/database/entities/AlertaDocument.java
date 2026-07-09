@@ -4,7 +4,6 @@ import com.tracker.deepvalue.domain.enums.CondicaoEnum;
 import com.tracker.deepvalue.domain.enums.StatusAlertaEnum;
 import jakarta.persistence.*;
 import lombok.Data;
-import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
@@ -22,11 +21,11 @@ public class AlertaDocument {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "carteira")
+    @JoinColumn(name = "carteira_id")
     private CarteiraDocument carteira;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "ticket")
+    @JoinColumn(name = "ticket_id")
     private TicketDocument ticket;
 
     private BigDecimal precoAlvo;

@@ -27,6 +27,7 @@
 		<lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
 		<org.jacoco.version>0.8.12</org.jacoco.version>
 		<spring-cloud.version>2025.1.0</spring-cloud.version>
+		<mysql-socket-factory-connector-j-8.version>1.14.1</mysql-socket-factory-connector-j-8.version>
 	</properties>
 
 	<dependencies>
@@ -54,7 +55,13 @@
 			<optional>true</optional>
 		</dependency>
 
-		<!-- MySQL and JPA -->
+		<dependency>
+			<groupId>com.google.cloud.sql</groupId>
+			<artifactId>mysql-socket-factory-connector-j-8</artifactId>
+			<version>${mysql-socket-factory-connector-j-8.version}</version>
+		</dependency>
+
+		<!--MySQL and JPA-->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-data-jpa</artifactId>
