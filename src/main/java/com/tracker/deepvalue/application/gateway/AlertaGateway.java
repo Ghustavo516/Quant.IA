@@ -13,7 +13,7 @@ public interface AlertaGateway {
 
     Page<AlertaDomain> findAll(AlertaFilter filter, Pageable pageable);
 
-    void save(AlertaDomain alertaDomain);
+    AlertaDomain saveOrUpdate(AlertaDomain alertaDomain);
 
     void delete(AlertaDomain alertaDomain);
 }

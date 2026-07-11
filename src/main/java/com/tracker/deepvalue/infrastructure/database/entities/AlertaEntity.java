@@ -14,7 +14,7 @@ import java.time.LocalDate;
 @Entity
 @Table(name = "alerta")
 @EntityListeners(AuditingEntityListener.class)
-public class AlertaDocument {
+public class AlertaEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -22,11 +22,11 @@ public class AlertaDocument {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "carteira_id")
-    private CarteiraDocument carteira;
+    private CarteiraEntity carteira;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ticket_id")
-    private TicketDocument ticket;
+    private TicketEntity ticket;
 
     private BigDecimal precoAlvo;
 

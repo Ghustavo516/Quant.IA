@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "historico_ticket")
 @EntityListeners(AuditingEntityListener.class)
-public class HistoricoPrecoDocument {
+public class HistoricoPrecoEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -19,7 +19,7 @@ public class HistoricoPrecoDocument {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ticket_id")
-    private TicketDocument ticket;
+    private TicketEntity ticket;
 
     private BigDecimal valor;
 
