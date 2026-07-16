@@ -13,7 +13,7 @@ tags:
     description: Operações de criação, consulta e encerramento de carteira de investimentos
   - name: Alerta
     description: Operações de criação, consulta, atualização de status e remoção de alertas de preço
-  - name: Ativo
+  - name: Ticket
     description: Operações de cadastro e consulta de ativos (tickers) e seu histórico de preço
 
 paths:
@@ -188,10 +188,10 @@ paths:
         '404':
           description: Alerta não encontrado
 
-  /ativos:
+  /ticket:
     post:
       tags:
-        - Ativo
+        - Ticket
       summary: Cadastrar novo ativo (ticker)
       operationId: cadastrarAtivo
       requestBody:
@@ -199,20 +199,20 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CriarAtivoRequest'
+              $ref: '#/components/schemas/TicketRequest'
       responses:
         '201':
           description: Ativo cadastrado com sucesso
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AtivoResponse'
+                $ref: '#/components/schemas/TicketResponse'
         '409':
           description: Ativo já cadastrado
 
     get:
       tags:
-        - Ativo
+        - Ticket
       summary: Listar ativos cadastrados
       operationId: listarAtivos
       parameters:
@@ -231,12 +231,12 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/AtivoResponse'
+                  $ref: '#/components/schemas/TicketResponse'
 
-  /ativos/{idAtivo}:
+  /ticket/{idAtivo}:
     get:
       tags:
-        - Ativo
+        - Ticket
       summary: Consultar ativo por ID
       operationId: consultarAtivoPorId
       parameters:
@@ -247,14 +247,14 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AtivoResponse'
+                $ref: '#/components/schemas/TicketResumoResponse'
         '404':
           description: Ativo não encontrado
 
-  /ativos/{idAtivo}/historico-preco:
+  /ticket/{idAtivo}/historico-preco:
     get:
       tags:
-        - Ativo
+        - Ticket
       summary: Consultar histórico de preços de um ativo
       operationId: consultarHistoricoPreco
       parameters:
@@ -424,7 +424,7 @@ components:
           format: int64
           example: 1
         ativo:
-          $ref: '#/components/schemas/AtivoResumoResponse'
+          $ref: '#/components/schemas/TicketResponse'
         precoAlvo:
           type: number
           format: double
@@ -440,7 +440,7 @@ components:
 
     # ---------- Ativo / Ticker ----------
 
-    CriarAtivoRequest:
+    TicketRequest:
       type: object
       required:
         - nome
@@ -450,9 +450,8 @@ components:
           description: Código do ativo na bolsa
           example: BBSE3
 
-    AtivoResumoResponse:
+    TicketResponse:
       type: object
-      description: Representação resumida do ativo, usada dentro de outros schemas
       properties:
         id:
           type: integer
@@ -462,7 +461,7 @@ components:
           type: string
           example: BBSE3
 
-    AtivoResponse:
+    TicketResumoResponse:
       type: object
       properties:
         id:

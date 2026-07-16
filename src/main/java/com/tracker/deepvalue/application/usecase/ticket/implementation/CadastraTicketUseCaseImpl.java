@@ -14,6 +14,6 @@ public class CadastraTicketUseCaseImpl implements CadastraTicketUseCase {
 
     @Override
     public void cadastraTicket(TicketDomain domain) {
-
+        ticketDomainService.cadastraOuAtualizaTicket(domain);
     }
 }

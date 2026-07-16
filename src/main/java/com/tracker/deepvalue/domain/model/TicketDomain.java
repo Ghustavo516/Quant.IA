@@ -12,5 +12,7 @@ public class TicketDomain {
 
     private Long id;
     private String nome;
-    private List<HistoricoPrecoDomain> historicoPrecoDomains;
+
+    //todo: verificar se vou continuar com essa lista
+//    private List<HistoricoPrecoDomain> historicoPrecoDomains;
 }

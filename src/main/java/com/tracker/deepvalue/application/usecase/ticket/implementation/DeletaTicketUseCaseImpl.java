@@ -13,6 +13,6 @@ public class DeletaTicketUseCaseImpl implements DeletaTicketUseCase {
 
     @Override
     public void deletaTicket(Long id) {
-
+        ticketDomainService.deletaTicket(id);
     }
 }

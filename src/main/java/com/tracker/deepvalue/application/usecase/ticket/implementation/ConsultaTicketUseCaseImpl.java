@@ -16,6 +16,6 @@ public class ConsultaTicketUseCaseImpl implements ConsultaTicketUseCase {
 
     @Override
     public Optional<TicketDomain> consultaPorId(Long id) {
-        return Optional.empty();
+        return Optional.ofNullable(ticketDomainService.consultaPorId(id));
     }
 }
