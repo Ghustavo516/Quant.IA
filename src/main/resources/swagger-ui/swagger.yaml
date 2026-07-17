@@ -189,6 +189,21 @@ paths:
           description: Alerta não encontrado
 
   /ticket:
+    get:
+      tags:
+        - Ticket
+      summary: Listar ativos cadastrados
+      operationId: listarAtivos
+      responses:
+        '200':
+          description: Lista de ativos cadastrados
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TicketResponse'
+
     post:
       tags:
         - Ticket
@@ -210,29 +225,6 @@ paths:
         '409':
           description: Ativo já cadastrado
 
-    get:
-      tags:
-        - Ticket
-      summary: Listar ativos cadastrados
-      operationId: listarAtivos
-      parameters:
-        - name: nome
-          in: query
-          required: false
-          description: Filtra pelo código do ativo (ex. BBSE3)
-          schema:
-            type: string
-            example: BBSE3
-      responses:
-        '200':
-          description: Lista de ativos cadastrados
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/TicketResponse'
-
   /ticket/{idAtivo}:
     get:
       tags:
@@ -251,37 +243,65 @@ paths:
         '404':
           description: Ativo não encontrado
 
-  /ticket/{idAtivo}/historico-preco:
-    get:
+    put:
       tags:
         - Ticket
-      summary: Consultar histórico de preços de um ativo
-      operationId: consultarHistoricoPreco
+      summary: Atualiza tickets cadastrados
+      operationId: updateTickets
       parameters:
         - $ref: '#/components/parameters/IdAtivoPath'
-        - name: dataInicio
-          in: query
-          required: false
-          schema:
-            type: string
-            format: date-time
-        - name: dataFim
-          in: query
-          required: false
-          schema:
-            type: string
-            format: date-time
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketRequest'
       responses:
         '200':
-          description: Histórico de preços do ativo
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/HistoricoPrecoResponse'
-        '404':
-          description: Ativo não encontrado
+          description: Ticket atualizado com sucesso
+
+    delete:
+      tags:
+        - Ticket
+      summary: Deleta tickets cadastrados
+      operationId: deleteTickets
+      parameters:
+        - $ref: '#/components/parameters/IdAtivoPath'
+      responses:
+        '204':
+          description: Ticket removido
+
+#  /ticket/{idAtivo}/historico-preco:
+#    get:
+#      tags:
+#        - Ticket
+#      summary: Consultar histórico de preços de um ativo
+#      operationId: consultarHistoricoPreco
+#      parameters:
+#        - $ref: '#/components/parameters/IdAtivoPath'
+#        - name: dataInicio
+#          in: query
+#          required: false
+#          schema:
+#            type: string
+#            format: date-time
+#        - name: dataFim
+#          in: query
+#          required: false
+#          schema:
+#            type: string
+#            format: date-time
+#      responses:
+#        '200':
+#          description: Histórico de preços do ativo
+#          content:
+#            application/json:
+#              schema:
+#                type: array
+#                items:
+#                  $ref: '#/components/schemas/HistoricoPrecoResponse'
+#        '404':
+#          description: Ativo não encontrado
 
 components:
 
@@ -449,6 +469,16 @@ components:
           type: string
           description: Código do ativo na bolsa
           example: BBSE3
+
+    TicketUpdateRequest:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
 
     TicketResponse:
       type: object

@@ -1,20 +1,16 @@
 package com.tracker.deepvalue.application.gateway;
 
-import com.tracker.deepvalue.application.dto.TicketFilter;
 import com.tracker.deepvalue.domain.model.TicketDomain;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-
+import java.util.List;
 import java.util.Optional;
 
 public interface TicketGateway {
 
-    Optional<TicketDomain> findById(Long id);
+    Optional<TicketDomain> buscaTicket(Long id);
 
-    Page<TicketDomain> findAll(TicketFilter filter, Pageable pageable);
+    List<TicketDomain> buscaTodosTickets();
 
     TicketDomain saveOrUpdate(TicketDomain ticketDomain);
 
     void delete(TicketDomain ticketDomain);
-
 }

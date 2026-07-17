@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.OffsetDateTime;
 import java.util.List;
-import java.util.Optional;
 
 @Slf4j
 @RestController
@@ -25,19 +24,19 @@ public class TicketController implements TicketApi {
 
     private final CadastraTicketUseCase cadastraTicketUseCase;
     private final ConsultaTicketUseCase consultaTicketUseCase;
-    private final ConsultaTicketPorDataReferenciaUseCase consultaTicketPorDataReferenciaUseCase;
+    private final ConsultaAllTicketsUseCase consultaAllTicketsUseCase;
     private final AtualizaTicketUseCase atualizaTicketUseCase;
     private final DeletaTicketUseCase deletaTicketUseCase;
 
 
     public TicketController(CadastraTicketUseCase cadastraTicketUseCase,
                             ConsultaTicketUseCase consultaTicketUseCase,
-                            ConsultaTicketPorDataReferenciaUseCase consultaTicketPorDataReferenciaUseCase,
+                            ConsultaAllTicketsUseCase consultaAllTicketsUseCase,
                             AtualizaTicketUseCase atualizaTicketUseCase,
                             DeletaTicketUseCase deletaTicketUseCase) {
         this.cadastraTicketUseCase = cadastraTicketUseCase;
         this.consultaTicketUseCase = consultaTicketUseCase;
-        this.consultaTicketPorDataReferenciaUseCase = consultaTicketPorDataReferenciaUseCase;
+        this.consultaAllTicketsUseCase = consultaAllTicketsUseCase;
         this.atualizaTicketUseCase = atualizaTicketUseCase;
         this.deletaTicketUseCase = deletaTicketUseCase;
     }
@@ -51,20 +50,27 @@ public class TicketController implements TicketApi {
 
     @Override
     public ResponseEntity<TicketResumoResponseDto> _consultarAtivoPorId(Long idTicket) {
-        Optional<TicketDomain> domain = consultaTicketUseCase.consultaPorId(idTicket);
+        TicketDomain domain = consultaTicketUseCase.consultaPorId(idTicket);
         TicketResumoResponseDto response = TicketPresenters.toTicketResumoResponseDto(domain);
         return ResponseEntity.ok(response);
     }
 
     @Override
-    public ResponseEntity<List<HistoricoPrecoResponseDto>> _consultarHistoricoPreco(Long idAtivo, OffsetDateTime dataInicio, OffsetDateTime dataFim) {
-        List<TicketDomain> ticketDomains = consultaTicketPorDataReferenciaUseCase.consultaTicketPorDataReferencia(idAtivo, dataInicio, dataFim);
-        List<HistoricoPrecoResponseDto> listTicketResponseDto = TicketPresenters.toListTicketResponseDto(ticketDomains);
-        return ResponseEntity.ok(listTicketResponseDto);
+    public ResponseEntity<List<TicketResponseDto>> _listarAtivos() {
+        List<TicketDomain> tickets = consultaAllTicketsUseCase.consusltaAllTickets();
+        List<TicketResponseDto> listResponseDto = TicketPresenters.toListTicketResponseDto(tickets);
+        return ResponseEntity.ok(listResponseDto);
     }
 
     @Override
-    public ResponseEntity<List<TicketResponseDto>> _listarAtivos(String nome) {
-        return null;
+    public ResponseEntity<Void> _updateTickets(Long idAtivo, TicketRequestDto ticketRequestDto) {
+        atualizaTicketUseCase.atualizaTicket(idAtivo, ticketRequestDto.getNome());
+        return ResponseEntity.status(HttpStatus.OK).build();
+    }
+
+    @Override
+    public ResponseEntity<Void> _deleteTickets(Long idAtivo) {
+        deletaTicketUseCase.deletaTicket(idAtivo);
+        return ResponseEntity.status(HttpStatus.OK).build();
     }
 }

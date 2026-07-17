@@ -18,11 +18,12 @@ public interface TicketDtoMappers {
     TicketDtoMappers INSTANCE = Mappers.getMapper(TicketDtoMappers.class);
 
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "ultimoPreco", ignore = true)
     TicketDomain toTicketDomain(TicketRequestDto ticketRequestDto);
 
     TicketResponseDto toTicketResponseDto(TicketDomain ticketDomain);
 
     TicketResumoResponseDto toTicketResumoResponseDto(TicketDomain ticketDomain);
 
-    List<HistoricoPrecoResponseDto> toListTicketResumoResponseDto(List<TicketDomain> ticketDomains);
+    List<TicketResponseDto> toListTicketResumoResponseDto(List<TicketDomain> ticketDomains);
 }

@@ -2,6 +2,7 @@ package com.tracker.deepvalue.domain.domainService;
 
 import com.tracker.deepvalue.domain.model.AlertaDomain;
 
+
 public interface AlertaDomainService {
 
     AlertaDomain consultaPorId(Long idAlerta);

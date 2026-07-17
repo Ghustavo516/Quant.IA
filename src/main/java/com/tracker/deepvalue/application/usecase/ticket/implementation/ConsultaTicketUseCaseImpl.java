@@ -3,9 +3,9 @@ package com.tracker.deepvalue.application.usecase.ticket.implementation;
 import com.tracker.deepvalue.application.usecase.ticket.ConsultaTicketUseCase;
 import com.tracker.deepvalue.domain.domainService.TicketDomainService;
 import com.tracker.deepvalue.domain.model.TicketDomain;
+import org.springframework.stereotype.Service;
 
-import java.util.Optional;
-
+@Service
 public class ConsultaTicketUseCaseImpl implements ConsultaTicketUseCase {
 
     private final TicketDomainService ticketDomainService;
@@ -15,7 +15,7 @@ public class ConsultaTicketUseCaseImpl implements ConsultaTicketUseCase {
     }
 
     @Override
-    public Optional<TicketDomain> consultaPorId(Long id) {
-        return Optional.ofNullable(ticketDomainService.consultaPorId(id));
+    public TicketDomain consultaPorId(Long id) {
+        return ticketDomainService.consultaPorId(id);
     }
 }

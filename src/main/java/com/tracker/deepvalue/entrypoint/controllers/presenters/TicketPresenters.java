@@ -23,7 +23,7 @@ public class TicketPresenters {
         return TicketDtoMappers.INSTANCE.toTicketResumoResponseDto(ticketDomain);
     }
 
-    public static List<HistoricoPrecoResponseDto> toListTicketResponseDto(List<TicketDomain> domains){
+    public static List<TicketResponseDto> toListTicketResponseDto(List<TicketDomain> domains){
         return TicketDtoMappers.INSTANCE.toListTicketResumoResponseDto(domains);
     }
 }
