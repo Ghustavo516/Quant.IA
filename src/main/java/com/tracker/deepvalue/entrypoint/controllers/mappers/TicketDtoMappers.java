@@ -18,7 +18,7 @@ public interface TicketDtoMappers {
     TicketDtoMappers INSTANCE = Mappers.getMapper(TicketDtoMappers.class);
 
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "ultimoPreco", ignore = true)
+    @Mapping(target = "precoAtual", ignore = true)
     TicketDomain toTicketDomain(TicketRequestDto ticketRequestDto);
 
     TicketResponseDto toTicketResponseDto(TicketDomain ticketDomain);

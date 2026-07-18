@@ -1,4 +1,4 @@
-package com.tracker.deepvalue.infrastructure.config.historico;
+package com.tracker.deepvalue.infrastructure.config.usecase.historico;
 
 import com.tracker.deepvalue.application.usecase.historico.implementation.CadastraHistoricoUseCaseImpl;
 import com.tracker.deepvalue.domain.domainService.HistoricoPrecoDomainService;

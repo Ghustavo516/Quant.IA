@@ -501,7 +501,7 @@ components:
         nome:
           type: string
           example: BBSE3
-        ultimoPreco:
+        precoAtual:
           type: number
           format: double
           example: 16.20

@@ -12,8 +12,5 @@ public class TicketDomain {
 
     private Long id;
     private String nome;
-    private BigDecimal ultimoPreco;
-
-    //todo: verificar se vou continuar com essa lista
-//    private List<HistoricoPrecoDomain> historicoPrecoDomains;
+    private BigDecimal precoAtual;
 }

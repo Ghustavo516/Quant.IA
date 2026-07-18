@@ -4,7 +4,7 @@ import com.tracker.deepvalue.domain.model.HistoricoPrecoDomain;
 
 import java.util.Optional;
 
-public interface HistoricoGateway {
+public interface HistoricoPrecoGateway {
 
     Optional<HistoricoPrecoDomain> findById(Long id);
 

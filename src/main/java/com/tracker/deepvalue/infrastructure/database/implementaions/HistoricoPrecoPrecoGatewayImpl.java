@@ -1,6 +1,6 @@
 package com.tracker.deepvalue.infrastructure.database.implementaions;
 
-import com.tracker.deepvalue.application.gateway.HistoricoGateway;
+import com.tracker.deepvalue.application.gateway.HistoricoPrecoGateway;
 import com.tracker.deepvalue.domain.model.HistoricoPrecoDomain;
 import com.tracker.deepvalue.infrastructure.database.entities.HistoricoPrecoEntity;
 import com.tracker.deepvalue.infrastructure.database.mappers.HistoricoPrecoEntityMapper;
@@ -12,7 +12,7 @@ import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-public class HistoricoGatewayImpl implements HistoricoGateway {
+public class HistoricoPrecoPrecoGatewayImpl implements HistoricoPrecoGateway {
 
     private final HistoricoPrecoRepository historicoPrecoRepository;
     private final HistoricoPrecoEntityMapper mapper = HistoricoPrecoEntityMapper.INSTANCE;

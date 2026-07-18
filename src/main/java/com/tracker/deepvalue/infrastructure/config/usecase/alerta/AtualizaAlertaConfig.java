@@ -1,4 +1,4 @@
-package com.tracker.deepvalue.infrastructure.config.alerta;
+package com.tracker.deepvalue.infrastructure.config.usecase.alerta;
 
 import com.tracker.deepvalue.application.usecase.alerta.implementation.AtualizaAlertaUseCaseImpl;
 import com.tracker.deepvalue.domain.domainService.AlertaDomainService;

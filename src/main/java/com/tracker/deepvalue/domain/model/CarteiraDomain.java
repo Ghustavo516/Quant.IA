@@ -11,5 +11,5 @@ public class CarteiraDomain {
 
     private Long id;
     private String nome;
-    private List<AlertaDomain> alertas;
+//    private List<AlertaDomain> alertas;
 }

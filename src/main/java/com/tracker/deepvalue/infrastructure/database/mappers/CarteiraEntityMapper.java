@@ -2,8 +2,11 @@ package com.tracker.deepvalue.infrastructure.database.mappers;
 
 import com.tracker.deepvalue.domain.model.CarteiraDomain;
 import com.tracker.deepvalue.infrastructure.database.entities.CarteiraEntity;
+import org.mapstruct.Mapper;
+import org.mapstruct.ReportingPolicy;
 import org.mapstruct.factory.Mappers;
 
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface CarteiraEntityMapper {
 
     CarteiraEntityMapper INSTANCE = Mappers.getMapper(CarteiraEntityMapper.class);

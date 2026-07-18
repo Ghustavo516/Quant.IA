@@ -1,4 +1,4 @@
-package com.tracker.deepvalue.infrastructure.config.carteira;
+package com.tracker.deepvalue.infrastructure.config.usecase.carteira;
 
 import com.tracker.deepvalue.application.usecase.carteira.implementation.AtualizaCarteiraUseCaseImpl;
 import com.tracker.deepvalue.domain.domainService.CarteiraDomainService;

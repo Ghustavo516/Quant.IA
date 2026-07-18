@@ -1,4 +1,4 @@
-package com.tracker.deepvalue.infrastructure.config.ticket;
+package com.tracker.deepvalue.infrastructure.config.usecase.ticket;
 
 import com.tracker.deepvalue.application.usecase.ticket.implementation.CadastraTicketUseCaseImpl;
 import com.tracker.deepvalue.domain.domainService.TicketDomainService;
