@@ -6,5 +6,5 @@ import java.util.Optional;
 
 public interface ConsultaCarteiraUseCase {
 
-    Optional<CarteiraDomain> consultaCarteiraPorId(Long id);
+    CarteiraDomain consultaCarteiraPorId(Long id);
 }

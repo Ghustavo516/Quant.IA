@@ -15,7 +15,7 @@ public class ConsultaCarteiraUseCaseImpl implements ConsultaCarteiraUseCase {
     }
 
     @Override
-    public Optional<CarteiraDomain> consultaCarteiraPorId(Long id) {
-        return Optional.empty();
+    public CarteiraDomain consultaCarteiraPorId(Long id) {
+        return carteiraDomainService.consultaPorId(id);
     }
 }

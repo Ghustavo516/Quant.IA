@@ -1,7 +1,6 @@
 package com.tracker.deepvalue.entrypoint.controllers;
 
 import com.tracker.deepValueDomain.TicketApi;
-import com.tracker.deepValueDomain.gen.model.HistoricoPrecoResponseDto;
 import com.tracker.deepValueDomain.gen.model.TicketRequestDto;
 import com.tracker.deepValueDomain.gen.model.TicketResponseDto;
 import com.tracker.deepValueDomain.gen.model.TicketResumoResponseDto;
@@ -14,7 +13,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.time.OffsetDateTime;
 import java.util.List;
 
 @Slf4j

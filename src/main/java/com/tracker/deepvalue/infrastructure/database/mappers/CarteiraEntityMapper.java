@@ -6,6 +6,8 @@ import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
 import org.mapstruct.factory.Mappers;
 
+import java.util.List;
+
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface CarteiraEntityMapper {
 
@@ -14,4 +16,6 @@ public interface CarteiraEntityMapper {
     CarteiraEntity toCarteiraEntity(CarteiraDomain domain);
 
     CarteiraDomain toCarteiraDomain(CarteiraEntity entity);
+
+    List<CarteiraDomain> listToCarteiraDomain(List<CarteiraEntity> carteiraEntityList);
 }

@@ -2,7 +2,10 @@ package com.tracker.deepvalue.domain.domainService.implementations;
 
 import com.tracker.deepvalue.application.gateway.CarteiraGateway;
 import com.tracker.deepvalue.domain.domainService.CarteiraDomainService;
+import com.tracker.deepvalue.domain.exception.CarteiraNotFoundException;
 import com.tracker.deepvalue.domain.model.CarteiraDomain;
+
+import java.util.List;
 
 public class CarteiraDomainServiceImpl implements CarteiraDomainService {
 
@@ -14,16 +17,27 @@ public class CarteiraDomainServiceImpl implements CarteiraDomainService {
 
     @Override
     public CarteiraDomain consultaPorId(Long idCarteira) {
-        return null;
+        return carteiraGateway.buscaCarterira(idCarteira)
+                .orElseThrow(CarteiraNotFoundException::new);
     }
 
     @Override
-    public CarteiraDomain cadastraOuAtualizaCarteira(CarteiraDomain domain) {
-        return null;
+    public List<CarteiraDomain> consultaAllCarteira() {
+        List<CarteiraDomain> carteira = carteiraGateway.buscaTodasCarteiras();
+
+        if(carteira.isEmpty()){
+            throw new CarteiraNotFoundException();
+        }
+        return carteira;
     }
 
     @Override
-    public void deletaCarteira(Long idCarteira) {
+    public CarteiraDomain cadastraCarteria(CarteiraDomain domain) {
+        return carteiraGateway.cadastraCarteira(domain);
+    }
 
+    @Override
+    public void encerraCarteira(CarteiraDomain carteiraDomain) {
+        carteiraGateway.encerra(carteiraDomain);
     }
 }

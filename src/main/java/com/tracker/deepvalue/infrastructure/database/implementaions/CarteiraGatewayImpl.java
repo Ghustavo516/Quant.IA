@@ -1,16 +1,14 @@
 package com.tracker.deepvalue.infrastructure.database.implementaions;
 
-import com.tracker.deepvalue.application.dto.CarteiraFilter;
 import com.tracker.deepvalue.application.gateway.CarteiraGateway;
 import com.tracker.deepvalue.domain.model.CarteiraDomain;
 import com.tracker.deepvalue.infrastructure.database.entities.CarteiraEntity;
 import com.tracker.deepvalue.infrastructure.database.mappers.CarteiraEntityMapper;
 import com.tracker.deepvalue.infrastructure.database.repository.CarteiraRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
-import java.awt.print.Pageable;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -18,28 +16,29 @@ import java.util.Optional;
 public class CarteiraGatewayImpl implements CarteiraGateway {
 
     private final CarteiraRepository carteiraRepository;
-    private final CarteiraEntityMapper mapper = CarteiraEntityMapper.INSTANCE;
+    private final CarteiraEntityMapper carteiraMapper = CarteiraEntityMapper.INSTANCE;
 
     @Override
-    public Optional<CarteiraDomain> findById(Long id) {
+    public Optional<CarteiraDomain> buscaCarterira(Long id) {
         return carteiraRepository.findById(id).flatMap(entity ->
-                Optional.ofNullable(mapper.toCarteiraDomain(entity)));
+                Optional.ofNullable(carteiraMapper.toCarteiraDomain(entity)));
     }
 
     @Override
-    public Page<CarteiraDomain> findAll(CarteiraFilter filter, Pageable pageable) {
-        return null;
+    public List<CarteiraDomain> buscaTodasCarteiras() {
+        List<CarteiraEntity> entities = carteiraRepository.findAll();
+        return carteiraMapper.listToCarteiraDomain(entities);
     }
 
     @Override
-    public CarteiraDomain saveOrUpdate(CarteiraDomain carteiraDomain) {
-        CarteiraEntity entity = mapper.toCarteiraEntity(carteiraDomain);
-        return mapper.toCarteiraDomain(carteiraRepository.save(entity));
+    public CarteiraDomain cadastraCarteira(CarteiraDomain carteiraDomain) {
+        CarteiraEntity entity = carteiraMapper.toCarteiraEntity(carteiraDomain);
+        return carteiraMapper.toCarteiraDomain(carteiraRepository.save(entity));
     }
 
     @Override
-    public void delete(CarteiraDomain carteiraDomain) {
-        CarteiraEntity entity = mapper.toCarteiraEntity(carteiraDomain);
+    public void encerra(CarteiraDomain carteiraDomain) {
+        CarteiraEntity entity = carteiraMapper.toCarteiraEntity(carteiraDomain);
         carteiraRepository.delete(entity);
     }
 }

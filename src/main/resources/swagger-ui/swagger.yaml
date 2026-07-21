@@ -23,13 +23,13 @@ paths:
       tags:
         - Carteira
       summary: Criar nova carteira
-      operationId: criarCarteira
+      operationId: cadastraCarteira
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CriarCarteiraRequest'
+              $ref: '#/components/schemas/CarteiraRequest'
       responses:
         '201':
           description: Carteira criada com sucesso
@@ -97,7 +97,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CriarAlertaRequest'
+              $ref: '#/components/schemas/AlertaRequest'
       responses:
         '201':
           description: Alerta criado com sucesso
@@ -358,7 +358,7 @@ components:
 
     # ---------- Carteira ----------
 
-    CriarCarteiraRequest:
+    CarteiraRequest:
       type: object
       required:
         - nome
@@ -384,7 +384,7 @@ components:
 
     # ---------- Alerta ----------
 
-    CriarAlertaRequest:
+    AlertaRequest:
       type: object
       required:
         - idAtivo

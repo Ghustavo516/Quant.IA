@@ -5,15 +5,16 @@ import com.tracker.deepvalue.domain.model.CarteiraDomain;
 import org.springframework.data.domain.Page;
 
 import java.awt.print.Pageable;
+import java.util.List;
 import java.util.Optional;
 
 public interface CarteiraGateway {
 
-    Optional<CarteiraDomain> findById(Long id);
+    Optional<CarteiraDomain> buscaCarterira(Long id);
 
-    Page<CarteiraDomain> findAll(CarteiraFilter filter, Pageable pageable);
+    List<CarteiraDomain> buscaTodasCarteiras();
 
-    CarteiraDomain saveOrUpdate(CarteiraDomain carteiraDomain);
+    CarteiraDomain cadastraCarteira(CarteiraDomain carteiraDomain);
 
-    void delete(CarteiraDomain carteiraDomain);
+    void encerra(CarteiraDomain carteiraDomain);
 }
