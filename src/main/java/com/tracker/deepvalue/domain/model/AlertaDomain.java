@@ -13,10 +13,10 @@ import java.time.LocalDate;
 public class AlertaDomain {
 
     private Long id;
-    private TicketDomain ticketDomain;
-    private CarteiraDomain carteiraDomain;
+//    private TicketDomain ticketDomain;
+//    private CarteiraDomain carteiraDomain;
     private BigDecimal precoAlvo;
     private CondicaoEnum condicaoEnum;
     private StatusAlertaEnum statusAlertaEnum;
-    private LocalDate dataCriacao;
+//    private LocalDate dataCriacao;
 }

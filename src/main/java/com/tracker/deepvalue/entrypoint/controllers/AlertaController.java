@@ -5,10 +5,8 @@ import com.tracker.deepValueDomain.gen.model.AlertaRequestDto;
 import com.tracker.deepValueDomain.gen.model.AlertaResponseDto;
 import com.tracker.deepValueDomain.gen.model.AtualizarStatusAlertaRequestDto;
 import com.tracker.deepValueDomain.gen.model.StatusAlertaEnumDto;
-import com.tracker.deepvalue.application.usecase.alerta.AtualizaAlertaUseCase;
-import com.tracker.deepvalue.application.usecase.alerta.CadastraAlertaUseCase;
-import com.tracker.deepvalue.application.usecase.alerta.ConsultaAlertaUseCase;
-import com.tracker.deepvalue.application.usecase.alerta.DeletaAlertaUseCase;
+import com.tracker.deepvalue.application.usecase.alerta.*;
+import com.tracker.deepvalue.domain.enums.StatusAlertaEnum;
 import com.tracker.deepvalue.domain.model.AlertaDomain;
 import com.tracker.deepvalue.entrypoint.controllers.mappers.AlertaDtoMappers;
 import com.tracker.deepvalue.entrypoint.controllers.presenters.AlertaPresenters;
@@ -27,40 +25,50 @@ public class AlertaController implements AlertaApi {
 
     private final CadastraAlertaUseCase cadastraAlertaUseCase;
     private final ConsultaAlertaUseCase consultaAlertaUseCase;
+    private final ConsultaAllAlertaUseCase consultaAllAlertaUseCase;
     private final AtualizaAlertaUseCase atualizaAlertaUseCase;
     private final DeletaAlertaUseCase deletaAlertaUseCase;
 
     public AlertaController(CadastraAlertaUseCase cadastraAlertaUseCase,
                             ConsultaAlertaUseCase consultaAlertaUseCase,
+                            ConsultaAllAlertaUseCase consultaAllAlertaUseCase,
                             AtualizaAlertaUseCase atualizaAlertaUseCase,
                             DeletaAlertaUseCase deletaAlertaUseCase) {
         this.cadastraAlertaUseCase = cadastraAlertaUseCase;
         this.consultaAlertaUseCase = consultaAlertaUseCase;
+        this.consultaAllAlertaUseCase = consultaAllAlertaUseCase;
         this.atualizaAlertaUseCase = atualizaAlertaUseCase;
         this.deletaAlertaUseCase = deletaAlertaUseCase;
     }
 
     @Override
     public ResponseEntity<AlertaResponseDto> _criarAlerta(Long idCarteira, AlertaRequestDto alertaRequestDto) {
-//        AlertaDomain domain = AlertaDtoMappers.INSTANCE.toAlertaDomain(alertaRequestDto);
+        AlertaDomain domain = AlertaDtoMappers.INSTANCE.toAlertaDomain(alertaRequestDto);
+        //todo: corrige
 //        cadastraAlertaUseCase.cadastraAlerta(domain, idCarteira);
-        //todo modificar essa logica para buscar a carteira e fazr a logica de negocio dentro do service não no controller
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     @Override
     public ResponseEntity<AlertaResponseDto> _consultarAlertaPorId(Long idAlerta) {
-        return null;
+        AlertaDomain domain = consultaAlertaUseCase.consultaAlertaPorId(idAlerta);
+        AlertaResponseDto responseDto = AlertaPresenters.toAlertaResponseDto(domain);
+        return ResponseEntity.ok(responseDto);
     }
 
     @Override
     public ResponseEntity<AlertaResponseDto> _atualizarStatusAlerta(Long idAlerta, AtualizarStatusAlertaRequestDto atualizarStatusAlertaRequestDto) {
-        return null;
+        StatusAlertaEnum statusAlertaEnum = AlertaPresenters.toStatusAlertaEnum(atualizarStatusAlertaRequestDto.getStatus());
+        atualizaAlertaUseCase.atualizaAlerta(idAlerta, statusAlertaEnum);
+        return ResponseEntity.status(HttpStatus.OK).build();
     }
 
     @Override
     public ResponseEntity<List<AlertaResponseDto>> _listarAlertasPorCarteira(Long idCarteira, StatusAlertaEnumDto status) {
-        return null;
+        StatusAlertaEnum statusAlertaEnum = AlertaPresenters.toStatusAlertaEnum(status);
+        List<AlertaDomain> alertaDomainList = consultaAllAlertaUseCase.consultaAllAlertas(idCarteira, statusAlertaEnum);
+        List<AlertaResponseDto> responseDtoList = AlertaPresenters.toListAlertaResponseDto(alertaDomainList);
+        return ResponseEntity.ok(responseDtoList);
     }
 
     @Override

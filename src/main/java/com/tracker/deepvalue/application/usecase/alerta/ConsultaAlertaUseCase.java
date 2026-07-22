@@ -6,5 +6,5 @@ import java.util.Optional;
 
 public interface ConsultaAlertaUseCase {
 
-    Optional<AlertaDomain> consultaAlertaPorId(Long id);
+    AlertaDomain consultaAlertaPorId(Long id);
 }

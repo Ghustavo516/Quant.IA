@@ -1,16 +1,15 @@
 package com.tracker.deepvalue.infrastructure.database.implementaions;
 
-import com.tracker.deepvalue.application.dto.AlertaFilter;
 import com.tracker.deepvalue.application.gateway.AlertaGateway;
+import com.tracker.deepvalue.domain.enums.StatusAlertaEnum;
 import com.tracker.deepvalue.domain.model.AlertaDomain;
 import com.tracker.deepvalue.infrastructure.database.entities.AlertaEntity;
 import com.tracker.deepvalue.infrastructure.database.mappers.AlertaEntityMapper;
 import com.tracker.deepvalue.infrastructure.database.repository.AlertaRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
-import java.awt.print.Pageable;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -20,14 +19,15 @@ public class AlertaGatewayImpl implements AlertaGateway {
     private final AlertaRepository alertaRepository;
 
     @Override
-    public Optional<AlertaDomain> findById(Long id) {
+    public Optional<AlertaDomain> buscaAlerta(Long id) {
         return alertaRepository.findById(id).flatMap(entity ->
-                        Optional.ofNullable(AlertaEntityMapper.INSTANCE.toAlertaDomain(entity)));
+                Optional.ofNullable(AlertaEntityMapper.INSTANCE.toAlertaDomain(entity)));
     }
 
     @Override
-    public Page<AlertaDomain> findAll(AlertaFilter filter, Pageable pageable) {
-        return null;
+    public List<AlertaDomain> buscaTodosAlertas(Long idCarteira, StatusAlertaEnum statusAlertaEnum) {
+        List<AlertaEntity> alertas = alertaRepository.findAll();
+        return AlertaEntityMapper.INSTANCE.toAlertaDomainList(alertas);
     }
 
     @Override

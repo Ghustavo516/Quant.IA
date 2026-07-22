@@ -19,8 +19,6 @@ import java.util.List;
 @RequestMapping("/v1")
 public class CarteiraController implements CarteiraApi {
 
-    //todo: remover as implementacao de atualizar carteira do projeto
-
     private final CadastraCarteiraUseCase cadastraCarteiraUseCase;
     private final ConsultaCarteiraUseCase consultaCarteiraUseCase;
     private final ConsultaAllCarteirasUseCase consultaAllCarteirasUseCase;
@@ -29,7 +27,6 @@ public class CarteiraController implements CarteiraApi {
     public CarteiraController(CadastraCarteiraUseCase cadastraCarteiraUseCase,
                               ConsultaAllCarteirasUseCase consultaAllCarteirasUseCase,
                               ConsultaCarteiraUseCase consultaCarteiraUseCase,
-                              AtualizaCarteiraUseCase atualizaCarteiraUseCase,
                               EncerraCarteiraUseCase encerraCarteiraUseCase) {
         this.cadastraCarteiraUseCase = cadastraCarteiraUseCase;
         this.consultaCarteiraUseCase = consultaCarteiraUseCase;

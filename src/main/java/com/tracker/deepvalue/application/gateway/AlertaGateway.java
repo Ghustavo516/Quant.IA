@@ -1,17 +1,16 @@
 package com.tracker.deepvalue.application.gateway;
 
-import com.tracker.deepvalue.application.dto.AlertaFilter;
+import com.tracker.deepvalue.domain.enums.StatusAlertaEnum;
 import com.tracker.deepvalue.domain.model.AlertaDomain;
-import org.springframework.data.domain.Page;
 
-import java.awt.print.Pageable;
+import java.util.List;
 import java.util.Optional;
 
 public interface AlertaGateway {
 
-    Optional<AlertaDomain> findById(Long id);
+    Optional<AlertaDomain> buscaAlerta(Long id);
 
-    Page<AlertaDomain> findAll(AlertaFilter filter, Pageable pageable);
+    List<AlertaDomain> buscaTodosAlertas(Long idCarteira, StatusAlertaEnum statusAlertaEnum);
 
     AlertaDomain saveOrUpdate(AlertaDomain alertaDomain);
 

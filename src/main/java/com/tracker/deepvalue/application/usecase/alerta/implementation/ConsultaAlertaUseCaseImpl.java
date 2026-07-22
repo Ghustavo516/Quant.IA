@@ -15,7 +15,7 @@ public class ConsultaAlertaUseCaseImpl implements ConsultaAlertaUseCase {
     }
 
     @Override
-    public Optional<AlertaDomain> consultaAlertaPorId(Long id) {
-        return Optional.ofNullable(null);
+    public AlertaDomain consultaAlertaPorId(Long id) {
+        return alertaDomainService.consultaPorId(id);
     }
 }
