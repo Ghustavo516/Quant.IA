@@ -4,11 +4,9 @@ import com.tracker.deepvalue.application.gateway.TicketGateway;
 import com.tracker.deepvalue.domain.domainService.TicketDomainService;
 import com.tracker.deepvalue.domain.exception.TicketNotFoundException;
 import com.tracker.deepvalue.domain.model.TicketDomain;
-import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-@Service
 public class TicketDomainServiceImpl implements TicketDomainService {
 
     private final TicketGateway ticketGateway;

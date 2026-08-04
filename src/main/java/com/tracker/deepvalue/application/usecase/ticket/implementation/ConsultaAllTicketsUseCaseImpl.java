@@ -3,11 +3,9 @@ package com.tracker.deepvalue.application.usecase.ticket.implementation;
 import com.tracker.deepvalue.application.usecase.ticket.ConsultaAllTicketsUseCase;
 import com.tracker.deepvalue.domain.domainService.TicketDomainService;
 import com.tracker.deepvalue.domain.model.TicketDomain;
-import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-@Service
 public class ConsultaAllTicketsUseCaseImpl implements ConsultaAllTicketsUseCase {
 
     private final TicketDomainService ticketDomainService;

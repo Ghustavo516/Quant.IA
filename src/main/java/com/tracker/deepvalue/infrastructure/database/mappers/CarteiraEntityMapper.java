@@ -3,6 +3,7 @@ package com.tracker.deepvalue.infrastructure.database.mappers;
 import com.tracker.deepvalue.domain.model.CarteiraDomain;
 import com.tracker.deepvalue.infrastructure.database.entities.CarteiraEntity;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
 import org.mapstruct.factory.Mappers;
 
@@ -15,6 +16,7 @@ public interface CarteiraEntityMapper {
 
     CarteiraEntity toCarteiraEntity(CarteiraDomain domain);
 
+    @Mapping(target = "alertas", ignore = true)
     CarteiraDomain toCarteiraDomain(CarteiraEntity entity);
 
     List<CarteiraDomain> listToCarteiraDomain(List<CarteiraEntity> carteiraEntityList);

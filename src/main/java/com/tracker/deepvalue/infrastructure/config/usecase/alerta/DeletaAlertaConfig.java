@@ -1,6 +1,6 @@
 package com.tracker.deepvalue.infrastructure.config.usecase.alerta;
 
-import com.tracker.deepvalue.application.usecase.alerta.implementation.DeletaAlertaUseCaseImpĺ;
+import com.tracker.deepvalue.application.usecase.alerta.implementation.DeletaAlertaUseCaseImpl;
 import com.tracker.deepvalue.domain.domainService.AlertaDomainService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Configuration;
 public class DeletaAlertaConfig {
 
     @Bean
-    public DeletaAlertaUseCaseImpĺ deletaAlertaUseCaseImpĺ(AlertaDomainService alertaDomainService){
-        return new DeletaAlertaUseCaseImpĺ(alertaDomainService);
+    public DeletaAlertaUseCaseImpl deletaAlertaUseCase(AlertaDomainService alertaDomainService) {
+        return new DeletaAlertaUseCaseImpl(alertaDomainService);
     }
 }

@@ -14,6 +14,6 @@ public class CadastraCarteiraUseCaseImpl implements CadastraCarteiraUseCase {
 
     @Override
     public void cadastraCarteira(CarteiraDomain domain) {
-
+        carteiraDomainService.cadastraCarteria(domain);
     }
 }

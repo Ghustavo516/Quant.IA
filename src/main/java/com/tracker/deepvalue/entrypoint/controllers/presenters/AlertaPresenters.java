@@ -10,31 +10,27 @@ import java.util.List;
 
 public class AlertaPresenters {
 
-    public static AlertaDomain toAlertaDomain(AlertaRequestDto alertaRequestDto){
+    public static AlertaDomain toAlertaDomain(AlertaRequestDto alertaRequestDto) {
         return AlertaDtoMappers.INSTANCE.toAlertaDomain(alertaRequestDto);
     }
 
-//    public static AlertaDomain toAlertaDomain(AtualizarStatusAlertaRequestDto alertaRequestDto){
-//        return AlertaDtoMappers.INSTANCE.toAlertaDomain(alertaRequestDto);
-//    }
-
-    public static AlertaResponseDto toAlertaResponseDto(AlertaDomain alertaDomain){
+    public static AlertaResponseDto toAlertaResponseDto(AlertaDomain alertaDomain) {
         return AlertaDtoMappers.INSTANCE.toAlertaResponseDto(alertaDomain);
     }
 
-    public static AlertaResumoResponseDto toAlertaResumoResponsseDto(AlertaDomain alertaDomain){
+    public static AlertaResumoResponseDto toAlertaResumoResponseDto(AlertaDomain alertaDomain) {
         return AlertaDtoMappers.INSTANCE.toAlertaResumoResponseDto(alertaDomain);
     }
 
-    public static List<AlertaResponseDto> toListAlertaResponseDto(List<AlertaDomain> alertaDomainList){
+    public static List<AlertaResponseDto> toListAlertaResponseDto(List<AlertaDomain> alertaDomainList) {
         return AlertaDtoMappers.INSTANCE.toListAlertaResponseDto(alertaDomainList);
     }
 
-    public static StatusAlertaEnum toStatusAlertaEnum(StatusAlertaEnumDto statusAlertaEnumDto){
+    public static StatusAlertaEnum toStatusAlertaEnum(StatusAlertaEnumDto statusAlertaEnumDto) {
         return AlertaDtoMappers.INSTANCE.toStatusAlertaEnum(statusAlertaEnumDto);
     }
 
-    public static CondicaoEnum toCondicaoEnum(CondicaoEnumDto condicaoEnumDto){
+    public static CondicaoEnum toCondicaoEnum(CondicaoEnumDto condicaoEnumDto) {
         return AlertaDtoMappers.INSTANCE.toCondicaoEnum(condicaoEnumDto);
     }
 }

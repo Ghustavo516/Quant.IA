@@ -8,7 +8,6 @@ import com.tracker.deepValueDomain.gen.model.StatusAlertaEnumDto;
 import com.tracker.deepvalue.application.usecase.alerta.*;
 import com.tracker.deepvalue.domain.enums.StatusAlertaEnum;
 import com.tracker.deepvalue.domain.model.AlertaDomain;
-import com.tracker.deepvalue.entrypoint.controllers.mappers.AlertaDtoMappers;
 import com.tracker.deepvalue.entrypoint.controllers.presenters.AlertaPresenters;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -43,9 +42,8 @@ public class AlertaController implements AlertaApi {
 
     @Override
     public ResponseEntity<AlertaResponseDto> _criarAlerta(Long idCarteira, AlertaRequestDto alertaRequestDto) {
-        AlertaDomain domain = AlertaDtoMappers.INSTANCE.toAlertaDomain(alertaRequestDto);
-        //todo: corrige
-//        cadastraAlertaUseCase.cadastraAlerta(domain, idCarteira);
+        AlertaDomain domain = AlertaPresenters.toAlertaDomain(alertaRequestDto);
+        cadastraAlertaUseCase.cadastraAlerta(idCarteira, domain);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
@@ -74,6 +72,6 @@ public class AlertaController implements AlertaApi {
     @Override
     public ResponseEntity<Void> _removerAlerta(Long idAlerta) {
         deletaAlertaUseCase.cancelaAlerta(idAlerta);
-        return ResponseEntity.status(HttpStatus.OK).build();
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 }

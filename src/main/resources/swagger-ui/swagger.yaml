@@ -271,37 +271,37 @@ paths:
         '204':
           description: Ticket removido
 
-#  /ticket/{idAtivo}/historico-preco:
-#    get:
-#      tags:
-#        - Ticket
-#      summary: Consultar histórico de preços de um ativo
-#      operationId: consultarHistoricoPreco
-#      parameters:
-#        - $ref: '#/components/parameters/IdAtivoPath'
-#        - name: dataInicio
-#          in: query
-#          required: false
-#          schema:
-#            type: string
-#            format: date-time
-#        - name: dataFim
-#          in: query
-#          required: false
-#          schema:
-#            type: string
-#            format: date-time
-#      responses:
-#        '200':
-#          description: Histórico de preços do ativo
-#          content:
-#            application/json:
-#              schema:
-#                type: array
-#                items:
-#                  $ref: '#/components/schemas/HistoricoPrecoResponse'
-#        '404':
-#          description: Ativo não encontrado
+  /ticket/{idAtivo}/historico-preco:
+    get:
+      tags:
+        - Ticket
+      summary: Consultar histórico de preços de um ativo
+      operationId: consultarHistoricoPreco
+      parameters:
+        - $ref: '#/components/parameters/IdAtivoPath'
+        - name: dataInicio
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - name: dataFim
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Histórico de preços do ativo
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoricoPrecoResponse'
+        '404':
+          description: Ativo não encontrado
 
 components:
 

@@ -9,7 +9,11 @@ import org.mapstruct.factory.Mappers;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)
+@Mapper(
+        componentModel = "spring",
+        unmappedTargetPolicy = ReportingPolicy.ERROR,
+        uses = {TicketEntityMapper.class, CarteiraEntityMapper.class}
+)
 public interface AlertaEntityMapper {
 
     AlertaEntityMapper INSTANCE = Mappers.getMapper(AlertaEntityMapper.class);
@@ -22,7 +26,5 @@ public interface AlertaEntityMapper {
     @Mapping(target = "carteiraDomain", source = "carteira")
     AlertaDomain toAlertaDomain(AlertaEntity entity);
 
-    @Mapping(target = "ticketDomain", source = "ticket")
-    @Mapping(target = "carteiraDomain", source = "carteira")
     List<AlertaDomain> toAlertaDomainList(List<AlertaEntity> alertaEntities);
 }

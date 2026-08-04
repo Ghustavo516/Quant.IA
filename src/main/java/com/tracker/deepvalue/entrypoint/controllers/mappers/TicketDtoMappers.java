@@ -1,6 +1,5 @@
 package com.tracker.deepvalue.entrypoint.controllers.mappers;
 
-import com.tracker.deepValueDomain.gen.model.HistoricoPrecoResponseDto;
 import com.tracker.deepValueDomain.gen.model.TicketRequestDto;
 import com.tracker.deepValueDomain.gen.model.TicketResponseDto;
 import com.tracker.deepValueDomain.gen.model.TicketResumoResponseDto;

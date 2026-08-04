@@ -14,6 +14,6 @@ public class CadastraHistoricoUseCaseImpl implements CadastraHistoricoUseCase {
 
     @Override
     public void cadastraHistorico(HistoricoPrecoDomain domain) {
-
+        historicoPrecoDomainService.cadastraHistorico(domain);
     }
 }

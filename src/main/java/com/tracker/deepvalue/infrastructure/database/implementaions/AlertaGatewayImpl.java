@@ -20,13 +20,16 @@ public class AlertaGatewayImpl implements AlertaGateway {
 
     @Override
     public Optional<AlertaDomain> buscaAlerta(Long id) {
-        return alertaRepository.findById(id).flatMap(entity ->
-                Optional.ofNullable(AlertaEntityMapper.INSTANCE.toAlertaDomain(entity)));
+        return alertaRepository.findById(id)
+                .map(AlertaEntityMapper.INSTANCE::toAlertaDomain);
     }
 
     @Override
     public List<AlertaDomain> buscaTodosAlertas(Long idCarteira, StatusAlertaEnum statusAlertaEnum) {
-        List<AlertaEntity> alertas = alertaRepository.findAll();
+        List<AlertaEntity> alertas = statusAlertaEnum != null
+                ? alertaRepository.findByCarteiraIdAndStatusAlertaEnum(idCarteira, statusAlertaEnum)
+                : alertaRepository.findByCarteiraId(idCarteira);
+
         return AlertaEntityMapper.INSTANCE.toAlertaDomainList(alertas);
     }
 

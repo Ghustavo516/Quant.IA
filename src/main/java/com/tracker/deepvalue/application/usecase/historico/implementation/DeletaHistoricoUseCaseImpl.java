@@ -13,6 +13,6 @@ public class DeletaHistoricoUseCaseImpl implements DeletaHistoricoUseCase {
 
     @Override
     public void deletaHistorico(Long id) {
-
+        historicoPrecoDomainService.deletaHistorico(id);
     }
 }

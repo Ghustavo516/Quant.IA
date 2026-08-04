@@ -23,12 +23,7 @@ public class AlertaDomainServiceImpl implements AlertaDomainService {
 
     @Override
     public List<AlertaDomain> consultaAllAlertas(Long idCarteira, StatusAlertaEnum statusAlertaEnum) {
-        List<AlertaDomain> alertaDomainList = alertaGateway.buscaTodosAlertas(idCarteira, statusAlertaEnum);
-
-        if(alertaDomainList.isEmpty()){
-            throw new AlertaNotFoundException();
-        }
-        return alertaDomainList;
+        return alertaGateway.buscaTodosAlertas(idCarteira, statusAlertaEnum);
     }
 
     @Override

@@ -10,18 +10,16 @@ import org.mapstruct.factory.Mappers;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR, uses = AlertaDtoMappers.class)
 public interface CarteiraDtoMappers {
 
     CarteiraDtoMappers INSTANCE = Mappers.getMapper(CarteiraDtoMappers.class);
 
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "alertas", ignore = true)
     CarteiraDomain toCarteiraDomain(CarteiraRequestDto carteiraRequestDto);
 
-    //todo: alterar isso porque ainda não fiz o mapeamento de alerta, pois isso ignorado
-    @Mapping(target = "alertas", ignore = true)
     CarteiraResponseDto toCarteiraResponseDto(CarteiraDomain domain);
 
     List<CarteiraResponseDto> toListCarteiraResponseDto(List<CarteiraDomain> carteiraDomainList);
-
 }
