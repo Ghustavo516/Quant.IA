@@ -16,8 +16,6 @@ import java.util.List;
 )
 public interface AlertaEntityMapper {
 
-    AlertaEntityMapper INSTANCE = Mappers.getMapper(AlertaEntityMapper.class);
-
     @Mapping(target = "ticket", source = "ticketDomain")
     @Mapping(target = "carteira", source = "carteiraDomain")
     AlertaEntity toAlertaEntity(AlertaDomain domain);

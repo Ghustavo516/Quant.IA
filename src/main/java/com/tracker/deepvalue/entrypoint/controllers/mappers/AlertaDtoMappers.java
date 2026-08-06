@@ -18,8 +18,6 @@ import java.util.List;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR, uses = TicketDtoMappers.class)
 public interface AlertaDtoMappers {
 
-    AlertaDtoMappers INSTANCE = Mappers.getMapper(AlertaDtoMappers.class);
-
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "ticketDomain", source = "idAtivo")
     @Mapping(target = "carteiraDomain", ignore = true)

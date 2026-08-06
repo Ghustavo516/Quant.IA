@@ -5,32 +5,40 @@ import com.tracker.deepvalue.domain.enums.CondicaoEnum;
 import com.tracker.deepvalue.domain.enums.StatusAlertaEnum;
 import com.tracker.deepvalue.domain.model.AlertaDomain;
 import com.tracker.deepvalue.entrypoint.controllers.mappers.AlertaDtoMappers;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 
+@Component
 public class AlertaPresenters {
 
-    public static AlertaDomain toAlertaDomain(AlertaRequestDto alertaRequestDto) {
-        return AlertaDtoMappers.INSTANCE.toAlertaDomain(alertaRequestDto);
+    private final AlertaDtoMappers mappers;
+
+    public AlertaPresenters(AlertaDtoMappers mappers) {
+        this.mappers = mappers;
     }
 
-    public static AlertaResponseDto toAlertaResponseDto(AlertaDomain alertaDomain) {
-        return AlertaDtoMappers.INSTANCE.toAlertaResponseDto(alertaDomain);
+    public AlertaDomain toAlertaDomain(AlertaRequestDto alertaRequestDto) {
+        return mappers.toAlertaDomain(alertaRequestDto);
     }
 
-    public static AlertaResumoResponseDto toAlertaResumoResponseDto(AlertaDomain alertaDomain) {
-        return AlertaDtoMappers.INSTANCE.toAlertaResumoResponseDto(alertaDomain);
+    public AlertaResponseDto toAlertaResponseDto(AlertaDomain alertaDomain) {
+        return mappers.toAlertaResponseDto(alertaDomain);
     }
 
-    public static List<AlertaResponseDto> toListAlertaResponseDto(List<AlertaDomain> alertaDomainList) {
-        return AlertaDtoMappers.INSTANCE.toListAlertaResponseDto(alertaDomainList);
+    public AlertaResumoResponseDto toAlertaResumoResponseDto(AlertaDomain alertaDomain) {
+        return mappers.toAlertaResumoResponseDto(alertaDomain);
     }
 
-    public static StatusAlertaEnum toStatusAlertaEnum(StatusAlertaEnumDto statusAlertaEnumDto) {
-        return AlertaDtoMappers.INSTANCE.toStatusAlertaEnum(statusAlertaEnumDto);
+    public List<AlertaResponseDto> toListAlertaResponseDto(List<AlertaDomain> alertaDomainList) {
+        return mappers.toListAlertaResponseDto(alertaDomainList);
     }
 
-    public static CondicaoEnum toCondicaoEnum(CondicaoEnumDto condicaoEnumDto) {
-        return AlertaDtoMappers.INSTANCE.toCondicaoEnum(condicaoEnumDto);
+    public StatusAlertaEnum toStatusAlertaEnum(StatusAlertaEnumDto statusAlertaEnumDto) {
+        return mappers.toStatusAlertaEnum(statusAlertaEnumDto);
+    }
+
+    public CondicaoEnum toCondicaoEnum(CondicaoEnumDto condicaoEnumDto) {
+        return mappers.toCondicaoEnum(condicaoEnumDto);
     }
 }

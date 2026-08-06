@@ -11,8 +11,6 @@ import java.util.List;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface TicketEntityMapper {
 
-    TicketEntityMapper INSTANCE = Mappers.getMapper(TicketEntityMapper.class);
-
     TicketEntity toTicketEntity(TicketDomain domain);
 
     TicketDomain toTicketDomain(TicketEntity entity);

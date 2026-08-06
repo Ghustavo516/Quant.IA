@@ -18,10 +18,12 @@ public class AlertaGatewayImpl implements AlertaGateway {
 
     private final AlertaRepository alertaRepository;
 
+    private final AlertaEntityMapper alertaMapper;
+
     @Override
     public Optional<AlertaDomain> buscaAlerta(Long id) {
         return alertaRepository.findById(id)
-                .map(AlertaEntityMapper.INSTANCE::toAlertaDomain);
+                .map(alertaMapper::toAlertaDomain);
     }
 
     @Override
@@ -30,18 +32,18 @@ public class AlertaGatewayImpl implements AlertaGateway {
                 ? alertaRepository.findByCarteiraIdAndStatusAlertaEnum(idCarteira, statusAlertaEnum)
                 : alertaRepository.findByCarteiraId(idCarteira);
 
-        return AlertaEntityMapper.INSTANCE.toAlertaDomainList(alertas);
+        return alertaMapper.toAlertaDomainList(alertas);
     }
 
     @Override
     public AlertaDomain saveOrUpdate(AlertaDomain alertaDomain) {
-        AlertaEntity alertaEntity = AlertaEntityMapper.INSTANCE.toAlertaEntity(alertaDomain);
-        return AlertaEntityMapper.INSTANCE.toAlertaDomain(alertaRepository.save(alertaEntity));
+        AlertaEntity alertaEntity = alertaMapper.toAlertaEntity(alertaDomain);
+        return alertaMapper.toAlertaDomain(alertaRepository.save(alertaEntity));
     }
 
     @Override
     public void delete(AlertaDomain alertaDomain) {
-        AlertaEntity entity = AlertaEntityMapper.INSTANCE.toAlertaEntity(alertaDomain);
+        AlertaEntity entity = alertaMapper.toAlertaEntity(alertaDomain);
         alertaRepository.delete(entity);
     }
 }
