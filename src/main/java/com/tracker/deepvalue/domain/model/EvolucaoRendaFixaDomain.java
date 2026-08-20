@@ -13,5 +13,5 @@ public class EvolucaoRendaFixaDomain {
     private Long id;
     private AtivoRendaFixaDomain ativoRendaFixaDomain;
     private LocalDate data;
-    private BigDecimal valor;
+    private BigDecimal valorAtualizado;
 }

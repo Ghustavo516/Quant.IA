@@ -2,19 +2,21 @@ package com.tracker.deepvalue.domain.model;
 
 import com.tracker.deepvalue.domain.enums.FonteEnum;
 import com.tracker.deepvalue.domain.enums.TipoOperacaoEnum;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
+@EqualsAndHashCode
 @Getter
 @Setter
-public class LancamentoDomain {
+public abstract class LancamentoDomain {
 
     private Long id;
     private CarteiraDomain carteiraDomain;
     private AtivoDomain ativoDomain;
-    private LocalDate data;
+    private LocalDateTime data;
     private TipoOperacaoEnum tipoOperacaoEnum;
     private FonteEnum fonteEnum;
 }

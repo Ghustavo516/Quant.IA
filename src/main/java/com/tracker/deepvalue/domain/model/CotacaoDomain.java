@@ -13,5 +13,5 @@ public class CotacaoDomain {
     private Long id;
     private AtivoVariavelDomain ativoVariavelDomain;
     private LocalDate data;
-    private BigDecimal valor;
+    private BigDecimal preco;
 }

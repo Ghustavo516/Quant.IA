@@ -1,10 +1,16 @@
 package com.tracker.deepvalue.domain.model;
 
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.math.BigDecimal;
 
-public class LancamentoVariavelDomain extends LancamentoDomain{
+@EqualsAndHashCode(callSuper = true)
+@Getter
+@Setter
+public class LancamentoVariavelDomain extends LancamentoDomain {
 
-    private Long id;
-    private Integer quantidade;
+    private BigDecimal quantidade;
     private BigDecimal precoUnitario;
 }
