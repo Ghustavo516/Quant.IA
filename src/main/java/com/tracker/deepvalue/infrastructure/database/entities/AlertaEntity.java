@@ -1,6 +1,6 @@
 package com.tracker.deepvalue.infrastructure.database.entities;
 
-import com.tracker.deepvalue.domain.enums.CondicaoEnum;
+import com.tracker.deepvalue.domain.enums.TipoCondicaoAlertaEnum;
 import com.tracker.deepvalue.domain.enums.StatusAlertaEnum;
 import jakarta.persistence.*;
 import lombok.Data;
@@ -26,12 +26,12 @@ public class AlertaEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ticket_id")
-    private TicketEntity ticket;
+    private AtivoEntity ticket;
 
     private BigDecimal precoAlvo;
 
     @Enumerated(EnumType.STRING)
-    private CondicaoEnum condicaoEnum;
+    private TipoCondicaoAlertaEnum tipoCondicaoAlertaEnum;
 
     @Enumerated(EnumType.STRING)
     private StatusAlertaEnum statusAlertaEnum;

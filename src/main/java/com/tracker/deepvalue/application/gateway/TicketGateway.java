@@ -1,16 +1,17 @@
 package com.tracker.deepvalue.application.gateway;
 
-import com.tracker.deepvalue.domain.model.TicketDomain;
+import com.tracker.deepvalue.domain.model.AtivoDomain;
+
 import java.util.List;
 import java.util.Optional;
 
 public interface TicketGateway {
 
-    Optional<TicketDomain> buscaTicket(Long id);
+    Optional<AtivoDomain> buscaTicket(Long id);
 
-    List<TicketDomain> buscaTodosTickets();
+    List<AtivoDomain> buscaTodosTickets();
 
-    TicketDomain saveOrUpdate(TicketDomain ticketDomain);
+    AtivoDomain saveOrUpdate(AtivoDomain ativoDomain);
 
-    void delete(TicketDomain ticketDomain);
+    void delete(AtivoDomain ativoDomain);
 }

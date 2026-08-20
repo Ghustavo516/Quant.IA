@@ -3,7 +3,6 @@ package com.tracker.deepvalue.domain.domainService.implementations;
 import com.tracker.deepvalue.application.gateway.HistoricoPrecoGateway;
 import com.tracker.deepvalue.domain.domainService.HistoricoPrecoDomainService;
 import com.tracker.deepvalue.domain.exception.HistoricoPrecoNotFoundException;
-import com.tracker.deepvalue.domain.model.HistoricoPrecoDomain;
 
 import java.time.LocalDateTime;
 import java.util.List;

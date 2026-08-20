@@ -6,8 +6,8 @@ import com.tracker.deepvalue.domain.domainService.CarteiraDomainService;
 import com.tracker.deepvalue.domain.domainService.TicketDomainService;
 import com.tracker.deepvalue.domain.enums.StatusAlertaEnum;
 import com.tracker.deepvalue.domain.model.AlertaDomain;
+import com.tracker.deepvalue.domain.model.AtivoDomain;
 import com.tracker.deepvalue.domain.model.CarteiraDomain;
-import com.tracker.deepvalue.domain.model.TicketDomain;
 
 public class CadastraAlertaUseCaseImpl implements CadastraAlertaUseCase {
 
@@ -26,10 +26,10 @@ public class CadastraAlertaUseCaseImpl implements CadastraAlertaUseCase {
     @Override
     public void cadastraAlerta(Long idCarteira, AlertaDomain domain) {
         CarteiraDomain carteira = carteiraDomainService.consultaPorId(idCarteira);
-        TicketDomain ticket = ticketDomainService.consultaPorId(domain.getTicketDomain().getId());
+        AtivoDomain ticket = ticketDomainService.consultaPorId(domain.getAtivoDomain().getId());
 
         domain.setCarteiraDomain(carteira);
-        domain.setTicketDomain(ticket);
+        domain.setAtivoDomain(ticket);
         domain.setStatusAlertaEnum(StatusAlertaEnum.ATIVO);
 
         alertaDomainService.cadastraOuAtualizaAlerta(domain);

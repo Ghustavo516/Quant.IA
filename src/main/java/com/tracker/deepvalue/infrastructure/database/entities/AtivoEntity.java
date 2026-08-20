@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 @Data
 @Entity
 @Table(name = "ticket")
-public class TicketEntity {
+public class AtivoEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

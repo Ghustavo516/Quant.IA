@@ -2,7 +2,7 @@ package com.tracker.deepvalue.application.usecase.ticket.implementation;
 
 import com.tracker.deepvalue.application.usecase.ticket.DeletaTicketUseCase;
 import com.tracker.deepvalue.domain.domainService.TicketDomainService;
-import com.tracker.deepvalue.domain.model.TicketDomain;
+import com.tracker.deepvalue.domain.model.AtivoDomain;
 
 public class DeletaTicketUseCaseImpl implements DeletaTicketUseCase {
 
@@ -14,7 +14,7 @@ public class DeletaTicketUseCaseImpl implements DeletaTicketUseCase {
 
     @Override
     public void deletaTicket(Long id) {
-        TicketDomain domain = ticketDomainService.consultaPorId(id);
+        AtivoDomain domain = ticketDomainService.consultaPorId(id);
         ticketDomainService.deletaTicket(domain);
     }
 }

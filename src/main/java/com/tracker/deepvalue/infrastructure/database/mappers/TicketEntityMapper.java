@@ -1,19 +1,18 @@
 package com.tracker.deepvalue.infrastructure.database.mappers;
 
-import com.tracker.deepvalue.domain.model.TicketDomain;
-import com.tracker.deepvalue.infrastructure.database.entities.TicketEntity;
+import com.tracker.deepvalue.domain.model.AtivoDomain;
+import com.tracker.deepvalue.infrastructure.database.entities.AtivoEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
-import org.mapstruct.factory.Mappers;
 
 import java.util.List;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface TicketEntityMapper {
 
-    TicketEntity toTicketEntity(TicketDomain domain);
+    AtivoEntity toTicketEntity(AtivoDomain domain);
 
-    TicketDomain toTicketDomain(TicketEntity entity);
+    AtivoDomain toTicketDomain(AtivoEntity entity);
 
-    List<TicketDomain> listToTicketDomain(List<TicketEntity> entities);
+    List<AtivoDomain> listToTicketDomain(List<AtivoEntity> entities);
 }

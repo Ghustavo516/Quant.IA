@@ -1,6 +1,6 @@
 package com.tracker.deepvalue.domain.enums;
 
-public enum CondicaoEnum {
+public enum TipoCondicaoAlertaEnum {
     MAIOR,
     MAIOR_IGUAL,
     MENOR,

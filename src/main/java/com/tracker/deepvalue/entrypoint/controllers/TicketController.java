@@ -7,8 +7,7 @@ import com.tracker.deepValueDomain.gen.model.TicketResponseDto;
 import com.tracker.deepValueDomain.gen.model.TicketResumoResponseDto;
 import com.tracker.deepvalue.application.usecase.historico.ConsultaHistoricoUseCase;
 import com.tracker.deepvalue.application.usecase.ticket.*;
-import com.tracker.deepvalue.domain.model.HistoricoPrecoDomain;
-import com.tracker.deepvalue.domain.model.TicketDomain;
+import com.tracker.deepvalue.domain.model.AtivoDomain;
 import com.tracker.deepvalue.entrypoint.controllers.presenters.HistoricoPrecoPresenters;
 import com.tracker.deepvalue.entrypoint.controllers.presenters.TicketPresenters;
 import lombok.extern.slf4j.Slf4j;
@@ -49,21 +48,21 @@ public class TicketController implements TicketApi {
 
     @Override
     public ResponseEntity<TicketResponseDto> _cadastrarAtivo(TicketRequestDto ticketRequestDto) {
-        TicketDomain domain = TicketPresenters.toTicketDomain(ticketRequestDto);
+        AtivoDomain domain = TicketPresenters.toTicketDomain(ticketRequestDto);
         cadastraTicketUseCase.cadastraTicket(domain);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     @Override
     public ResponseEntity<TicketResumoResponseDto> _consultarAtivoPorId(Long idTicket) {
-        TicketDomain domain = consultaTicketUseCase.consultaPorId(idTicket);
+        AtivoDomain domain = consultaTicketUseCase.consultaPorId(idTicket);
         TicketResumoResponseDto response = TicketPresenters.toTicketResumoResponseDto(domain);
         return ResponseEntity.ok(response);
     }
 
     @Override
     public ResponseEntity<List<TicketResponseDto>> _listarAtivos() {
-        List<TicketDomain> tickets = consultaAllTicketsUseCase.consusltaAllTickets();
+        List<AtivoDomain> tickets = consultaAllTicketsUseCase.consusltaAllTickets();
         List<TicketResponseDto> listResponseDto = TicketPresenters.toListTicketResponseDto(tickets);
         return ResponseEntity.ok(listResponseDto);
     }

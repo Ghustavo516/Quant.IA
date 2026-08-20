@@ -1,16 +1,16 @@
 package com.tracker.deepvalue.domain.domainService;
 
-import com.tracker.deepvalue.domain.model.TicketDomain;
+import com.tracker.deepvalue.domain.model.AtivoDomain;
 
 import java.util.List;
 
 public interface TicketDomainService {
 
-    TicketDomain consultaPorId(Long idTicket);
+    AtivoDomain consultaPorId(Long idTicket);
 
-    List<TicketDomain> consultaAllTickets();
+    List<AtivoDomain> consultaAllTickets();
 
-    TicketDomain cadastraOuAtualizaTicket(TicketDomain domain);
+    AtivoDomain cadastraOuAtualizaTicket(AtivoDomain domain);
 
-    void deletaTicket(TicketDomain ticketDomain);
+    void deletaTicket(AtivoDomain ativoDomain);
 }

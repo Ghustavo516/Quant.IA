@@ -4,14 +4,14 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
-import java.time.OffsetDateTime;
+import java.time.LocalDate;
 
 @Getter
 @Setter
-public class HistoricoPrecoDomain {
+public class CotacaoDomain {
 
     private Long id;
+    private AtivoVariavelDomain ativoVariavelDomain;
+    private LocalDate data;
     private BigDecimal valor;
-    private OffsetDateTime datahora;
-    private TicketDomain ticketDomain;
 }

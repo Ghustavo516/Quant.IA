@@ -1,14 +1,13 @@
 package com.tracker.deepvalue.entrypoint.controllers.mappers;
 
 import com.tracker.deepValueDomain.gen.model.*;
-import com.tracker.deepvalue.domain.enums.CondicaoEnum;
+import com.tracker.deepvalue.domain.enums.TipoCondicaoAlertaEnum;
 import com.tracker.deepvalue.domain.enums.StatusAlertaEnum;
 import com.tracker.deepvalue.domain.model.AlertaDomain;
-import com.tracker.deepvalue.domain.model.TicketDomain;
+import com.tracker.deepvalue.domain.model.AtivoDomain;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
-import org.mapstruct.factory.Mappers;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -37,9 +36,9 @@ public interface AlertaDtoMappers {
     @Mapping(target = "status", source = "statusAlertaEnum")
     AlertaResumoResponseDto toAlertaResumoResponseDto(AlertaDomain alertaDomain);
 
-    CondicaoEnum toCondicaoEnum(CondicaoEnumDto condicaoEnumDto);
+    TipoCondicaoAlertaEnum toCondicaoEnum(CondicaoEnumDto condicaoEnumDto);
 
-    CondicaoEnumDto toCondicaoEnumDto(CondicaoEnum condicaoEnum);
+    CondicaoEnumDto toCondicaoEnumDto(TipoCondicaoAlertaEnum tipoCondicaoAlertaEnum);
 
     StatusAlertaEnum toStatusAlertaEnum(StatusAlertaEnumDto statusAlertaEnumDto);
 
@@ -47,13 +46,13 @@ public interface AlertaDtoMappers {
 
     List<AlertaResponseDto> toListAlertaResponseDto(List<AlertaDomain> alertaDomainList);
 
-    default TicketDomain mapIdAtivoToTicketDomain(Long idAtivo) {
+    default AtivoDomain mapIdAtivoToTicketDomain(Long idAtivo) {
         if (idAtivo == null) {
             return null;
         }
-        TicketDomain ticketDomain = new TicketDomain();
-        ticketDomain.setId(idAtivo);
-        return ticketDomain;
+        AtivoDomain ativoDomain = new AtivoDomain();
+        ativoDomain.setId(idAtivo);
+        return ativoDomain;
     }
 
     default OffsetDateTime map(LocalDate value) {

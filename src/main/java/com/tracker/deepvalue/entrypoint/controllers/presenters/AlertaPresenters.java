@@ -1,7 +1,7 @@
 package com.tracker.deepvalue.entrypoint.controllers.presenters;
 
 import com.tracker.deepValueDomain.gen.model.*;
-import com.tracker.deepvalue.domain.enums.CondicaoEnum;
+import com.tracker.deepvalue.domain.enums.TipoCondicaoAlertaEnum;
 import com.tracker.deepvalue.domain.enums.StatusAlertaEnum;
 import com.tracker.deepvalue.domain.model.AlertaDomain;
 import com.tracker.deepvalue.entrypoint.controllers.mappers.AlertaDtoMappers;
@@ -38,7 +38,7 @@ public class AlertaPresenters {
         return mappers.toStatusAlertaEnum(statusAlertaEnumDto);
     }
 
-    public CondicaoEnum toCondicaoEnum(CondicaoEnumDto condicaoEnumDto) {
+    public TipoCondicaoAlertaEnum toCondicaoEnum(CondicaoEnumDto condicaoEnumDto) {
         return mappers.toCondicaoEnum(condicaoEnumDto);
     }
 }

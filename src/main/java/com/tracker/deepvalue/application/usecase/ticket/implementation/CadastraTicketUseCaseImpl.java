@@ -2,7 +2,7 @@ package com.tracker.deepvalue.application.usecase.ticket.implementation;
 
 import com.tracker.deepvalue.application.usecase.ticket.CadastraTicketUseCase;
 import com.tracker.deepvalue.domain.domainService.TicketDomainService;
-import com.tracker.deepvalue.domain.model.TicketDomain;
+import com.tracker.deepvalue.domain.model.AtivoDomain;
 
 public class CadastraTicketUseCaseImpl implements CadastraTicketUseCase {
 
@@ -13,7 +13,7 @@ public class CadastraTicketUseCaseImpl implements CadastraTicketUseCase {
     }
 
     @Override
-    public void cadastraTicket(TicketDomain domain) {
+    public void cadastraTicket(AtivoDomain domain) {
         ticketDomainService.cadastraOuAtualizaTicket(domain);
     }
 }

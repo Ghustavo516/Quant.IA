@@ -2,7 +2,7 @@ package com.tracker.deepvalue.application.usecase.ticket.implementation;
 
 import com.tracker.deepvalue.application.usecase.ticket.AtualizaTicketUseCase;
 import com.tracker.deepvalue.domain.domainService.TicketDomainService;
-import com.tracker.deepvalue.domain.model.TicketDomain;
+import com.tracker.deepvalue.domain.model.AtivoDomain;
 
 public class AtualizaTicketUseCaseImpl implements AtualizaTicketUseCase {
 
@@ -14,8 +14,8 @@ public class AtualizaTicketUseCaseImpl implements AtualizaTicketUseCase {
 
     @Override
     public void atualizaTicket(Long idTicket, String ticketName) {
-        TicketDomain ticketDomain = ticketDomainService.consultaPorId(idTicket);
-        ticketDomain.setNome(ticketName);
-        ticketDomainService.cadastraOuAtualizaTicket(ticketDomain);
+        AtivoDomain ativoDomain = ticketDomainService.consultaPorId(idTicket);
+        ativoDomain.setNome(ticketName);
+        ticketDomainService.cadastraOuAtualizaTicket(ativoDomain);
     }
 }

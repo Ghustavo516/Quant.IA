@@ -2,7 +2,7 @@ package com.tracker.deepvalue.application.usecase.ticket.implementation;
 
 import com.tracker.deepvalue.application.usecase.ticket.ConsultaTicketUseCase;
 import com.tracker.deepvalue.domain.domainService.TicketDomainService;
-import com.tracker.deepvalue.domain.model.TicketDomain;
+import com.tracker.deepvalue.domain.model.AtivoDomain;
 
 public class ConsultaTicketUseCaseImpl implements ConsultaTicketUseCase {
 
@@ -13,7 +13,7 @@ public class ConsultaTicketUseCaseImpl implements ConsultaTicketUseCase {
     }
 
     @Override
-    public TicketDomain consultaPorId(Long id) {
+    public AtivoDomain consultaPorId(Long id) {
         return ticketDomainService.consultaPorId(id);
     }
 }
