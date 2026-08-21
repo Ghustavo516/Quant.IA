@@ -15,4 +15,6 @@ public class CarteiraDomain {
     private String nome;
     private LocalDateTime dataCriacao;
     private List<LancamentoDomain> lancamentos;
+    private List<AlertaDomain> alertas;
+    private List<MetaDomain> metas;
 }

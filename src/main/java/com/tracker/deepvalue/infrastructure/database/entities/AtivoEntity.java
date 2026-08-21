@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 
 @Data
 @Entity
-@Table(name = "ticket")
+@Table(name = "ativo")
 public class AtivoEntity {
 
     @Id

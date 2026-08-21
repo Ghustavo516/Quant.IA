@@ -12,7 +12,7 @@ import java.time.LocalDate;
 public class EventoCorporativoDomain {
 
     private Long id;
-    private AtivoDomain ativoDomain;
+    private AtivoVariavelDomain ativoVariavelDomain;
     private TipoEventoEnum tipoEventoEnum;
     private LocalDate data;
     private BigDecimal valor;

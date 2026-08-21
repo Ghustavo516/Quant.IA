@@ -16,4 +16,5 @@ public class MetaDomain {
     private BigDecimal valorAlvo;
     private LocalDate prazo;
     private CarteiraDomain carteiraDomain;
+    private AtivoDomain ativoDomain;
 }

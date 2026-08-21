@@ -19,4 +19,18 @@ public abstract class LancamentoDomain {
     private LocalDateTime data;
     private TipoOperacaoEnum tipoOperacaoEnum;
     private FonteEnum fonteEnum;
+
+    public AtivoVariavelDomain getAtivoVariavelDomain() {
+        if (ativoDomain instanceof AtivoVariavelDomain ativoVariavelDomain) {
+            return ativoVariavelDomain;
+        }
+        return null;
+    }
+
+    public AtivoRendaFixaDomain getAtivoRendaFixaDomain() {
+        if (ativoDomain instanceof AtivoRendaFixaDomain ativoRendaFixaDomain) {
+            return ativoRendaFixaDomain;
+        }
+        return null;
+    }
 }

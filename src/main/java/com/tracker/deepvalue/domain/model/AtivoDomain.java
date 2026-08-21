@@ -8,10 +8,18 @@ import java.math.BigDecimal;
 
 @Getter
 @Setter
-public class AtivoDomain {
+public abstract class AtivoDomain {
 
     private Long id;
     private String nome;
     private BigDecimal precoAtual;
     private CategoriaEnum categoriaEnum;
+
+    public boolean isVariavel() {
+        return CategoriaEnum.VARIAVEL.equals(categoriaEnum);
+    }
+
+    public boolean isRendaFixa() {
+        return CategoriaEnum.RENDA_FIXA.equals(categoriaEnum);
+    }
 }
