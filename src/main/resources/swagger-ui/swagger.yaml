@@ -3,39 +3,49 @@ openapi: 3.0.3
 info:
   title: API DeepValue
   description: >
-    Contrato da plataforma DeepValue para controle de ativos financeiros,
-    carteiras, alertas, metas, lancamentos e historicos associados.
-  version: 2.0.0
+    Contrato de dominio da API DeepValue para ativos, carteiras, alertas,
+    lancamentos, metas, cotacoes e historico de preco.
+  version: 4.0.0
+
+servers:
+  - url: /deepvalue
+    description: Context path da aplicacao
 
 tags:
   - name: Ativo
-    description: Cadastro e consulta de ativos financeiros
+    description: Cadastro e consulta de ativos
   - name: Carteira
     description: Gestao de carteiras
   - name: Alerta
-    description: Alertas de oportunidade e preco alvo
+    description: Alertas de preco ligados a carteiras
   - name: Lancamento
     description: Movimentacoes financeiras da carteira
   - name: Meta
-    description: Metas financeiras vinculadas a carteira e ativo
-  - name: Historico
-    description: Historicos de preco, cotacao, eventos e evolucao
+    description: Metas financeiras
+  - name: Cotacao
+    description: Cotacoes de ativos variaveis
+  - name: EventoCorporativo
+    description: Eventos corporativos de ativos variaveis
+  - name: EvolucaoRendaFixa
+    description: Evolucoes de ativos de renda fixa
+  - name: HistoricoPreco
+    description: Historico de preco de um ativo
 
 paths:
-  /ativos:
+  /v1/ativos:
     get:
       tags: [Ativo]
       summary: Listar ativos
       operationId: listarAtivos
       responses:
         '200':
-          description: Lista de ativos cadastrados
+          description: Lista de ativos
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/AtivoResponse'
+                  $ref: '#/components/schemas/AtivoSummaryResponse'
     post:
       tags: [Ativo]
       summary: Cadastrar ativo
@@ -45,18 +55,18 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/AtivoCreateRequest'
+              $ref: '#/components/schemas/AtivoRequest'
       responses:
         '201':
-          description: Ativo cadastrado com sucesso
+          description: Ativo cadastrado
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AtivoResponse'
+                $ref: '#/components/schemas/AtivoSummaryResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
 
-  /ativos/{idAtivo}:
+  /v1/ativos/{idAtivo}:
     get:
       tags: [Ativo]
       summary: Consultar ativo por id
@@ -69,7 +79,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AtivoDetalheResponse'
+                $ref: '#/components/schemas/AtivoDetailResponse'
         '404':
           $ref: '#/components/responses/NotFound'
     put:
@@ -83,14 +93,16 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/AtivoUpdateRequest'
+              $ref: '#/components/schemas/AtivoRequest'
       responses:
         '200':
-          description: Ativo atualizado com sucesso
+          description: Ativo atualizado
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AtivoResponse'
+                $ref: '#/components/schemas/AtivoSummaryResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
     delete:
@@ -101,13 +113,13 @@ paths:
         - $ref: '#/components/parameters/IdAtivoPath'
       responses:
         '204':
-          description: Ativo removido com sucesso
+          description: Ativo removido
         '404':
           $ref: '#/components/responses/NotFound'
 
-  /ativos/{idAtivo}/historico-preco:
+  /v1/ativos/{idAtivo}/historico-preco:
     get:
-      tags: [Historico]
+      tags: [HistoricoPreco]
       summary: Consultar historico de preco do ativo
       operationId: consultarHistoricoPreco
       parameters:
@@ -126,10 +138,10 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
-  /ativos/{idAtivo}/cotacoes:
+  /v1/ativos/{idAtivo}/cotacoes:
     get:
-      tags: [Historico]
-      summary: Listar cotacoes do ativo variavel
+      tags: [Cotacao]
+      summary: Listar cotacoes do ativo
       operationId: listarCotacoesAtivo
       parameters:
         - $ref: '#/components/parameters/IdAtivoPath'
@@ -142,9 +154,11 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/CotacaoResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
     post:
-      tags: [Historico]
-      summary: Registrar cotacao para ativo variavel
+      tags: [Cotacao]
+      summary: Registrar cotacao do ativo
       operationId: cadastrarCotacaoAtivo
       parameters:
         - $ref: '#/components/parameters/IdAtivoPath'
@@ -161,11 +175,43 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CotacaoResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
-  /ativos/{idAtivo}/eventos-corporativos:
+  /v1/cotacoes/{idCotacao}:
     get:
-      tags: [Historico]
-      summary: Listar eventos corporativos do ativo variavel
+      tags: [Cotacao]
+      summary: Consultar cotacao por id
+      operationId: consultarCotacaoPorId
+      parameters:
+        - $ref: '#/components/parameters/IdCotacaoPath'
+      responses:
+        '200':
+          description: Cotacao encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CotacaoResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Cotacao]
+      summary: Remover cotacao
+      operationId: removerCotacao
+      parameters:
+        - $ref: '#/components/parameters/IdCotacaoPath'
+      responses:
+        '204':
+          description: Cotacao removida
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v1/ativos/{idAtivo}/eventos-corporativos:
+    get:
+      tags: [EventoCorporativo]
+      summary: Listar eventos corporativos do ativo
       operationId: listarEventosCorporativosAtivo
       parameters:
         - $ref: '#/components/parameters/IdAtivoPath'
@@ -178,8 +224,10 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/EventoCorporativoResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
     post:
-      tags: [Historico]
+      tags: [EventoCorporativo]
       summary: Registrar evento corporativo
       operationId: cadastrarEventoCorporativoAtivo
       parameters:
@@ -197,11 +245,43 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EventoCorporativoResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
-  /ativos/{idAtivo}/evolucoes-rf:
+  /v1/eventos-corporativos/{idEventoCorporativo}:
     get:
-      tags: [Historico]
-      summary: Listar evolucoes do ativo de renda fixa
+      tags: [EventoCorporativo]
+      summary: Consultar evento corporativo por id
+      operationId: consultarEventoCorporativoPorId
+      parameters:
+        - $ref: '#/components/parameters/IdEventoCorporativoPath'
+      responses:
+        '200':
+          description: Evento corporativo encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventoCorporativoResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [EventoCorporativo]
+      summary: Remover evento corporativo
+      operationId: removerEventoCorporativo
+      parameters:
+        - $ref: '#/components/parameters/IdEventoCorporativoPath'
+      responses:
+        '204':
+          description: Evento corporativo removido
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v1/ativos/{idAtivo}/evolucoes-rf:
+    get:
+      tags: [EvolucaoRendaFixa]
+      summary: Listar evolucoes de renda fixa do ativo
       operationId: listarEvolucoesRendaFixaAtivo
       parameters:
         - $ref: '#/components/parameters/IdAtivoPath'
@@ -214,8 +294,10 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/EvolucaoRendaFixaResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
     post:
-      tags: [Historico]
+      tags: [EvolucaoRendaFixa]
       summary: Registrar evolucao de renda fixa
       operationId: cadastrarEvolucaoRendaFixaAtivo
       parameters:
@@ -233,8 +315,40 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EvolucaoRendaFixaResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
-  /carteiras:
+  /v1/evolucoes-rf/{idEvolucaoRf}:
+    get:
+      tags: [EvolucaoRendaFixa]
+      summary: Consultar evolucao por id
+      operationId: consultarEvolucaoRendaFixaPorId
+      parameters:
+        - $ref: '#/components/parameters/IdEvolucaoRendaFixaPath'
+      responses:
+        '200':
+          description: Evolucao encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvolucaoRendaFixaResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [EvolucaoRendaFixa]
+      summary: Remover evolucao
+      operationId: removerEvolucaoRendaFixa
+      parameters:
+        - $ref: '#/components/parameters/IdEvolucaoRendaFixaPath'
+      responses:
+        '204':
+          description: Evolucao removida
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v1/carteiras:
     get:
       tags: [Carteira]
       summary: Listar carteiras
@@ -247,7 +361,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/CarteiraResponse'
+                  $ref: '#/components/schemas/CarteiraSummaryResponse'
     post:
       tags: [Carteira]
       summary: Cadastrar carteira
@@ -260,13 +374,15 @@ paths:
               $ref: '#/components/schemas/CarteiraRequest'
       responses:
         '201':
-          description: Carteira cadastrada com sucesso
+          description: Carteira cadastrada
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CarteiraResponse'
+                $ref: '#/components/schemas/CarteiraSummaryResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
 
-  /carteiras/{idCarteira}:
+  /v1/carteiras/{idCarteira}:
     get:
       tags: [Carteira]
       summary: Consultar carteira por id
@@ -279,28 +395,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CarteiraDetalheResponse'
+                $ref: '#/components/schemas/CarteiraDetailResponse'
         '404':
           $ref: '#/components/responses/NotFound'
-    put:
-      tags: [Carteira]
-      summary: Atualizar carteira
-      operationId: atualizarCarteira
-      parameters:
-        - $ref: '#/components/parameters/IdCarteiraPath'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CarteiraRequest'
-      responses:
-        '200':
-          description: Carteira atualizada
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CarteiraResponse'
     delete:
       tags: [Carteira]
       summary: Encerrar carteira
@@ -309,20 +406,18 @@ paths:
         - $ref: '#/components/parameters/IdCarteiraPath'
       responses:
         '204':
-          description: Carteira encerrada com sucesso
+          description: Carteira encerrada
+        '404':
+          $ref: '#/components/responses/NotFound'
 
-  /carteiras/{idCarteira}/alertas:
+  /v1/carteiras/{idCarteira}/alertas:
     get:
       tags: [Alerta]
       summary: Listar alertas da carteira
       operationId: listarAlertasPorCarteira
       parameters:
         - $ref: '#/components/parameters/IdCarteiraPath'
-        - name: status
-          in: query
-          required: false
-          schema:
-            $ref: '#/components/schemas/StatusAlertaEnum'
+        - $ref: '#/components/parameters/StatusQuery'
       responses:
         '200':
           description: Lista de alertas da carteira
@@ -331,7 +426,9 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/AlertaResponse'
+                  $ref: '#/components/schemas/AlertaResumoResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
     post:
       tags: [Alerta]
       summary: Cadastrar alerta em carteira
@@ -346,13 +443,17 @@ paths:
               $ref: '#/components/schemas/AlertaRequest'
       responses:
         '201':
-          description: Alerta criado com sucesso
+          description: Alerta criado
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/AlertaResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
-  /alertas/{idAlerta}:
+  /v1/alertas/{idAlerta}:
     get:
       tags: [Alerta]
       summary: Consultar alerta por id
@@ -382,22 +483,28 @@ paths:
               $ref: '#/components/schemas/AtualizarStatusAlertaRequest'
       responses:
         '200':
-          description: Status atualizado com sucesso
+          description: Status atualizado
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/AlertaResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
     delete:
       tags: [Alerta]
-      summary: Cancelar alerta
+      summary: Remover alerta
       operationId: removerAlerta
       parameters:
         - $ref: '#/components/parameters/IdAlertaPath'
       responses:
         '204':
-          description: Alerta removido com sucesso
+          description: Alerta removido
+        '404':
+          $ref: '#/components/responses/NotFound'
 
-  /carteiras/{idCarteira}/lancamentos:
+  /v1/carteiras/{idCarteira}/lancamentos:
     get:
       tags: [Lancamento]
       summary: Listar lancamentos da carteira
@@ -413,6 +520,8 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/LancamentoResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
     post:
       tags: [Lancamento]
       summary: Cadastrar lancamento na carteira
@@ -424,16 +533,20 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/LancamentoCreateRequest'
+              $ref: '#/components/schemas/LancamentoRequest'
       responses:
         '201':
-          description: Lancamento cadastrado com sucesso
+          description: Lancamento cadastrado
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/LancamentoResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
-  /lancamentos/{idLancamento}:
+  /v1/lancamentos/{idLancamento}:
     get:
       tags: [Lancamento]
       summary: Consultar lancamento por id
@@ -447,6 +560,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LancamentoResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
     put:
       tags: [Lancamento]
       summary: Atualizar lancamento
@@ -458,14 +573,18 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/LancamentoUpdateRequest'
+              $ref: '#/components/schemas/LancamentoRequest'
       responses:
         '200':
-          description: Lancamento atualizado com sucesso
+          description: Lancamento atualizado
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/LancamentoResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
     delete:
       tags: [Lancamento]
       summary: Remover lancamento
@@ -474,9 +593,11 @@ paths:
         - $ref: '#/components/parameters/IdLancamentoPath'
       responses:
         '204':
-          description: Lancamento removido com sucesso
+          description: Lancamento removido
+        '404':
+          $ref: '#/components/responses/NotFound'
 
-  /carteiras/{idCarteira}/metas:
+  /v1/carteiras/{idCarteira}/metas:
     get:
       tags: [Meta]
       summary: Listar metas da carteira
@@ -492,6 +613,8 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/MetaResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
     post:
       tags: [Meta]
       summary: Cadastrar meta na carteira
@@ -506,13 +629,17 @@ paths:
               $ref: '#/components/schemas/MetaRequest'
       responses:
         '201':
-          description: Meta cadastrada com sucesso
+          description: Meta cadastrada
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/MetaResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
-  /metas/{idMeta}:
+  /v1/metas/{idMeta}:
     get:
       tags: [Meta]
       summary: Consultar meta por id
@@ -526,6 +653,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MetaResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
     put:
       tags: [Meta]
       summary: Atualizar meta
@@ -540,11 +669,15 @@ paths:
               $ref: '#/components/schemas/MetaRequest'
       responses:
         '200':
-          description: Meta atualizada com sucesso
+          description: Meta atualizada
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/MetaResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
     delete:
       tags: [Meta]
       summary: Remover meta
@@ -553,7 +686,9 @@ paths:
         - $ref: '#/components/parameters/IdMetaPath'
       responses:
         '204':
-          description: Meta removida com sucesso
+          description: Meta removida
+        '404':
+          $ref: '#/components/responses/NotFound'
 
 components:
   parameters:
@@ -597,6 +732,30 @@ components:
         type: integer
         format: int64
         example: 3001
+    IdCotacaoPath:
+      name: idCotacao
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        example: 4001
+    IdEventoCorporativoPath:
+      name: idEventoCorporativo
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        example: 5001
+    IdEvolucaoRendaFixaPath:
+      name: idEvolucaoRf
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        example: 6001
     DataInicioQuery:
       name: dataInicio
       in: query
@@ -611,14 +770,54 @@ components:
       schema:
         type: string
         format: date-time
+    StatusQuery:
+      name: status
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/StatusAlertaEnum'
 
   responses:
     BadRequest:
       description: Requisicao invalida
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
     NotFound:
       description: Recurso nao encontrado
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    InternalServerError:
+      description: Erro interno inesperado
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
 
   schemas:
+    ApiError:
+      type: object
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+          format: int32
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri
+        timestamp:
+          type: string
+          format: date-time
+
     CategoriaEnum:
       type: string
       enum: [VARIAVEL, RENDA_FIXA]
@@ -704,17 +903,7 @@ components:
               format: date
               example: 2028-01-15
 
-    AtivoCreateRequest:
-      oneOf:
-        - $ref: '#/components/schemas/AtivoVariavelRequest'
-        - $ref: '#/components/schemas/AtivoRendaFixaRequest'
-      discriminator:
-        propertyName: categoriaEnum
-        mapping:
-          VARIAVEL: '#/components/schemas/AtivoVariavelRequest'
-          RENDA_FIXA: '#/components/schemas/AtivoRendaFixaRequest'
-
-    AtivoUpdateRequest:
+    AtivoRequest:
       oneOf:
         - $ref: '#/components/schemas/AtivoVariavelRequest'
         - $ref: '#/components/schemas/AtivoRendaFixaRequest'
@@ -729,20 +918,52 @@ components:
         - $ref: '#/components/schemas/AtivoVariavelRequest'
         - type: object
           properties:
-            id:
-              type: integer
-              format: int64
+            cotacoes:
+              type: array
+              items:
+                $ref: '#/components/schemas/CotacaoResponse'
+            eventosCorporativos:
+              type: array
+              items:
+                $ref: '#/components/schemas/EventoCorporativoResponse'
+            lancamentos:
+              type: array
+              items:
+                $ref: '#/components/schemas/LancamentoResponse'
+            alertas:
+              type: array
+              items:
+                $ref: '#/components/schemas/AlertaResumoResponse'
 
     AtivoRendaFixaResponse:
       allOf:
         - $ref: '#/components/schemas/AtivoRendaFixaRequest'
         - type: object
           properties:
-            id:
-              type: integer
-              format: int64
+            evolucoes:
+              type: array
+              items:
+                $ref: '#/components/schemas/EvolucaoRendaFixaResponse'
+            lancamentos:
+              type: array
+              items:
+                $ref: '#/components/schemas/LancamentoResponse'
+            alertas:
+              type: array
+              items:
+                $ref: '#/components/schemas/AlertaResumoResponse'
 
-    AtivoResponse:
+    AtivoSummaryResponse:
+      oneOf:
+        - $ref: '#/components/schemas/AtivoVariavelRequest'
+        - $ref: '#/components/schemas/AtivoRendaFixaRequest'
+      discriminator:
+        propertyName: categoriaEnum
+        mapping:
+          VARIAVEL: '#/components/schemas/AtivoVariavelRequest'
+          RENDA_FIXA: '#/components/schemas/AtivoRendaFixaRequest'
+
+    AtivoDetailResponse:
       oneOf:
         - $ref: '#/components/schemas/AtivoVariavelResponse'
         - $ref: '#/components/schemas/AtivoRendaFixaResponse'
@@ -752,24 +973,6 @@ components:
           VARIAVEL: '#/components/schemas/AtivoVariavelResponse'
           RENDA_FIXA: '#/components/schemas/AtivoRendaFixaResponse'
 
-    AtivoDetalheResponse:
-      allOf:
-        - $ref: '#/components/schemas/AtivoResponse'
-        - type: object
-          properties:
-            cotacoes:
-              type: array
-              items:
-                $ref: '#/components/schemas/CotacaoResponse'
-            eventosCorporativos:
-              type: array
-              items:
-                $ref: '#/components/schemas/EventoCorporativoResponse'
-            evolucoes:
-              type: array
-              items:
-                $ref: '#/components/schemas/EvolucaoRendaFixaResponse'
-
     CarteiraRequest:
       type: object
       required: [nome]
@@ -778,7 +981,7 @@ components:
           type: string
           example: Carteira Principal
 
-    CarteiraResponse:
+    CarteiraSummaryResponse:
       type: object
       properties:
         id:
@@ -793,9 +996,9 @@ components:
           type: string
           format: date-time
 
-    CarteiraDetalheResponse:
+    CarteiraDetailResponse:
       allOf:
-        - $ref: '#/components/schemas/CarteiraResponse'
+        - $ref: '#/components/schemas/CarteiraSummaryResponse'
         - type: object
           properties:
             alertas:
@@ -848,34 +1051,6 @@ components:
         status:
           $ref: '#/components/schemas/StatusAlertaEnum'
 
-    AlertaResponse:
-      type: object
-      properties:
-        id:
-          type: integer
-          format: int64
-        idCarteira:
-          type: integer
-          format: int64
-        ativo:
-          $ref: '#/components/schemas/AtivoResponse'
-        precoAlvo:
-          type: number
-          format: double
-        condicao:
-          $ref: '#/components/schemas/CondicaoEnum'
-        status:
-          $ref: '#/components/schemas/StatusAlertaEnum'
-        dataCriacao:
-          type: string
-          format: date
-        regra:
-          $ref: '#/components/schemas/RegraAlertaResponse'
-        notificacoes:
-          type: array
-          items:
-            $ref: '#/components/schemas/NotificacaoResponse'
-
     RegraAlertaResponse:
       type: object
       properties:
@@ -902,9 +1077,37 @@ components:
         statusNotificacaoEnum:
           $ref: '#/components/schemas/StatusNotificacaoEnum'
 
+    AlertaResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        idCarteira:
+          type: integer
+          format: int64
+        ativo:
+          $ref: '#/components/schemas/AtivoSummaryResponse'
+        precoAlvo:
+          type: number
+          format: double
+        condicao:
+          $ref: '#/components/schemas/CondicaoEnum'
+        status:
+          $ref: '#/components/schemas/StatusAlertaEnum'
+        dataCriacao:
+          type: string
+          format: date
+        regra:
+          $ref: '#/components/schemas/RegraAlertaResponse'
+        notificacoes:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotificacaoResponse'
+
     LancamentoVariavelRequest:
       type: object
-      required: [idAtivo, data, tipoOperacaoEnum, fonteEnum, quantidade, precoUnitario]
+      required: [categoriaEnum, idAtivo, data, tipoOperacaoEnum, fonteEnum, quantidade, precoUnitario]
       properties:
         categoriaEnum:
           type: string
@@ -928,7 +1131,7 @@ components:
 
     LancamentoRendaFixaRequest:
       type: object
-      required: [idAtivo, data, tipoOperacaoEnum, fonteEnum, tipoRendaFixaEnum, indexadorEnum, valorAplicado]
+      required: [categoriaEnum, idAtivo, data, tipoOperacaoEnum, fonteEnum, tipoRendaFixaEnum, indexadorEnum, valorAplicado]
       properties:
         categoriaEnum:
           type: string
@@ -951,7 +1154,7 @@ components:
           type: number
           format: double
 
-    LancamentoCreateRequest:
+    LancamentoRequest:
       oneOf:
         - $ref: '#/components/schemas/LancamentoVariavelRequest'
         - $ref: '#/components/schemas/LancamentoRendaFixaRequest'
@@ -961,19 +1164,9 @@ components:
           VARIAVEL: '#/components/schemas/LancamentoVariavelRequest'
           RENDA_FIXA: '#/components/schemas/LancamentoRendaFixaRequest'
 
-    LancamentoUpdateRequest:
-      oneOf:
-        - $ref: '#/components/schemas/LancamentoVariavelRequest'
-        - $ref: '#/components/schemas/LancamentoRendaFixaRequest'
-      discriminator:
-        propertyName: categoriaEnum
-        mapping:
-          VARIAVEL: '#/components/schemas/LancamentoVariavelRequest'
-          RENDA_FIXA: '#/components/schemas/LancamentoRendaFixaRequest'
-
-    LancamentoResponse:
+    LancamentoVariavelResponse:
       allOf:
-        - $ref: '#/components/schemas/LancamentoCreateRequest'
+        - $ref: '#/components/schemas/LancamentoVariavelRequest'
         - type: object
           properties:
             id:
@@ -982,10 +1175,36 @@ components:
             idCarteira:
               type: integer
               format: int64
+            ativo:
+              $ref: '#/components/schemas/AtivoSummaryResponse'
+
+    LancamentoRendaFixaResponse:
+      allOf:
+        - $ref: '#/components/schemas/LancamentoRendaFixaRequest'
+        - type: object
+          properties:
+            id:
+              type: integer
+              format: int64
+            idCarteira:
+              type: integer
+              format: int64
+            ativo:
+              $ref: '#/components/schemas/AtivoSummaryResponse'
+
+    LancamentoResponse:
+      oneOf:
+        - $ref: '#/components/schemas/LancamentoVariavelResponse'
+        - $ref: '#/components/schemas/LancamentoRendaFixaResponse'
+      discriminator:
+        propertyName: categoriaEnum
+        mapping:
+          VARIAVEL: '#/components/schemas/LancamentoVariavelResponse'
+          RENDA_FIXA: '#/components/schemas/LancamentoRendaFixaResponse'
 
     MetaRequest:
       type: object
-      required: [descricao, valorAlvo, prazo]
+      required: [idAtivo, descricao, valorAlvo, prazo]
       properties:
         idAtivo:
           type: integer
@@ -1012,7 +1231,7 @@ components:
           type: integer
           format: int64
         ativo:
-          $ref: '#/components/schemas/AtivoResponse'
+          $ref: '#/components/schemas/AtivoSummaryResponse'
         descricao:
           type: string
         valorAlvo:
@@ -1021,19 +1240,6 @@ components:
         prazo:
           type: string
           format: date
-
-    HistoricoPrecoResponse:
-      type: object
-      properties:
-        id:
-          type: integer
-          format: int64
-        valor:
-          type: number
-          format: double
-        datahora:
-          type: string
-          format: date-time
 
     CotacaoRequest:
       type: object
@@ -1096,3 +1302,16 @@ components:
             id:
               type: integer
               format: int64
+
+    HistoricoPrecoResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        valor:
+          type: number
+          format: double
+        datahora:
+          type: string
+          format: date-time

@@ -1,0 +1,6 @@
+package com.tracker.deepvalue.application.usecase.ativoRendaVariavel.implementation;
+
+import com.tracker.deepvalue.application.usecase.ativoRendaVariavel.AtualizaAtivoRendaVariavelUseCase;
+
+public class AtualizaAtivoRendaVariavelUseCaseImpl implements AtualizaAtivoRendaVariavelUseCase {
+}

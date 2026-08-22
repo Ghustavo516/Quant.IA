@@ -1,0 +1,6 @@
+package com.tracker.deepvalue.application.usecase.evolucaoRendaFixa.implementation;
+
+import com.tracker.deepvalue.application.usecase.evolucaoRendaFixa.ConsultaEvolucacaoRendaFixaUseCase;
+
+public class ConsultaEvolucacaoRendaFixaUseCaseImpl implements ConsultaEvolucacaoRendaFixaUseCase {
+}

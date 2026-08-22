@@ -6,7 +6,7 @@ import com.tracker.deepValueDomain.gen.model.TicketRequestDto;
 import com.tracker.deepValueDomain.gen.model.TicketResponseDto;
 import com.tracker.deepValueDomain.gen.model.TicketResumoResponseDto;
 import com.tracker.deepvalue.application.usecase.historico.ConsultaHistoricoUseCase;
-import com.tracker.deepvalue.application.usecase.ticket.*;
+import com.tracker.deepvalue.application.usecase.ativo.*;
 import com.tracker.deepvalue.domain.model.AtivoDomain;
 import com.tracker.deepvalue.entrypoint.controllers.presenters.HistoricoPrecoPresenters;
 import com.tracker.deepvalue.entrypoint.controllers.presenters.TicketPresenters;
@@ -25,33 +25,24 @@ import java.util.List;
 @RequestMapping("/v1")
 public class TicketController implements TicketApi {
 
-    private final CadastraTicketUseCase cadastraTicketUseCase;
     private final ConsultaTicketUseCase consultaTicketUseCase;
     private final ConsultaAllTicketsUseCase consultaAllTicketsUseCase;
-    private final AtualizaTicketUseCase atualizaTicketUseCase;
     private final DeletaTicketUseCase deletaTicketUseCase;
-    private final ConsultaHistoricoUseCase consultaHistoricoUseCase;
 
-    public TicketController(CadastraTicketUseCase cadastraTicketUseCase,
-                            ConsultaTicketUseCase consultaTicketUseCase,
+    public TicketController(ConsultaTicketUseCase consultaTicketUseCase,
                             ConsultaAllTicketsUseCase consultaAllTicketsUseCase,
-                            AtualizaTicketUseCase atualizaTicketUseCase,
-                            DeletaTicketUseCase deletaTicketUseCase,
-                            ConsultaHistoricoUseCase consultaHistoricoUseCase) {
-        this.cadastraTicketUseCase = cadastraTicketUseCase;
+                            DeletaTicketUseCase deletaTicketUseCase) {
         this.consultaTicketUseCase = consultaTicketUseCase;
         this.consultaAllTicketsUseCase = consultaAllTicketsUseCase;
-        this.atualizaTicketUseCase = atualizaTicketUseCase;
         this.deletaTicketUseCase = deletaTicketUseCase;
-        this.consultaHistoricoUseCase = consultaHistoricoUseCase;
     }
 
-    @Override
-    public ResponseEntity<TicketResponseDto> _cadastrarAtivo(TicketRequestDto ticketRequestDto) {
-        AtivoDomain domain = TicketPresenters.toTicketDomain(ticketRequestDto);
-        cadastraTicketUseCase.cadastraTicket(domain);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
-    }
+//    @Override
+//    public ResponseEntity<TicketResponseDto> _cadastrarAtivo(TicketRequestDto ticketRequestDto) {
+//        AtivoDomain domain = TicketPresenters.toTicketDomain(ticketRequestDto);
+//        cadastraTicketUseCase.cadastraTicket(domain);
+//        return ResponseEntity.status(HttpStatus.CREATED).build();
+//    }
 
     @Override
     public ResponseEntity<TicketResumoResponseDto> _consultarAtivoPorId(Long idTicket) {
@@ -67,11 +58,11 @@ public class TicketController implements TicketApi {
         return ResponseEntity.ok(listResponseDto);
     }
 
-    @Override
-    public ResponseEntity<Void> _updateTickets(Long idAtivo, TicketRequestDto ticketRequestDto) {
-        atualizaTicketUseCase.atualizaTicket(idAtivo, ticketRequestDto.getNome());
-        return ResponseEntity.status(HttpStatus.OK).build();
-    }
+//    @Override
+//    public ResponseEntity<Void> _updateTickets(Long idAtivo, TicketRequestDto ticketRequestDto) {
+//        atualizaTicketUseCase.atualizaTicket(idAtivo, ticketRequestDto.getNome());
+//        return ResponseEntity.status(HttpStatus.OK).build();
+//    }
 
     @Override
     public ResponseEntity<Void> _deleteTickets(Long idAtivo) {
@@ -79,13 +70,13 @@ public class TicketController implements TicketApi {
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
-    @Override
-    public ResponseEntity<List<HistoricoPrecoResponseDto>> _consultarHistoricoPreco(Long idAtivo,
-                                                                                    OffsetDateTime dataInicio,
-                                                                                    OffsetDateTime dataFim) {
-        LocalDateTime inicio = dataInicio != null ? dataInicio.toLocalDateTime() : null;
-        LocalDateTime fim = dataFim != null ? dataFim.toLocalDateTime() : null;
-        List<HistoricoPrecoDomain> historicos = consultaHistoricoUseCase.consultaPorTicket(idAtivo, inicio, fim);
-        return ResponseEntity.ok(HistoricoPrecoPresenters.toListHistoricoPrecoResponseDto(historicos));
-    }
+//    @Override
+//    public ResponseEntity<List<HistoricoPrecoResponseDto>> _consultarHistoricoPreco(Long idAtivo,
+//                                                                                    OffsetDateTime dataInicio,
+//                                                                                    OffsetDateTime dataFim) {
+//        LocalDateTime inicio = dataInicio != null ? dataInicio.toLocalDateTime() : null;
+//        LocalDateTime fim = dataFim != null ? dataFim.toLocalDateTime() : null;
+//        List<HistoricoPrecoDomain> historicos = consultaHistoricoUseCase.consultaPorTicket(idAtivo, inicio, fim);
+//        return ResponseEntity.ok(HistoricoPrecoPresenters.toListHistoricoPrecoResponseDto(historicos));
+//    }
 }

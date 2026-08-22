@@ -1,0 +1,6 @@
+package com.tracker.deepvalue.application.usecase.lancamentoRendaFixa.implementation;
+
+import com.tracker.deepvalue.application.usecase.lancamentoRendaFixa.CadastraLancamentoRendaFixaUseCase;
+
+public class CadatraLancamentoRendaFixaUseCaseImpl implements CadastraLancamentoRendaFixaUseCase {
+}

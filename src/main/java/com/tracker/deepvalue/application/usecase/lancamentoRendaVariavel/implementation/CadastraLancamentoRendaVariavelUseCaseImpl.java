@@ -1,0 +1,6 @@
+package com.tracker.deepvalue.application.usecase.lancamentoRendaVariavel.implementation;
+
+import com.tracker.deepvalue.application.usecase.lancamentoRendaVariavel.CadastraLancamentoRendaVariavelUseCase;
+
+public class CadastraLancamentoRendaVariavelUseCaseImpl implements CadastraLancamentoRendaVariavelUseCase {
+}
