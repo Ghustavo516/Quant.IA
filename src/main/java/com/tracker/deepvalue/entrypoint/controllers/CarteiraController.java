@@ -43,7 +43,7 @@ public class CarteiraController implements CarteiraApi {
 
     @Override
     public ResponseEntity<CarteiraResponseDto> _consultarCarteiraPorId(Long idCarteira) {
-        CarteiraDomain domain = consultaCarteiraUseCase.consultaCarteiraPorId(idCarteira);
+        CarteiraDomain domain = consultaCarteiraUseCase.consultaCarteira(idCarteira);
         CarteiraResponseDto responseDto = CarteiraPresenters.toCarteiraResponseDto(domain);
         return ResponseEntity.ok(responseDto);
     }

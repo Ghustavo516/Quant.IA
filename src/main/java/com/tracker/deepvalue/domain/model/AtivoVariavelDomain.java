@@ -16,7 +16,6 @@ public class AtivoVariavelDomain extends AtivoDomain {
     private TipoVariavelEnum tipoVariavelEnum;
     private String setor;
     private List<CotacaoDomain> cotacoes;
-    private List<EventoCorporativoDomain> eventosCorporativos;
     private List<LancamentoVariavelDomain> lancamentos;
     private List<AlertaDomain> alertas;
 

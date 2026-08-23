@@ -20,10 +20,10 @@ public class ConsultaCarteiraUseCaseImpl implements ConsultaCarteiraUseCase {
     }
 
     @Override
-    public CarteiraDomain consultaCarteiraPorId(Long id) {
+    public CarteiraDomain consultaCarteira(Long id) {
         CarteiraDomain carteira = carteiraDomainService.consultaPorId(id);
         List<AlertaDomain> alertas = alertaDomainService.consultaAllAlertas(id, null);
-        carteira.setAlertas(alertas);
+        //carteira.setAlertas(alertas);
         return carteira;
     }
 }

@@ -27,9 +27,9 @@ public class AtivoRendaFixaEntity extends AtivoEntity {
 
     private LocalDate dataVencimento;
 
-    @OneToMany(mappedBy = "ativoRendaFixa", fetch = FetchType.LAZY)
-    private List<EvolucaoRendaFixaEntity> evolucoes;
-
     @OneToMany(mappedBy = "ativo", fetch = FetchType.LAZY)
     private List<LancamentoRendaFixaEntity> lancamentos;
+
+    @OneToMany(mappedBy = "ativo", fetch = FetchType.LAZY)
+    private List<AlertaEntity> alertas;
 }

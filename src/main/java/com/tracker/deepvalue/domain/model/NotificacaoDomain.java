@@ -9,6 +9,12 @@ import java.time.LocalDateTime;
 
 @Getter
 @Setter
+
+
+/**
+ * Classe desabilitada pois, isso deveria ficar dentro de microservico de
+ * usuario para armazenar a configuracao de notificacao do servico e nao no cadatro de ativos
+ * */
 public class NotificacaoDomain {
 
     private Long id;

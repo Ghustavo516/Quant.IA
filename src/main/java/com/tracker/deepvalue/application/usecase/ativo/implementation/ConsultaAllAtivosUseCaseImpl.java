@@ -6,16 +6,16 @@ import com.tracker.deepvalue.domain.model.AtivoDomain;
 
 import java.util.List;
 
-public class ConsultaTodosAtivosUseCaseImpl implements ConsultaAllTicketsUseCase {
+public class ConsultaAllAtivosUseCaseImpl implements ConsultaAllTicketsUseCase {
 
     private final TicketDomainService ticketDomainService;
 
-    public ConsultaTodosAtivosUseCaseImpl(TicketDomainService ticketDomainService) {
+    public ConsultaAllAtivosUseCaseImpl(TicketDomainService ticketDomainService) {
         this.ticketDomainService = ticketDomainService;
     }
 
     @Override
-    public List<AtivoDomain> consusltaAllTickets() {
+    public List<AtivoDomain> consultaAllAtivos() {
         return ticketDomainService.consultaAllTickets();
     }
 }

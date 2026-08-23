@@ -10,6 +10,9 @@ import java.time.LocalDate;
 @Setter
 public class MetaDomain {
 
+    /**
+     * Classe vai ser desabilitada nessa versão do projeto pois atualamente não faz sentido isso
+     * */
     private Long id;
     private Long idUsuario;
     private String descricao;

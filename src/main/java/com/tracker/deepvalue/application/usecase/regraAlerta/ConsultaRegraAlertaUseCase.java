@@ -1,5 +1,4 @@
 package com.tracker.deepvalue.application.usecase.regraAlerta;
 
-public interface ConsultaRegraAlertaUseCase
-{
+public interface ConsultaRegraAlertaUseCase {
 }

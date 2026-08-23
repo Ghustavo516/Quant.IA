@@ -24,13 +24,4 @@ public class AtivoEntity {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private CategoriaEnum categoriaEnum;
-
-    @OneToMany(mappedBy = "ativo", fetch = FetchType.LAZY)
-    private List<AlertaEntity> alertas;
-
-    @OneToMany(mappedBy = "ativo", fetch = FetchType.LAZY)
-    private List<MetaEntity> metas;
-
-    @OneToMany(mappedBy = "ativo", fetch = FetchType.LAZY)
-    private List<LancamentoEntity> lancamentos;
 }

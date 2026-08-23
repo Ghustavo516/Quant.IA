@@ -21,8 +21,6 @@ public class AlertaEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Long idUsuario;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "carteira_id")
     private CarteiraEntity carteira;
@@ -30,12 +28,6 @@ public class AlertaEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ativo_id")
     private AtivoEntity ativo;
-
-    private BigDecimal precoAlvo;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "tipocondicao", nullable = false)
-    private TipoCondicaoAlertaEnum tipoCondicaoAlertaEnum;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "statusalerta", nullable = false)
@@ -48,7 +40,4 @@ public class AlertaEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "regra_alerta_id")
     private RegraAlertaEntity regraAlerta;
-
-    @OneToMany(mappedBy = "alerta", fetch = FetchType.LAZY)
-    private List<NotificacaoEntity> notificacoes;
 }

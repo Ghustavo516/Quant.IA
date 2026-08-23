@@ -46,14 +46,14 @@ public class TicketController implements TicketApi {
 
     @Override
     public ResponseEntity<TicketResumoResponseDto> _consultarAtivoPorId(Long idTicket) {
-        AtivoDomain domain = consultaTicketUseCase.consultaPorId(idTicket);
+        AtivoDomain domain = consultaTicketUseCase.consultaAtivo(idTicket);
         TicketResumoResponseDto response = TicketPresenters.toTicketResumoResponseDto(domain);
         return ResponseEntity.ok(response);
     }
 
     @Override
     public ResponseEntity<List<TicketResponseDto>> _listarAtivos() {
-        List<AtivoDomain> tickets = consultaAllTicketsUseCase.consusltaAllTickets();
+        List<AtivoDomain> tickets = consultaAllTicketsUseCase.consultaAllAtivos();
         List<TicketResponseDto> listResponseDto = TicketPresenters.toListTicketResponseDto(tickets);
         return ResponseEntity.ok(listResponseDto);
     }

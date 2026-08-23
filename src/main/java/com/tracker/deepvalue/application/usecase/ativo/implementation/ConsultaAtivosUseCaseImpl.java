@@ -13,7 +13,7 @@ public class ConsultaAtivosUseCaseImpl implements ConsultaTicketUseCase {
     }
 
     @Override
-    public AtivoDomain consultaPorId(Long id) {
+    public AtivoDomain consultaAtivo(Long id) {
         return ticketDomainService.consultaPorId(id);
     }
 }

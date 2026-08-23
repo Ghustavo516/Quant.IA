@@ -6,5 +6,5 @@ import java.util.List;
 
 public interface ConsultaAllTicketsUseCase {
 
-    List<AtivoDomain> consusltaAllTickets();
+    List<AtivoDomain> consultaAllAtivos();
 }

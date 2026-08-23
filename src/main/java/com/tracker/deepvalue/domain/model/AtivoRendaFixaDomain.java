@@ -20,7 +20,6 @@ public class AtivoRendaFixaDomain extends AtivoDomain {
     private IndexadorEnum indexadorEnum;
     private BigDecimal taxaContratada;
     private LocalDate dataVencimento;
-    private List<EvolucaoRendaFixaDomain> evolucoes;
     private List<LancamentoRendaFixaDomain> lancamentos;
     private List<AlertaDomain> alertas;
 
