@@ -11,7 +11,6 @@ import java.util.List;
 public class AlertaDomain {
 
     private Long id;
-    private CarteiraDomain carteiraDomain;
     private AtivoDomain ativoDomain;
     private StatusAlertaEnum statusAlertaEnum;
     private LocalDate dataCriacao;

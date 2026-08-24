@@ -15,12 +15,13 @@ public class RegraAlertaEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "alerta_id")
+    private AlertaEntity alerta;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private TipoCondicaoAlertaEnum tipoCondicaoAlertaEnum;
 
     private String parametros;
-
-    @OneToMany(mappedBy = "regraAlerta", fetch = FetchType.LAZY)
-    private List<AlertaEntity> alertas;
 }

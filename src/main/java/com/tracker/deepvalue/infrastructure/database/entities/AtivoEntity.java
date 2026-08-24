@@ -24,4 +24,8 @@ public class AtivoEntity {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private CategoriaEnum categoriaEnum;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "carteira_id")
+    private CarteiraEntity carteira;
 }

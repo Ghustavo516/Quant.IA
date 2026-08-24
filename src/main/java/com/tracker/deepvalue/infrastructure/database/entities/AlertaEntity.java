@@ -22,10 +22,6 @@ public class AlertaEntity {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "carteira_id")
-    private CarteiraEntity carteira;
-
-    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ativo_id")
     private AtivoEntity ativo;
 
@@ -37,7 +33,6 @@ public class AlertaEntity {
     @Column(updatable = false)
     private LocalDate dataCriacao;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "regra_alerta_id")
-    private RegraAlertaEntity regraAlerta;
+    @OneToMany(mappedBy = "alerta", fetch = FetchType.LAZY)
+    private List<RegraAlertaEntity> regraAlerta;
 }

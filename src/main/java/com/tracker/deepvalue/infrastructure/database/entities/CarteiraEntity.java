@@ -27,11 +27,5 @@ public class CarteiraEntity {
     private LocalDateTime dataCriacao;
 
     @OneToMany(mappedBy = "carteira", fetch = FetchType.LAZY)
-    private List<LancamentoEntity> lancamentos;
-
-    @OneToMany(mappedBy = "carteira", fetch = FetchType.LAZY)
-    private List<AlertaEntity> alertas;
-
-    @OneToMany(mappedBy = "carteira", fetch = FetchType.LAZY)
-    private List<MetaEntity> metas;
+    private List<AtivoEntity> ativos;
 }

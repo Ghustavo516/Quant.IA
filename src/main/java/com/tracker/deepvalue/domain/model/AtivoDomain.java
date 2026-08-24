@@ -14,6 +14,7 @@ public abstract class AtivoDomain {
     private String nome;
     private BigDecimal precoAtual;
     private CategoriaEnum categoriaEnum;
+    private CarteiraDomain carteiraDomain;
 
     public boolean isVariavel() {
         return CategoriaEnum.VARIAVEL.equals(categoriaEnum);
