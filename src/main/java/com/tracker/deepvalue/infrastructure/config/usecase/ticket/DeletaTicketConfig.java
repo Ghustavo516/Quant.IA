@@ -1,7 +1,7 @@
 package com.tracker.deepvalue.infrastructure.config.usecase.ticket;
 
 import com.tracker.deepvalue.application.usecase.ativo.implementation.DeletaAtivosUseCaseImpl;
-import com.tracker.deepvalue.domain.domainService.TicketDomainService;
+import com.tracker.deepvalue.domain.domainService.AtivoDomainService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Configuration;
 public class DeletaTicketConfig {
 
     @Bean
-    public DeletaAtivosUseCaseImpl deletaTicketUseCase(TicketDomainService ticketDomainService){
-        return new DeletaAtivosUseCaseImpl(ticketDomainService);
+    public DeletaAtivosUseCaseImpl deletaTicketUseCase(AtivoDomainService ativoDomainService){
+        return new DeletaAtivosUseCaseImpl(ativoDomainService);
     }
 }

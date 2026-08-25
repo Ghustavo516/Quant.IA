@@ -5,7 +5,7 @@ import com.tracker.deepvalue.domain.model.AtivoDomain;
 import java.util.List;
 import java.util.Optional;
 
-public interface TicketGateway {
+public interface AtivoGateway {
 
     Optional<AtivoDomain> buscaTicket(Long id);
 

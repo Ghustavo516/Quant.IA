@@ -1,6 +1,6 @@
 package com.tracker.deepvalue.infrastructure.database.implementaions;
 
-import com.tracker.deepvalue.application.gateway.TicketGateway;
+import com.tracker.deepvalue.application.gateway.AtivoGateway;
 import com.tracker.deepvalue.domain.model.AtivoDomain;
 import com.tracker.deepvalue.infrastructure.database.entities.AtivoEntity;
 import com.tracker.deepvalue.infrastructure.database.mappers.TicketEntityMapper;
@@ -13,7 +13,7 @@ import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-public class TicketGatewayImpl implements TicketGateway {
+public class AtivoGatewayImpl implements AtivoGateway {
 
     private final TicketRepository ticketRepository;
 

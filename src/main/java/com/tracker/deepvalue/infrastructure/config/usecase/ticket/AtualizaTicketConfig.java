@@ -1,6 +1,6 @@
 package com.tracker.deepvalue.infrastructure.config.usecase.ticket;
 
-import com.tracker.deepvalue.domain.domainService.TicketDomainService;
+import com.tracker.deepvalue.domain.domainService.AtivoDomainService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Configuration;
 public class AtualizaTicketConfig {
 
     @Bean
-    public AtualizaTicketUseCaseImpl atualizaTicketUseCase(TicketDomainService ticketDomainService){
-        return new AtualizaTicketUseCaseImpl(ticketDomainService);
+    public AtualizaTicketUseCaseImpl atualizaTicketUseCase(AtivoDomainService ativoDomainService){
+        return new AtualizaTicketUseCaseImpl(ativoDomainService);
     }
 }

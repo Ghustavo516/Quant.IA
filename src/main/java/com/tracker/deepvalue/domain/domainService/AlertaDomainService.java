@@ -14,5 +14,5 @@ public interface AlertaDomainService {
 
     AlertaDomain cadastraOuAtualizaAlerta(AlertaDomain domain);
 
-    void deletaAlerta(AlertaDomain alertaDomain);
+    void deletaAlerta(AlertaDomain domain);
 }

@@ -1,33 +1,33 @@
 package com.tracker.deepvalue.domain.domainService.implementations;
 
-import com.tracker.deepvalue.application.gateway.TicketGateway;
-import com.tracker.deepvalue.domain.domainService.TicketDomainService;
+import com.tracker.deepvalue.application.gateway.AtivoGateway;
+import com.tracker.deepvalue.domain.domainService.AtivoDomainService;
 import com.tracker.deepvalue.domain.exception.TicketNotFoundException;
 import com.tracker.deepvalue.domain.model.AtivoDomain;
 
 import java.util.List;
 
-public class TicketDomainServiceImpl implements TicketDomainService {
+public class AtivoDomainServiceImpl implements AtivoDomainService {
 
-    private final TicketGateway ticketGateway;
+    private final AtivoGateway ativoGateway;
 
-    public TicketDomainServiceImpl(TicketGateway ticketGateway) {
-        this.ticketGateway = ticketGateway;
+    public AtivoDomainServiceImpl(AtivoGateway ativoGateway) {
+        this.ativoGateway = ativoGateway;
     }
 
     @Override
     public AtivoDomain consultaPorId(Long idTicket) {
-        return ticketGateway.buscaTicket(idTicket).orElseThrow(TicketNotFoundException::new);
+        return ativoGateway.buscaTicket(idTicket).orElseThrow(TicketNotFoundException::new);
     }
 
     @Override
     public AtivoDomain cadastraOuAtualizaTicket(AtivoDomain domain) {
-        return ticketGateway.saveOrUpdate(domain);
+        return ativoGateway.saveOrUpdate(domain);
     }
 
     @Override
     public List<AtivoDomain> consultaAllTickets() {
-        List<AtivoDomain> tickets = ticketGateway.buscaTodosTickets();
+        List<AtivoDomain> tickets = ativoGateway.buscaTodosTickets();
 
         if(tickets.isEmpty()){
             throw new TicketNotFoundException();
@@ -37,6 +37,6 @@ public class TicketDomainServiceImpl implements TicketDomainService {
 
     @Override
     public void deletaTicket(AtivoDomain ativoDomain) {
-        ticketGateway.delete(ativoDomain);
+        ativoGateway.delete(ativoDomain);
     }
 }

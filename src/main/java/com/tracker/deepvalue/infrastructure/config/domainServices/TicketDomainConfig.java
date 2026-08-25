@@ -1,7 +1,7 @@
 package com.tracker.deepvalue.infrastructure.config.domainServices;
 
-import com.tracker.deepvalue.application.gateway.TicketGateway;
-import com.tracker.deepvalue.domain.domainService.implementations.TicketDomainServiceImpl;
+import com.tracker.deepvalue.application.gateway.AtivoGateway;
+import com.tracker.deepvalue.domain.domainService.implementations.AtivoDomainServiceImpl;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Configuration;
 public class TicketDomainConfig {
 
     @Bean
-    public TicketDomainServiceImpl ticketDomainService(TicketGateway ticketGateway){
-        return new TicketDomainServiceImpl(ticketGateway);
+    public AtivoDomainServiceImpl ticketDomainService(AtivoGateway ativoGateway){
+        return new AtivoDomainServiceImpl(ativoGateway);
     }
 }

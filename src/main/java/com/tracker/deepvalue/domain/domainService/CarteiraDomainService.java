@@ -6,11 +6,11 @@ import java.util.List;
 
 public interface CarteiraDomainService {
 
-    CarteiraDomain consultaPorId(Long idCarteira);
+    CarteiraDomain getId(Long id);
 
-    List<CarteiraDomain> consultaAllCarteira();
+    List<CarteiraDomain> getAll();
 
-    CarteiraDomain cadastraCarteria(CarteiraDomain domain);
+    CarteiraDomain save(CarteiraDomain domain);
 
-    void encerraCarteira(CarteiraDomain carteiraDomain);
+    void delete(CarteiraDomain domain);
 }

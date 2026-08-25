@@ -1,19 +1,19 @@
 package com.tracker.deepvalue.application.usecase.ativo.implementation;
 
 import com.tracker.deepvalue.application.usecase.ativo.ConsultaTicketUseCase;
-import com.tracker.deepvalue.domain.domainService.TicketDomainService;
+import com.tracker.deepvalue.domain.domainService.AtivoDomainService;
 import com.tracker.deepvalue.domain.model.AtivoDomain;
 
 public class ConsultaAtivosUseCaseImpl implements ConsultaTicketUseCase {
 
-    private final TicketDomainService ticketDomainService;
+    private final AtivoDomainService ativoDomainService;
 
-    public ConsultaAtivosUseCaseImpl(TicketDomainService ticketDomainService) {
-        this.ticketDomainService = ticketDomainService;
+    public ConsultaAtivosUseCaseImpl(AtivoDomainService ativoDomainService) {
+        this.ativoDomainService = ativoDomainService;
     }
 
     @Override
     public AtivoDomain consultaAtivo(Long id) {
-        return ticketDomainService.consultaPorId(id);
+        return ativoDomainService.consultaPorId(id);
     }
 }
