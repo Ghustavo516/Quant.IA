@@ -6,24 +6,24 @@ import com.tracker.deepvalue.domain.model.EvolucaoRendaFixaDomain;
 
 public class EvolucaoRendaFixaDomainService implements EvolucaoRendaFixaService {
 
-    private final EvolucaoRendaFixaGateway evolucaoRendaFixaGateway;
+    private final EvolucaoRendaFixaGateway gateway;
 
     public EvolucaoRendaFixaDomainService(EvolucaoRendaFixaGateway evolucaoRendaFixaGateway) {
-        this.evolucaoRendaFixaGateway = evolucaoRendaFixaGateway;
+        this.gateway = evolucaoRendaFixaGateway;
     }
 
     @Override
     public EvolucaoRendaFixaDomain getId(Long id) {
-        return null;
+        return gateway.getId(id).orElse(null);
     }
 
     @Override
     public EvolucaoRendaFixaDomain saveOrUpdate(EvolucaoRendaFixaDomain domain) {
-        return null;
+        return gateway.saveOrUpdate(domain);
     }
 
     @Override
     public void delete(EvolucaoRendaFixaDomain domain) {
-
+        gateway.delete(domain);
     }
 }

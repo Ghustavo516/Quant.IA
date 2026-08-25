@@ -9,35 +9,29 @@ import java.util.List;
 
 public class CarteiraDomainServiceImpl implements CarteiraDomainService {
 
-    private final CarteiraGateway carteiraGateway;
+    private final CarteiraGateway gateway;
 
-    public CarteiraDomainServiceImpl(CarteiraGateway carteiraGateway) {
-        this.carteiraGateway = carteiraGateway;
+    public CarteiraDomainServiceImpl(CarteiraGateway gateway) {
+        this.gateway = gateway;
     }
 
     @Override
-    public CarteiraDomain consultaPorId(Long idCarteira) {
-        return carteiraGateway.buscaCarterira(idCarteira)
-                .orElseThrow(CarteiraNotFoundException::new);
+    public CarteiraDomain getId(Long id) {
+        return gateway.buscaCarterira(id).orElse(null);
     }
 
     @Override
-    public List<CarteiraDomain> consultaAllCarteira() {
-        List<CarteiraDomain> carteira = carteiraGateway.buscaTodasCarteiras();
-
-        if(carteira.isEmpty()){
-            throw new CarteiraNotFoundException();
-        }
-        return carteira;
+    public List<CarteiraDomain> getAll() {
+        return gateway.buscaTodasCarteiras();
     }
 
     @Override
-    public CarteiraDomain cadastraCarteria(CarteiraDomain domain) {
-        return carteiraGateway.cadastraCarteira(domain);
+    public CarteiraDomain save(CarteiraDomain domain) {
+        return gateway.cadastraCarteira(domain);
     }
 
     @Override
-    public void encerraCarteira(CarteiraDomain carteiraDomain) {
-        carteiraGateway.encerra(carteiraDomain);
+    public void delete(CarteiraDomain domain) {
+        gateway.encerra(domain);
     }
 }

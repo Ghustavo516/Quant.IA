@@ -6,14 +6,14 @@ import com.tracker.deepvalue.domain.model.AtivoVariavelDomain;
 
 public class AtivoRendaVariavelDomainServiceImpl implements AtivoRendaVariavelDomainService {
 
-    private final AtivoRendaVariavelGateway ativoRendaVariavelGateway;
+    private final AtivoRendaVariavelGateway gateway;
 
     public AtivoRendaVariavelDomainServiceImpl(AtivoRendaVariavelGateway ativoRendaVariavelGateway) {
-        this.ativoRendaVariavelGateway = ativoRendaVariavelGateway;
+        this.gateway = ativoRendaVariavelGateway;
     }
 
     @Override
     public AtivoVariavelDomain saveOrUpdate(AtivoVariavelDomain domain) {
-        return null;
+        return gateway.saveOrUpdate(domain);
     }
 }

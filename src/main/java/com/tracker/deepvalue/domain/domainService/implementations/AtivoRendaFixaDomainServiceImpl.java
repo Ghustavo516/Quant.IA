@@ -6,14 +6,14 @@ import com.tracker.deepvalue.domain.model.AtivoRendaFixaDomain;
 
 public class AtivoRendaFixaDomainServiceImpl implements AtivoRendaFixaDomainService {
 
-    private final AtivoRendaFixaGateway ativoRendaFixaGateway;
+    private final AtivoRendaFixaGateway gateway;
 
     public AtivoRendaFixaDomainServiceImpl(AtivoRendaFixaGateway ativoRendaFixaGateway) {
-        this.ativoRendaFixaGateway = ativoRendaFixaGateway;
+        this.gateway = ativoRendaFixaGateway;
     }
 
     @Override
     public AtivoRendaFixaDomain saveOrUpdate(AtivoRendaFixaDomain domain) {
-        return null;
+        return gateway.saveOrUpdate(domain);
     }
 }

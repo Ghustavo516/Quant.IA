@@ -9,34 +9,24 @@ import java.util.List;
 
 public class AtivoDomainServiceImpl implements AtivoDomainService {
 
-    private final AtivoGateway ativoGateway;
+    private final AtivoGateway gateway;
 
-    public AtivoDomainServiceImpl(AtivoGateway ativoGateway) {
-        this.ativoGateway = ativoGateway;
+    public AtivoDomainServiceImpl(AtivoGateway gateway) {
+        this.gateway = gateway;
     }
 
     @Override
-    public AtivoDomain consultaPorId(Long idTicket) {
-        return ativoGateway.buscaTicket(idTicket).orElseThrow(TicketNotFoundException::new);
+    public AtivoDomain getId(Long id) {
+        return gateway.buscaTicket(id).orElse(null);
     }
 
     @Override
-    public AtivoDomain cadastraOuAtualizaTicket(AtivoDomain domain) {
-        return ativoGateway.saveOrUpdate(domain);
+    public List<AtivoDomain> getAll() {
+        return gateway.buscaTodosTickets();
     }
 
     @Override
-    public List<AtivoDomain> consultaAllTickets() {
-        List<AtivoDomain> tickets = ativoGateway.buscaTodosTickets();
-
-        if(tickets.isEmpty()){
-            throw new TicketNotFoundException();
-        }
-        return tickets;
-    }
-
-    @Override
-    public void deletaTicket(AtivoDomain ativoDomain) {
-        ativoGateway.delete(ativoDomain);
+    public void delete(AtivoDomain domain) {
+        gateway.delete(domain);
     }
 }

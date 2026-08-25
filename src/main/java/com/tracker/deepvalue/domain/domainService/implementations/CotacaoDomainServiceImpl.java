@@ -6,24 +6,24 @@ import com.tracker.deepvalue.domain.model.CotacaoDomain;
 
 public class CotacaoDomainServiceImpl implements CotacaoDomainService {
 
-    private final CotacaoGateway cotacaoGateway;
+    private final CotacaoGateway gateway;
 
     public CotacaoDomainServiceImpl(CotacaoGateway cotacaoGateway) {
-        this.cotacaoGateway = cotacaoGateway;
+        this.gateway = cotacaoGateway;
     }
 
     @Override
     public CotacaoDomain getId(Long id) {
-        return null;
+        return gateway.getId(id).orElse(null);
     }
 
     @Override
     public CotacaoDomain save(CotacaoDomain domain) {
-        return null;
+        return gateway.saveOrUpdate(domain);
     }
 
     @Override
     public void delete(CotacaoDomain domain) {
-
+        gateway.delete(domain);
     }
 }

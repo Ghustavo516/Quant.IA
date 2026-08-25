@@ -6,19 +6,19 @@ import com.tracker.deepvalue.domain.model.LancamentoDomain;
 
 public class LancamentoDomainServiceImpl implements LancamentoDomainService {
 
-    private final LancamentoGateway lancamentoGateway;
+    private final LancamentoGateway gateway;
 
     public LancamentoDomainServiceImpl(LancamentoGateway lancamentoGateway) {
-        this.lancamentoGateway = lancamentoGateway;
+        this.gateway = lancamentoGateway;
     }
 
     @Override
     public LancamentoDomain getId(Long id) {
-        return null;
+        return gateway.getId(id).orElse(null);
     }
 
     @Override
     public void delete(LancamentoDomain domain) {
-
+        gateway.delete(domain);
     }
 }

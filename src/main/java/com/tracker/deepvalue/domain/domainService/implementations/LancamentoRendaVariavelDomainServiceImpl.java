@@ -6,14 +6,14 @@ import com.tracker.deepvalue.domain.model.LancamentoVariavelDomain;
 
 public class LancamentoRendaVariavelDomainServiceImpl implements LancamentoRendaVariavelDomainService {
 
-    private final LancamentoRendaVariavelGateway lancamentoRendaVariavelGateway;
+    private final LancamentoRendaVariavelGateway gateway;
 
-    public LancamentoRendaVariavelDomainServiceImpl(LancamentoRendaVariavelGateway lancamentoRendaVariavelGateway) {
-        this.lancamentoRendaVariavelGateway = lancamentoRendaVariavelGateway;
+    public LancamentoRendaVariavelDomainServiceImpl(LancamentoRendaVariavelGateway gateway) {
+        this.gateway = gateway;
     }
 
     @Override
     public LancamentoVariavelDomain saveOrUpdate(LancamentoVariavelDomain domain) {
-        return null;
+        return gateway.saveOrUpdate(domain);
     }
 }

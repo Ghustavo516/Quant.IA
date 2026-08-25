@@ -6,24 +6,24 @@ import com.tracker.deepvalue.domain.model.RegraAlertaDomain;
 
 public class RegraAlertaDomainServiceImpl implements RegraAlertaDomainService {
 
-    private final RegraAlertaGateway regraAlertaGateway;
+    private final RegraAlertaGateway gateway;
 
-    public RegraAlertaDomainServiceImpl(RegraAlertaGateway regraAlertaGateway) {
-        this.regraAlertaGateway = regraAlertaGateway;
+    public RegraAlertaDomainServiceImpl(RegraAlertaGateway gateway) {
+        this.gateway = gateway;
     }
 
     @Override
     public RegraAlertaDomain getId(Long id) {
-        return null;
+        return gateway.getId(id).orElse(null);
     }
 
     @Override
     public RegraAlertaDomain saveOrUpdate(RegraAlertaDomain domain) {
-        return null;
+        return gateway.saveOrUpdate(domain);
     }
 
     @Override
     public void delete(RegraAlertaDomain domain) {
-
+        gateway.delete(domain);
     }
 }

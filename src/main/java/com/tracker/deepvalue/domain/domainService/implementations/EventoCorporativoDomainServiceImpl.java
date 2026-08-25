@@ -6,24 +6,24 @@ import com.tracker.deepvalue.domain.model.EventoCorporativoDomain;
 
 public class EventoCorporativoDomainServiceImpl implements EventoCorporativoDomainService {
 
-    private final EventoCorporativoGateway eventoCorporativoGateway;
+    private final EventoCorporativoGateway gateway;
 
     public EventoCorporativoDomainServiceImpl(EventoCorporativoGateway eventoCorporativoGateway) {
-        this.eventoCorporativoGateway = eventoCorporativoGateway;
+        this.gateway = eventoCorporativoGateway;
     }
 
     @Override
     public EventoCorporativoDomain getId(Long id) {
-        return null;
+        return gateway.getId(id).orElse(null);
     }
 
     @Override
     public EventoCorporativoDomain saveOrUpdate(EventoCorporativoDomain domain) {
-        return null;
+        return gateway.saveOrUpdate(domain);
     }
 
     @Override
     public void deleta(EventoCorporativoDomain domain) {
-
+        gateway.delete(domain);
     }
 }

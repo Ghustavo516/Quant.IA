@@ -1,18 +1,19 @@
 package com.tracker.deepvalue.domain.domainService.implementations;
 
+import com.tracker.deepvalue.application.gateway.LancamentoRendaFixaGateway;
 import com.tracker.deepvalue.domain.domainService.LancamentoRendaFixaDomainService;
 import com.tracker.deepvalue.domain.model.LancamentoRendaFixaDomain;
 
 public class LancamentoRendaFixaDomainServiceImpl implements LancamentoRendaFixaDomainService {
 
-    private final LancamentoRendaFixaDomainService lancamentoRendaFixaDomainService;
+    private final LancamentoRendaFixaGateway gateway;
 
-    public LancamentoRendaFixaDomainServiceImpl(LancamentoRendaFixaDomainService lancamentoRendaFixaDomainService) {
-        this.lancamentoRendaFixaDomainService = lancamentoRendaFixaDomainService;
+    public LancamentoRendaFixaDomainServiceImpl(LancamentoRendaFixaGateway gateway) {
+        this.gateway = gateway;
     }
 
     @Override
     public LancamentoRendaFixaDomain saveOrUpdate(LancamentoRendaFixaDomain domain) {
-        return null;
+        return gateway.saveOrUpdate(domain);
     }
 }
