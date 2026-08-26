@@ -10,9 +10,9 @@ import java.util.List;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface AtivoEntityMapper {
 
-    AtivoEntity toTicketEntity(AtivoDomain domain);
+    AtivoEntity toAtivotEntity(AtivoDomain domain);
 
-    AtivoDomain toTicketDomain(AtivoEntity entity);
+    AtivoDomain toAtivoDomain(AtivoEntity entity);
 
-    List<AtivoDomain> listToTicketDomain(List<AtivoEntity> entities);
+    List<AtivoDomain> listToAtivoDomain(List<AtivoEntity> entities);
 }

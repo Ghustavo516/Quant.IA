@@ -19,16 +19,18 @@ public class CotacaoGatewayImpl implements CotacaoGateway {
 
     @Override
     public Optional<CotacaoDomain> getId(Long id) {
-        return Optional.empty();
+        return repository.findById(id).map(mapper::toCotacaoDomain);
     }
 
     @Override
     public CotacaoDomain saveOrUpdate(CotacaoDomain domain) {
-        return null;
+        var entity = mapper.toCotacaoEntity(domain);
+        return mapper.toCotacaoDomain(repository.save(entity));
     }
 
     @Override
     public void delete(CotacaoDomain domain) {
-
+        var entity = mapper.toCotacaoEntity(domain);
+        repository.delete(entity);
     }
 }

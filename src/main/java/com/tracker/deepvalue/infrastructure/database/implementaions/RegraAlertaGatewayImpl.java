@@ -19,16 +19,18 @@ public class RegraAlertaGatewayImpl implements RegraAlertaGateway {
 
     @Override
     public Optional<RegraAlertaDomain> getId(Long id) {
-        return null;
+        return repository.findById(id).map(mapper::toRegraAlertaDomain);
     }
 
     @Override
     public RegraAlertaDomain saveOrUpdate(RegraAlertaDomain domain) {
-        return null;
+        var entity = mapper.toRegraAlertaEntity(domain);
+        return mapper.toRegraAlertaDomain(repository.save(entity));
     }
 
     @Override
     public void delete(RegraAlertaDomain domain) {
-
+        var entity = mapper.toRegraAlertaEntity(domain);
+        repository.delete(entity);
     }
 }

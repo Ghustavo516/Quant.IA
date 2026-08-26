@@ -19,11 +19,12 @@ public class LancamentoGatewayImpl implements LancamentoGateway {
 
     @Override
     public Optional<LancamentoDomain> getId(Long id) {
-        return Optional.empty();
+        return repository.findById(id).map(mapper::toLancamentoDomain);
     }
 
     @Override
     public void delete(LancamentoDomain domain) {
-
+        var entity = mapper.toLancamentoEntity(domain);
+        repository.delete(entity);
     }
 }

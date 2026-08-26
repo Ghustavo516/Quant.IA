@@ -2,7 +2,6 @@ package com.tracker.deepvalue.infrastructure.database.implementaions;
 
 import com.tracker.deepvalue.application.gateway.AtivoGateway;
 import com.tracker.deepvalue.domain.model.AtivoDomain;
-import com.tracker.deepvalue.infrastructure.database.entities.AtivoEntity;
 import com.tracker.deepvalue.infrastructure.database.mappers.AtivoEntityMapper;
 import com.tracker.deepvalue.infrastructure.database.repository.AtivoRepository;
 import lombok.RequiredArgsConstructor;
@@ -15,31 +14,30 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class AtivoGatewayImpl implements AtivoGateway {
 
-    private final AtivoRepository ticketRepository;
+    private final AtivoRepository repository;
 
-    private final AtivoEntityMapper ticketMapper;
+    private final AtivoEntityMapper mapper;
 
     @Override
-    public Optional<AtivoDomain> buscaTicket(Long id) {
-        return ticketRepository.findById(id).flatMap(entity ->
-                Optional.ofNullable(ticketMapper.toTicketDomain(entity)));
+    public Optional<AtivoDomain> getId(Long id) {
+        return repository.findById(id).map(mapper::toAtivoDomain);
     }
 
     @Override
-    public List<AtivoDomain> buscaTodosTickets() {
-        List<AtivoEntity> entities = ticketRepository.findAll();
-        return ticketMapper.listToTicketDomain(entities);
+    public List<AtivoDomain> getAll() {
+        return repository.findAll().stream()
+                .map(mapper::toAtivoDomain).toList();
     }
 
     @Override
-    public AtivoDomain saveOrUpdate(AtivoDomain ativoDomain) {
-        AtivoEntity entity = ticketMapper.toTicketEntity(ativoDomain);
-        return ticketMapper.toTicketDomain(ticketRepository.save(entity));
+    public AtivoDomain saveOrUpdate(AtivoDomain domain) {
+        var entity = mapper.toAtivotEntity(domain);
+        return mapper.toAtivoDomain(repository.save(entity));
     }
 
     @Override
-    public void delete(AtivoDomain ativoDomain) {
-        AtivoEntity entity = ticketMapper.toTicketEntity(ativoDomain);
-        ticketRepository.delete(entity);
+    public void delete(AtivoDomain domain) {
+        var entity = mapper.toAtivotEntity(domain);
+        repository.delete(entity);
     }
 }

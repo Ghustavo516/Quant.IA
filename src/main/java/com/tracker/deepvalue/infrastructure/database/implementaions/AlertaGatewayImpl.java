@@ -16,34 +16,30 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class AlertaGatewayImpl implements AlertaGateway {
 
-    private final AlertaRepository alertaRepository;
+    private final AlertaRepository repository;
 
-    private final AlertaEntityMapper alertaMapper;
+    private final AlertaEntityMapper mapper;
 
     @Override
-    public Optional<AlertaDomain> buscaAlerta(Long id) {
-        return alertaRepository.findById(id)
-                .map(alertaMapper::toAlertaDomain);
+    public Optional<AlertaDomain> getId(Long id) {
+        return repository.findById(id).map(mapper::toAlertaDomain);
     }
 
     @Override
-    public List<AlertaDomain> buscaTodosAlertas(Long idCarteira, StatusAlertaEnum statusAlertaEnum) {
-        List<AlertaEntity> alertas = statusAlertaEnum != null
-                ? alertaRepository.findByCarteiraIdAndStatusAlertaEnum(idCarteira, statusAlertaEnum)
-                : alertaRepository.findByCarteiraId(idCarteira);
-
-        return alertaMapper.toAlertaDomainList(alertas);
+    public List<AlertaDomain> getAll(Long idCarteira, StatusAlertaEnum statusAlertaEnum) {
+        return repository.findAll().stream()
+                .map(mapper::toAlertaDomain).toList()
     }
 
     @Override
-    public AlertaDomain saveOrUpdate(AlertaDomain alertaDomain) {
-        AlertaEntity alertaEntity = alertaMapper.toAlertaEntity(alertaDomain);
-        return alertaMapper.toAlertaDomain(alertaRepository.save(alertaEntity));
+    public AlertaDomain saveOrUpdate(AlertaDomain domain) {
+        var entity = mapper.toAlertaEntity(domain);
+        return mapper.toAlertaDomain(repository.save(entity));
     }
 
     @Override
     public void delete(AlertaDomain alertaDomain) {
-        AlertaEntity entity = alertaMapper.toAlertaEntity(alertaDomain);
-        alertaRepository.delete(entity);
+        var entity = mapper.toAlertaEntity(domain);
+        repository.delete(entity);
     }
 }

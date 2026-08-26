@@ -15,30 +15,30 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class CarteiraGatewayImpl implements CarteiraGateway {
 
-    private final CarteiraRepository carteiraRepository;
-    private final CarteiraEntityMapper carteiraMapper = CarteiraEntityMapper.INSTANCE;
+    private final CarteiraRepository repository;
+
+    private final CarteiraEntityMapper mapper;
 
     @Override
-    public Optional<CarteiraDomain> buscaCarterira(Long id) {
-        return carteiraRepository.findById(id).flatMap(entity ->
-                Optional.ofNullable(carteiraMapper.toCarteiraDomain(entity)));
+    public Optional<CarteiraDomain> getId(Long id) {
+        return repository.findById(id).map(mapper::toCarteiraDomain);
     }
 
     @Override
-    public List<CarteiraDomain> buscaTodasCarteiras() {
-        List<CarteiraEntity> entities = carteiraRepository.findAll();
-        return carteiraMapper.listToCarteiraDomain(entities);
+    public List<CarteiraDomain> getAll() {
+        return repository.findAll().stream()
+                .map(mapper::toCarteiraDomain).toList();
     }
 
     @Override
-    public CarteiraDomain cadastraCarteira(CarteiraDomain carteiraDomain) {
-        CarteiraEntity entity = carteiraMapper.toCarteiraEntity(carteiraDomain);
-        return carteiraMapper.toCarteiraDomain(carteiraRepository.save(entity));
+    public CarteiraDomain save(CarteiraDomain domain) {
+        var entity = mapper.toCarteiraEntity(domain);
+        return mapper.toCarteiraDomain(repository.save(entity));
     }
 
     @Override
-    public void encerra(CarteiraDomain carteiraDomain) {
-        CarteiraEntity entity = carteiraMapper.toCarteiraEntity(carteiraDomain);
-        carteiraRepository.delete(entity);
+    public void delete(CarteiraDomain domain) {
+        var entity = mapper.toCarteiraEntity(domain);
+        repository.delete(entity);
     }
 }
