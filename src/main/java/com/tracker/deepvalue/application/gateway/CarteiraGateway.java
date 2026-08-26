@@ -7,11 +7,11 @@ import java.util.Optional;
 
 public interface CarteiraGateway {
 
-    Optional<CarteiraDomain> buscaCarterira(Long id);
+    Optional<CarteiraDomain> getId(Long id);
 
-    List<CarteiraDomain> buscaTodasCarteiras();
+    List<CarteiraDomain> getAll();
 
-    CarteiraDomain cadastraCarteira(CarteiraDomain carteiraDomain);
+    CarteiraDomain save(CarteiraDomain carteiraDomain);
 
-    void encerra(CarteiraDomain carteiraDomain);
+    void delete(CarteiraDomain carteiraDomain);
 }

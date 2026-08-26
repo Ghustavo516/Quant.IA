@@ -7,9 +7,9 @@ import java.util.Optional;
 
 public interface AtivoGateway {
 
-    Optional<AtivoDomain> buscaTicket(Long id);
+    Optional<AtivoDomain> getId(Long id);
 
-    List<AtivoDomain> buscaTodosTickets();
+    List<AtivoDomain> getAll();
 
     AtivoDomain saveOrUpdate(AtivoDomain ativoDomain);
 

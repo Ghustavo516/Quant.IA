@@ -1,0 +1,29 @@
+package com.tracker.deepvalue.infrastructure.database.implementaions;
+
+import com.tracker.deepvalue.application.gateway.LancamentoGateway;
+import com.tracker.deepvalue.domain.model.LancamentoDomain;
+import com.tracker.deepvalue.infrastructure.database.mappers.LancamentoEntityMapper;
+import com.tracker.deepvalue.infrastructure.database.repository.LancamentoRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class LancamentoGatewayImpl implements LancamentoGateway {
+
+    private final LancamentoRepository repository;
+
+    private  final LancamentoEntityMapper mapper;
+
+    @Override
+    public Optional<LancamentoDomain> getId(Long id) {
+        return Optional.empty();
+    }
+
+    @Override
+    public void delete(LancamentoDomain domain) {
+
+    }
+}

@@ -18,12 +18,12 @@ public class AlertaDomainServiceImpl implements AlertaDomainService {
 
     @Override
     public AlertaDomain consultaPorId(Long idAlerta) {
-        return alertaGateway.buscaAlerta(idAlerta).orElseThrow(AlertaNotFoundException::new);
+        return alertaGateway.getId(idAlerta).orElseThrow(AlertaNotFoundException::new);
     }
 
     @Override
     public List<AlertaDomain> consultaAllAlertas(Long idCarteira, StatusAlertaEnum statusAlertaEnum) {
-        return alertaGateway.buscaTodosAlertas(idCarteira, statusAlertaEnum);
+        return alertaGateway.getAll(idCarteira, statusAlertaEnum);
     }
 
     @Override

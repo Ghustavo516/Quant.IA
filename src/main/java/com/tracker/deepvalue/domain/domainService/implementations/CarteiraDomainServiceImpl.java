@@ -17,21 +17,21 @@ public class CarteiraDomainServiceImpl implements CarteiraDomainService {
 
     @Override
     public CarteiraDomain getId(Long id) {
-        return gateway.buscaCarterira(id).orElse(null);
+        return gateway.getId(id).orElse(null);
     }
 
     @Override
     public List<CarteiraDomain> getAll() {
-        return gateway.buscaTodasCarteiras();
+        return gateway.getAll();
     }
 
     @Override
     public CarteiraDomain save(CarteiraDomain domain) {
-        return gateway.cadastraCarteira(domain);
+        return gateway.save(domain);
     }
 
     @Override
     public void delete(CarteiraDomain domain) {
-        gateway.encerra(domain);
+        gateway.delete(domain);
     }
 }

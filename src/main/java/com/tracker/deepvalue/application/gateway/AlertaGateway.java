@@ -8,9 +8,9 @@ import java.util.Optional;
 
 public interface AlertaGateway {
 
-    Optional<AlertaDomain> buscaAlerta(Long id);
+    Optional<AlertaDomain> getId(Long id);
 
-    List<AlertaDomain> buscaTodosAlertas(Long idCarteira, StatusAlertaEnum statusAlertaEnum);
+    List<AlertaDomain> getAll(Long idCarteira, StatusAlertaEnum statusAlertaEnum);
 
     AlertaDomain saveOrUpdate(AlertaDomain alertaDomain);
 

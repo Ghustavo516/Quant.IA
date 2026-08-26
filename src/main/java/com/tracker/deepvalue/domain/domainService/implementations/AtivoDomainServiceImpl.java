@@ -17,12 +17,12 @@ public class AtivoDomainServiceImpl implements AtivoDomainService {
 
     @Override
     public AtivoDomain getId(Long id) {
-        return gateway.buscaTicket(id).orElse(null);
+        return gateway.getId(id).orElse(null);
     }
 
     @Override
     public List<AtivoDomain> getAll() {
-        return gateway.buscaTodosTickets();
+        return gateway.getAll();
     }
 
     @Override

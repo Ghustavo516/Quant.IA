@@ -8,7 +8,7 @@ import org.mapstruct.ReportingPolicy;
 import java.util.List;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)
-public interface TicketEntityMapper {
+public interface AtivoEntityMapper {
 
     AtivoEntity toTicketEntity(AtivoDomain domain);
 

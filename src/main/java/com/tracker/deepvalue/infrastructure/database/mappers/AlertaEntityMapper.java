@@ -5,14 +5,13 @@ import com.tracker.deepvalue.infrastructure.database.entities.AlertaEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
-import org.mapstruct.factory.Mappers;
 
 import java.util.List;
 
 @Mapper(
         componentModel = "spring",
         unmappedTargetPolicy = ReportingPolicy.ERROR,
-        uses = {TicketEntityMapper.class, CarteiraEntityMapper.class}
+        uses = {AtivoEntityMapper.class, CarteiraEntityMapper.class}
 )
 public interface AlertaEntityMapper {
 

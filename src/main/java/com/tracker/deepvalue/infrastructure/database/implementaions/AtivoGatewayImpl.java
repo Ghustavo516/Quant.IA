@@ -3,8 +3,8 @@ package com.tracker.deepvalue.infrastructure.database.implementaions;
 import com.tracker.deepvalue.application.gateway.AtivoGateway;
 import com.tracker.deepvalue.domain.model.AtivoDomain;
 import com.tracker.deepvalue.infrastructure.database.entities.AtivoEntity;
-import com.tracker.deepvalue.infrastructure.database.mappers.TicketEntityMapper;
-import com.tracker.deepvalue.infrastructure.database.repository.TicketRepository;
+import com.tracker.deepvalue.infrastructure.database.mappers.AtivoEntityMapper;
+import com.tracker.deepvalue.infrastructure.database.repository.AtivoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -15,9 +15,9 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class AtivoGatewayImpl implements AtivoGateway {
 
-    private final TicketRepository ticketRepository;
+    private final AtivoRepository ticketRepository;
 
-    private final TicketEntityMapper ticketMapper;
+    private final AtivoEntityMapper ticketMapper;
 
     @Override
     public Optional<AtivoDomain> buscaTicket(Long id) {
