@@ -4,16 +4,16 @@ import com.tracker.deepvalue.application.gateway.AtivoRendaVariavelGateway;
 import com.tracker.deepvalue.domain.model.AtivoVariavelDomain;
 import com.tracker.deepvalue.infrastructure.database.mappers.AtivoRendaVariavelEntityMapper;
 import com.tracker.deepvalue.infrastructure.database.repository.AtivoRendaVariavelRepository;
-import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
-@NoArgsConstructor
+@RequiredArgsConstructor
 public class AtivoRendaVariavelGatewayImpl implements AtivoRendaVariavelGateway {
 
-    private AtivoRendaVariavelRepository repository;
+    private final AtivoRendaVariavelRepository repository;
 
-    private AtivoRendaVariavelEntityMapper mapper;
+    private final AtivoRendaVariavelEntityMapper mapper;
 
     @Override
     public AtivoVariavelDomain saveOrUpdate(AtivoVariavelDomain domain) {

@@ -28,7 +28,7 @@ public class AlertaGatewayImpl implements AlertaGateway {
     @Override
     public List<AlertaDomain> getAll(Long idCarteira, StatusAlertaEnum statusAlertaEnum) {
         return repository.findAll().stream()
-                .map(mapper::toAlertaDomain).toList()
+                .map(mapper::toAlertaDomain).toList();
     }
 
     @Override
@@ -39,7 +39,7 @@ public class AlertaGatewayImpl implements AlertaGateway {
 
     @Override
     public void delete(AlertaDomain alertaDomain) {
-        var entity = mapper.toAlertaEntity(domain);
+        var entity = mapper.toAlertaEntity(alertaDomain);
         repository.delete(entity);
     }
 }

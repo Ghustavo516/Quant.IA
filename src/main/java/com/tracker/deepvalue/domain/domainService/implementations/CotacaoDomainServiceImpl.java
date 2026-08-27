@@ -4,6 +4,8 @@ import com.tracker.deepvalue.application.gateway.CotacaoGateway;
 import com.tracker.deepvalue.domain.domainService.CotacaoDomainService;
 import com.tracker.deepvalue.domain.model.CotacaoDomain;
 
+import java.util.List;
+
 public class CotacaoDomainServiceImpl implements CotacaoDomainService {
 
     private final CotacaoGateway gateway;
@@ -15,6 +17,11 @@ public class CotacaoDomainServiceImpl implements CotacaoDomainService {
     @Override
     public CotacaoDomain getId(Long id) {
         return gateway.getId(id).orElse(null);
+    }
+
+    @Override
+    public List<CotacaoDomain> getAll() {
+        return gateway.getAll();
     }
 
     @Override

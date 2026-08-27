@@ -1,10 +1,10 @@
 package com.tracker.deepvalue.application.usecase.ativo.implementation;
 
-import com.tracker.deepvalue.application.usecase.ativo.DeletaTicketUseCase;
+import com.tracker.deepvalue.application.usecase.ativo.DeletaAtivoUseCase;
 import com.tracker.deepvalue.domain.domainService.AtivoDomainService;
 import com.tracker.deepvalue.domain.model.AtivoDomain;
 
-public class DeletaAtivosUseCaseImpl implements DeletaTicketUseCase {
+public class DeletaAtivosUseCaseImpl implements DeletaAtivoUseCase {
 
     private final AtivoDomainService ativoDomainService;
 
@@ -14,7 +14,7 @@ public class DeletaAtivosUseCaseImpl implements DeletaTicketUseCase {
 
     @Override
     public void deletaTicket(Long id) {
-        AtivoDomain domain = ativoDomainService.consultaPorId(id);
-        ativoDomainService.deletaTicket(domain);
+        AtivoDomain domain = ativoDomainService.getId(id);
+        ativoDomainService.delete(domain);
     }
 }

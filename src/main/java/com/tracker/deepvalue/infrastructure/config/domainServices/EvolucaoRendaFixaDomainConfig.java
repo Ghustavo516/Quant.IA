@@ -1,8 +1,7 @@
 package com.tracker.deepvalue.infrastructure.config.domainServices;
 
 import com.tracker.deepvalue.application.gateway.EvolucaoRendaFixaGateway;
-import com.tracker.deepvalue.domain.domainService.implementations.EvolucaoRendaFixaDomainService;
-import com.tracker.deepvalue.infrastructure.database.implementaions.EvolucaoRendaFixaGatewayImpl;
+import com.tracker.deepvalue.domain.domainService.implementations.EvolucaoRendaFixaDomainServiceImpl;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -10,7 +9,7 @@ import org.springframework.context.annotation.Configuration;
 public class EvolucaoRendaFixaDomainConfig {
 
     @Bean
-    public EvolucaoRendaFixaDomainService evolucaoRendaFixaDomainService(EvolucaoRendaFixaGateway gateway){
-        return new EvolucaoRendaFixaGatewayImpl(gateway)
+    public EvolucaoRendaFixaDomainServiceImpl evolucaoRendaFixaDomainService(EvolucaoRendaFixaGateway gateway){
+        return new EvolucaoRendaFixaDomainServiceImpl(gateway);
     }
 }

@@ -4,6 +4,8 @@ import com.tracker.deepvalue.application.gateway.EventoCorporativoGateway;
 import com.tracker.deepvalue.domain.domainService.EventoCorporativoDomainService;
 import com.tracker.deepvalue.domain.model.EventoCorporativoDomain;
 
+import java.util.List;
+
 public class EventoCorporativoDomainServiceImpl implements EventoCorporativoDomainService {
 
     private final EventoCorporativoGateway gateway;
@@ -15,6 +17,11 @@ public class EventoCorporativoDomainServiceImpl implements EventoCorporativoDoma
     @Override
     public EventoCorporativoDomain getId(Long id) {
         return gateway.getId(id).orElse(null);
+    }
+
+    @Override
+    public List<EventoCorporativoDomain> getAll() {
+        return gateway.getAll();
     }
 
     @Override

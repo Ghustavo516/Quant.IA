@@ -7,6 +7,7 @@ import com.tracker.deepvalue.infrastructure.database.repository.LancamentoReposi
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -20,6 +21,12 @@ public class LancamentoGatewayImpl implements LancamentoGateway {
     @Override
     public Optional<LancamentoDomain> getId(Long id) {
         return repository.findById(id).map(mapper::toLancamentoDomain);
+    }
+
+    @Override
+    public List<LancamentoDomain> getAll() {
+        return repository.findAll().stream()
+                .map(mapper::toLancamentoDomain).toList();
     }
 
     @Override

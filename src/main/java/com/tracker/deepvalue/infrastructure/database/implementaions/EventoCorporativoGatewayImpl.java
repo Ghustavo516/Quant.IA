@@ -7,19 +7,26 @@ import com.tracker.deepvalue.infrastructure.database.repository.EventoCorporativ
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class EventoCorporativoGatewayImpl implements EventoCorporativoGateway {
 
-    private EventoCorporativoRepository repository;
+    private final EventoCorporativoRepository repository;
 
-    private EventoCorporativoEntityMapper mapper;
+    private final EventoCorporativoEntityMapper mapper;
 
     @Override
     public Optional<EventoCorporativoDomain> getId(Long id) {
         return repository.findById(id).map(mapper::toEventoCorporativoDomain);
+    }
+
+    @Override
+    public List<EventoCorporativoDomain> getAll() {
+        return repository.findAll().stream()
+                .map(mapper::toEventoCorporativoDomain).toList();
     }
 
     @Override

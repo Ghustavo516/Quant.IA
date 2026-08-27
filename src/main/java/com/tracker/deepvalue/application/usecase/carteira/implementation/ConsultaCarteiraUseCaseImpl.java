@@ -21,7 +21,7 @@ public class ConsultaCarteiraUseCaseImpl implements ConsultaCarteiraUseCase {
 
     @Override
     public CarteiraDomain consultaCarteira(Long id) {
-        CarteiraDomain carteira = carteiraDomainService.consultaPorId(id);
+        CarteiraDomain carteira = carteiraDomainService.getId(id);
         List<AlertaDomain> alertas = alertaDomainService.consultaAllAlertas(id, null);
         //carteira.setAlertas(alertas);
         return carteira;

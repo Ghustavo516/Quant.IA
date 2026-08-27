@@ -14,7 +14,7 @@ public class EncerraCarteiraUseCaseImpl implements EncerraCarteiraUseCase {
 
     @Override
     public void encerraCarteira(Long idCarteira) {
-        CarteiraDomain carteiraDomain = carteiraDomainService.consultaPorId(idCarteira);
-        carteiraDomainService.encerraCarteira(carteiraDomain);
+        CarteiraDomain carteiraDomain = carteiraDomainService.getId(idCarteira);
+        carteiraDomainService.delete(carteiraDomain);
     }
 }

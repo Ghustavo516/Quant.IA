@@ -4,6 +4,8 @@ import com.tracker.deepvalue.application.gateway.LancamentoGateway;
 import com.tracker.deepvalue.domain.domainService.LancamentoDomainService;
 import com.tracker.deepvalue.domain.model.LancamentoDomain;
 
+import java.util.List;
+
 public class LancamentoDomainServiceImpl implements LancamentoDomainService {
 
     private final LancamentoGateway gateway;
@@ -15,6 +17,11 @@ public class LancamentoDomainServiceImpl implements LancamentoDomainService {
     @Override
     public LancamentoDomain getId(Long id) {
         return gateway.getId(id).orElse(null);
+    }
+
+    @Override
+    public List<LancamentoDomain> getAll() {
+        return gateway.getAll();
     }
 
     @Override

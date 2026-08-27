@@ -1,12 +1,12 @@
 package com.tracker.deepvalue.application.usecase.ativo.implementation;
 
-import com.tracker.deepvalue.application.usecase.ativo.ConsultaAllTicketsUseCase;
+import com.tracker.deepvalue.application.usecase.ativo.ConsultaAllAtivoUseCase;
 import com.tracker.deepvalue.domain.domainService.AtivoDomainService;
 import com.tracker.deepvalue.domain.model.AtivoDomain;
 
 import java.util.List;
 
-public class ConsultaAllAtivosUseCaseImpl implements ConsultaAllTicketsUseCase {
+public class ConsultaAllAtivosUseCaseImpl implements ConsultaAllAtivoUseCase {
 
     private final AtivoDomainService ativoDomainService;
 
@@ -16,6 +16,6 @@ public class ConsultaAllAtivosUseCaseImpl implements ConsultaAllTicketsUseCase {
 
     @Override
     public List<AtivoDomain> consultaAllAtivos() {
-        return ativoDomainService.consultaAllTickets();
+        return ativoDomainService.getAll();
     }
 }

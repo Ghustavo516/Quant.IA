@@ -16,6 +16,6 @@ public class ConsultaAllCarteirasUseCaseImpl implements ConsultaAllCarteirasUseC
 
     @Override
     public List<CarteiraDomain> consultaAllCarteriras() {
-        return carteiraDomainService.consultaAllCarteira();
+        return carteiraDomainService.getAll();
     }
 }

@@ -21,7 +21,7 @@ public class ConsultaAllAlertaUseCaseImpl implements ConsultaAllAlertaUseCase {
 
     @Override
     public List<AlertaDomain> consultaAllAlertas(Long idCarteira, StatusAlertaEnum statusAlertaEnum) {
-        carteiraDomainService.consultaPorId(idCarteira);
+        carteiraDomainService.getId(idCarteira);
         return alertaDomainService.consultaAllAlertas(idCarteira, statusAlertaEnum);
     }
 }
