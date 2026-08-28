@@ -25,13 +25,9 @@ public class CadastraAlertaUseCaseImpl implements CadastraAlertaUseCase {
 
     @Override
     public void cadastraAlerta(Long idCarteira, AlertaDomain domain) {
-        CarteiraDomain carteira = carteiraDomainService.getId(idCarteira);
         AtivoDomain ticket = ativoDomainService.getId(domain.getAtivoDomain().getId());
-
-        //todo: revisar isso depois FIXME
         domain.setAtivoDomain(ticket);
         domain.setStatusAlertaEnum(StatusAlertaEnum.ATIVO);
-
         alertaDomainService.cadastraOuAtualizaAlerta(domain);
     }
 }

@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Configuration;
 public class RegraAlertaDomainConfig {
 
     @Bean
-    public RegraAlertaDomainServiceImpl alertaDomainService(RegraAlertaGateway gateway){
+    public RegraAlertaDomainServiceImpl regraAlertaDomainService(RegraAlertaGateway gateway){
         return new RegraAlertaDomainServiceImpl(gateway);
     }
 }

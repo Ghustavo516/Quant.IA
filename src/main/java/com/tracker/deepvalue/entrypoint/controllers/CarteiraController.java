@@ -3,7 +3,10 @@ package com.tracker.deepvalue.entrypoint.controllers;
 import com.tracker.deepValueDomain.CarteiraApi;
 import com.tracker.deepValueDomain.gen.model.CarteiraRequestDto;
 import com.tracker.deepValueDomain.gen.model.CarteiraResponseDto;
-import com.tracker.deepvalue.application.usecase.carteira.*;
+import com.tracker.deepvalue.application.usecase.carteira.CadastraCarteiraUseCase;
+import com.tracker.deepvalue.application.usecase.carteira.ConsultaAllCarteirasUseCase;
+import com.tracker.deepvalue.application.usecase.carteira.ConsultaCarteiraUseCase;
+import com.tracker.deepvalue.application.usecase.carteira.EncerraCarteiraUseCase;
 import com.tracker.deepvalue.domain.model.CarteiraDomain;
 import com.tracker.deepvalue.entrypoint.controllers.presenters.CarteiraPresenters;
 import lombok.extern.slf4j.Slf4j;
@@ -20,8 +23,8 @@ import java.util.List;
 public class CarteiraController implements CarteiraApi {
 
     private final CadastraCarteiraUseCase cadastraCarteiraUseCase;
-    private final ConsultaCarteiraUseCase consultaCarteiraUseCase;
     private final ConsultaAllCarteirasUseCase consultaAllCarteirasUseCase;
+    private final ConsultaCarteiraUseCase consultaCarteiraUseCase;
     private final EncerraCarteiraUseCase encerraCarteiraUseCase;
 
     public CarteiraController(CadastraCarteiraUseCase cadastraCarteiraUseCase,
@@ -29,8 +32,8 @@ public class CarteiraController implements CarteiraApi {
                               ConsultaCarteiraUseCase consultaCarteiraUseCase,
                               EncerraCarteiraUseCase encerraCarteiraUseCase) {
         this.cadastraCarteiraUseCase = cadastraCarteiraUseCase;
-        this.consultaCarteiraUseCase = consultaCarteiraUseCase;
         this.consultaAllCarteirasUseCase = consultaAllCarteirasUseCase;
+        this.consultaCarteiraUseCase = consultaCarteiraUseCase;
         this.encerraCarteiraUseCase = encerraCarteiraUseCase;
     }
 
@@ -56,8 +59,8 @@ public class CarteiraController implements CarteiraApi {
 
     @Override
     public ResponseEntity<List<CarteiraResponseDto>> _listarCarteiras() {
-        List<CarteiraDomain> domainList = consultaAllCarteirasUseCase.consultaAllCarteriras();
-        List<CarteiraResponseDto> responseDtoList = CarteiraPresenters.toCarteiraResponseDtoList(domainList);
-        return ResponseEntity.ok(responseDtoList);
+        List<CarteiraResponseDto> domains = consultaAllCarteirasUseCase.consultaAllCarteriras().stream()
+                .map(CarteiraPresenters::toCarteiraResponseDto).toList();
+        return ResponseEntity.ok(domains);
     }
 }

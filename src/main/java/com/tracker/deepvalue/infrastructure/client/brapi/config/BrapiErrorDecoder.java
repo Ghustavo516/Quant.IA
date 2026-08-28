@@ -1,5 +1,8 @@
 package com.tracker.deepvalue.infrastructure.client.brapi.config;
 
+import feign.Response;
+import feign.codec.ErrorDecoder;
+
 public class BrapiErrorDecoder implements ErrorDecoder {
 
     private final ErrorDecoder defaultErrorDecoder = new Default();

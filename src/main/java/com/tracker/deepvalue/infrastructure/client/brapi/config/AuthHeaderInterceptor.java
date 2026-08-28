@@ -1,5 +1,7 @@
 package com.tracker.deepvalue.infrastructure.client.brapi.config;
 
+import feign.RequestInterceptor;
+import feign.RequestTemplate;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
