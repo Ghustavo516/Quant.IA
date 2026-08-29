@@ -11,14 +11,16 @@ import org.mapstruct.ReportingPolicy;
 @Mapper(
         componentModel = "spring",
         unmappedTargetPolicy = ReportingPolicy.ERROR,
-        uses = {LancamentoRendaFixaEntityMapper.class, AlertaEntityMapper.class}
+        uses = {LancamentoRendaFixaEntityMapper.class}
 )
 public interface AtivoRendaFixaEntityMapper {
 
     @Mapping(target = "carteira", source = "carteiraDomain")
+    @Mapping(target = "alertas", ignore = true)
     AtivoRendaFixaEntity toAtivoRendaFixaEntity(AtivoRendaFixaDomain domain);
 
     @Mapping(target = "carteiraDomain", source = "carteira")
+    @Mapping(target = "alertas", ignore = true)
     AtivoRendaFixaDomain toAtivoRendaFixaDomain(AtivoRendaFixaEntity entity);
 
     default CarteiraEntity map(CarteiraDomain domain) {

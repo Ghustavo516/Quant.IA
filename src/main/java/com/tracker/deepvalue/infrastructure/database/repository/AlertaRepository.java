@@ -8,7 +8,4 @@ import java.util.List;
 
 public interface AlertaRepository extends JpaRepository<AlertaEntity, Long> {
 
-    List<AlertaEntity> findByCarteiraId(Long carteiraId);
-
-    List<AlertaEntity> findByCarteiraIdAndStatusAlertaEnum(Long carteiraId, StatusAlertaEnum statusAlertaEnum);
 }
