@@ -2,6 +2,7 @@ package com.tracker.deepvalue.application.usecase.lancamentoRendaFixa.implementa
 
 import com.tracker.deepvalue.application.usecase.lancamentoRendaFixa.CadastraLancamentoRendaFixaUseCase;
 import com.tracker.deepvalue.domain.domainService.LancamentoRendaFixaDomainService;
+import com.tracker.deepvalue.domain.model.CarteiraDomain;
 import com.tracker.deepvalue.domain.model.LancamentoRendaFixaDomain;
 
 public class CadastraLancamentoRendaFixaUseCaseImpl implements CadastraLancamentoRendaFixaUseCase {
@@ -13,7 +14,10 @@ public class CadastraLancamentoRendaFixaUseCaseImpl implements CadastraLancament
     }
 
     @Override
-    public LancamentoRendaFixaDomain cadastraLancamentoRendaFixa(LancamentoRendaFixaDomain domain) {
+    public LancamentoRendaFixaDomain cadastraLancamentoRendaFixa(Long idCarteira, LancamentoRendaFixaDomain domain) {
+        CarteiraDomain carteira = new CarteiraDomain();
+        carteira.setId(idCarteira);
+        domain.setCarteiraDomain(carteira);
         return service.saveOrUpdate(domain);
     }
 }

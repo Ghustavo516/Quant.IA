@@ -2,6 +2,7 @@ package com.tracker.deepvalue.application.usecase.lancamentoRendaVariavel.implem
 
 import com.tracker.deepvalue.application.usecase.lancamentoRendaVariavel.CadastraLancamentoRendaVariavelUseCase;
 import com.tracker.deepvalue.domain.domainService.LancamentoRendaVariavelDomainService;
+import com.tracker.deepvalue.domain.model.CarteiraDomain;
 import com.tracker.deepvalue.domain.model.LancamentoVariavelDomain;
 
 public class CadastraLancamentoRendaVariavelUseCaseImpl implements CadastraLancamentoRendaVariavelUseCase {
@@ -13,7 +14,10 @@ public class CadastraLancamentoRendaVariavelUseCaseImpl implements CadastraLanca
     }
 
     @Override
-    public LancamentoVariavelDomain cadastraLancamentoRendaVariavel(LancamentoVariavelDomain domain) {
+    public LancamentoVariavelDomain cadastraLancamentoRendaVariavel(Long idCarteira, LancamentoVariavelDomain domain) {
+        CarteiraDomain carteira = new CarteiraDomain();
+        carteira.setId(idCarteira);
+        domain.setCarteiraDomain(carteira);
         return service.saveOrUpdate(domain);
     }
 }

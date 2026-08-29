@@ -13,7 +13,8 @@ public class AtualizaLancamentoRendaFixaUseCaseImpl implements AtualizaLancament
     }
 
     @Override
-    public LancamentoRendaFixaDomain atualizaLancamentoRendaFixa(LancamentoRendaFixaDomain domain) {
+    public LancamentoRendaFixaDomain atualizaLancamentoRendaFixa(Long idLancamento, LancamentoRendaFixaDomain domain) {
+        domain.setId(idLancamento);
         return service.saveOrUpdate(domain);
     }
 }

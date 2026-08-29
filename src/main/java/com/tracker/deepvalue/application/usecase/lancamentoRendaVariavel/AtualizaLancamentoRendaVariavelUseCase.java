@@ -4,5 +4,5 @@ import com.tracker.deepvalue.domain.model.LancamentoVariavelDomain;
 
 public interface AtualizaLancamentoRendaVariavelUseCase {
 
-    LancamentoVariavelDomain atualizaLancamentoRendaVariavel(LancamentoVariavelDomain domain);
+    LancamentoVariavelDomain atualizaLancamentoRendaVariavel(Long idLancamento, LancamentoVariavelDomain domain);
 }

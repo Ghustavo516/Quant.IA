@@ -8,7 +8,10 @@ import com.tracker.deepvalue.entrypoint.controllers.mappers.LancamentoDtoMappers
 public class LancamentoPresenters {
 
     public static LancamentoDomain toLancamentoDomain(LancamentoRequestDto lancamentoRequestDto){
-        return LancamentoDtoMappers.INSTANCE.toLancamentoDomain(lancamentoRequestDto);
+        return switch (lancamentoRequestDto.getCategoriaEnum()){
+            case RENDA_FIXA -> LancamentoDtoMappers.INSTANCE.toLancamentoRendaFixaDomain(lancamentoRequestDto);
+            case VARIAVEL -> LancamentoDtoMappers.INSTANCE.toLancamentoRendaVariavelDomain(lancamentoRequestDto);
+        };
     }
 
     public static LancamentoResponseDto toLancamentoResponseDto(LancamentoDomain domain){

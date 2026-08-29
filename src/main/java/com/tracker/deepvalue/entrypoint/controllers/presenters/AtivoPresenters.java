@@ -8,7 +8,10 @@ import com.tracker.deepvalue.entrypoint.controllers.mappers.AtivoDtoMappers;
 public class AtivoPresenters {
 
     public static AtivoDomain toAtivoDomain(AtivoRequestDto ativoRequestDto) {
-        return AtivoDtoMappers.INSTANCE.toTicketDomain(ativoRequestDto);
+        return switch (ativoRequestDto.getCategoriaEnum()){
+            case RENDA_FIXA -> AtivoDtoMappers.INSTANCE.toAtivoRendaFixaDomain(ativoRequestDto);
+            case VARIAVEL -> AtivoDtoMappers.INSTANCE.toAtivoRendaVariavelDomain(ativoRequestDto);
+        };
     }
 
     public static AtivoResponseDto toAtivoResponseDto(AtivoDomain ativoDomain) {

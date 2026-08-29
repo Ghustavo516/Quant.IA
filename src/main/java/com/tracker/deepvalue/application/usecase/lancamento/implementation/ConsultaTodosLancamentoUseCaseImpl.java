@@ -4,6 +4,7 @@ import com.tracker.deepvalue.application.usecase.lancamento.ConsultaTodosLancame
 import com.tracker.deepvalue.domain.domainService.LancamentoDomainService;
 import com.tracker.deepvalue.domain.model.LancamentoDomain;
 
+import java.util.Objects;
 import java.util.List;
 
 public class ConsultaTodosLancamentoUseCaseImpl implements ConsultaTodosLancamentoUseCase {
@@ -15,7 +16,10 @@ public class ConsultaTodosLancamentoUseCaseImpl implements ConsultaTodosLancamen
     }
 
     @Override
-    public List<LancamentoDomain> consultaTodosLancamentos() {
-        return lancamentoDomainService.getAll();
+    public List<LancamentoDomain> consultaTodosLancamentos(Long idCarteira) {
+        return lancamentoDomainService.getAll().stream()
+                .filter(domain -> domain.getCarteiraDomain() != null)
+                .filter(domain -> Objects.equals(domain.getCarteiraDomain().getId(), idCarteira))
+                .toList();
     }
 }

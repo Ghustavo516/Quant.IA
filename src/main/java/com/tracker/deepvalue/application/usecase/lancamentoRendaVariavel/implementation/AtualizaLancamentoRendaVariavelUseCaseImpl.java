@@ -13,7 +13,8 @@ public class AtualizaLancamentoRendaVariavelUseCaseImpl implements AtualizaLanca
     }
 
     @Override
-    public LancamentoVariavelDomain atualizaLancamentoRendaVariavel(LancamentoVariavelDomain domain) {
+    public LancamentoVariavelDomain atualizaLancamentoRendaVariavel(Long idLancamento, LancamentoVariavelDomain domain) {
+        domain.setId(idLancamento);
         return service.saveOrUpdate(domain);
     }
 }

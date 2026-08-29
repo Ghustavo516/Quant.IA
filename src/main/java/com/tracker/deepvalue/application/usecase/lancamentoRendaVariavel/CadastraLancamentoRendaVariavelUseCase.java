@@ -4,5 +4,5 @@ import com.tracker.deepvalue.domain.model.LancamentoVariavelDomain;
 
 public interface CadastraLancamentoRendaVariavelUseCase {
 
-    LancamentoVariavelDomain cadastraLancamentoRendaVariavel(LancamentoVariavelDomain domain);
+    LancamentoVariavelDomain cadastraLancamentoRendaVariavel(Long idCarteira, LancamentoVariavelDomain domain);
 }

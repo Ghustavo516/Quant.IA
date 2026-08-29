@@ -4,5 +4,5 @@ import com.tracker.deepvalue.domain.model.LancamentoRendaFixaDomain;
 
 public interface AtualizaLancamentoRendaFixaUseCase {
 
-    LancamentoRendaFixaDomain atualizaLancamentoRendaFixa(LancamentoRendaFixaDomain domain);
+    LancamentoRendaFixaDomain atualizaLancamentoRendaFixa(Long idLancamento, LancamentoRendaFixaDomain domain);
 }
