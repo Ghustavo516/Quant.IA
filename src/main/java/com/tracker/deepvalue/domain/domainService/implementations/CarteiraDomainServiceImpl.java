@@ -2,7 +2,7 @@ package com.tracker.deepvalue.domain.domainService.implementations;
 
 import com.tracker.deepvalue.application.gateway.CarteiraGateway;
 import com.tracker.deepvalue.domain.domainService.CarteiraDomainService;
-import com.tracker.deepvalue.domain.exception.CarteiraNotFoundException;
+import com.tracker.deepvalue.domain.exception.ResourceNotFoundException;
 import com.tracker.deepvalue.domain.model.CarteiraDomain;
 
 import java.util.List;
@@ -17,7 +17,7 @@ public class CarteiraDomainServiceImpl implements CarteiraDomainService {
 
     @Override
     public CarteiraDomain getId(Long id) {
-        return gateway.getId(id).orElse(null);
+        return gateway.getId(id).orElseThrow(() -> new ResourceNotFoundException("Carteira não encontrada"));
     }
 
     @Override

@@ -34,6 +34,7 @@ public class LancamentoRendaVariavelGatewayImpl implements LancamentoRendaVariav
             carteira.setId(domain.getCarteiraDomain().getId());
             entity.setCarteira(carteira);
         }
+
         if (domain.getAtivoDomain() != null) {
             AtivoEntity ativo = new AtivoEntity();
             ativo.setId(domain.getAtivoDomain().getId());

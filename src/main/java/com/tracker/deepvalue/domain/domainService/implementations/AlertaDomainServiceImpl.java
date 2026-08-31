@@ -3,7 +3,7 @@ package com.tracker.deepvalue.domain.domainService.implementations;
 import com.tracker.deepvalue.application.gateway.AlertaGateway;
 import com.tracker.deepvalue.domain.domainService.AlertaDomainService;
 import com.tracker.deepvalue.domain.enums.StatusAlertaEnum;
-import com.tracker.deepvalue.domain.exception.AlertaNotFoundException;
+import com.tracker.deepvalue.domain.exception.ResourceNotFoundException;
 import com.tracker.deepvalue.domain.model.AlertaDomain;
 
 import java.util.List;
@@ -18,7 +18,8 @@ public class AlertaDomainServiceImpl implements AlertaDomainService {
 
     @Override
     public AlertaDomain consultaPorId(Long idAlerta) {
-        return alertaGateway.getId(idAlerta).orElseThrow(AlertaNotFoundException::new);
+        return alertaGateway.getId(idAlerta)
+                .orElseThrow(() -> new ResourceNotFoundException("Alerta não encontrado"));
     }
 
     @Override

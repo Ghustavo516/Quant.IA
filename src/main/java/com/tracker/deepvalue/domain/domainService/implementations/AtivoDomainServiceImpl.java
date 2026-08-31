@@ -2,7 +2,7 @@ package com.tracker.deepvalue.domain.domainService.implementations;
 
 import com.tracker.deepvalue.application.gateway.AtivoGateway;
 import com.tracker.deepvalue.domain.domainService.AtivoDomainService;
-import com.tracker.deepvalue.domain.exception.TicketNotFoundException;
+import com.tracker.deepvalue.domain.exception.ResourceNotFoundException;
 import com.tracker.deepvalue.domain.model.AtivoDomain;
 
 import java.util.List;
@@ -17,7 +17,7 @@ public class AtivoDomainServiceImpl implements AtivoDomainService {
 
     @Override
     public AtivoDomain getId(Long id) {
-        return gateway.getId(id).orElse(null);
+        return gateway.getId(id).orElseThrow(() -> new ResourceNotFoundException("Ativo não encontrado"));
     }
 
     @Override

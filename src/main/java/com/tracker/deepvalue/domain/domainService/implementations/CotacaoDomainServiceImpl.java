@@ -2,6 +2,7 @@ package com.tracker.deepvalue.domain.domainService.implementations;
 
 import com.tracker.deepvalue.application.gateway.CotacaoGateway;
 import com.tracker.deepvalue.domain.domainService.CotacaoDomainService;
+import com.tracker.deepvalue.domain.exception.ResourceNotFoundException;
 import com.tracker.deepvalue.domain.model.CotacaoDomain;
 
 import java.util.List;
@@ -16,7 +17,7 @@ public class CotacaoDomainServiceImpl implements CotacaoDomainService {
 
     @Override
     public CotacaoDomain getId(Long id) {
-        return gateway.getId(id).orElse(null);
+        return gateway.getId(id).orElseThrow(() -> new ResourceNotFoundException("Cotacão não encontrada"));
     }
 
     @Override

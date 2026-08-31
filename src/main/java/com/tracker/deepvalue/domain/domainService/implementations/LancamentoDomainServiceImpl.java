@@ -2,6 +2,7 @@ package com.tracker.deepvalue.domain.domainService.implementations;
 
 import com.tracker.deepvalue.application.gateway.LancamentoGateway;
 import com.tracker.deepvalue.domain.domainService.LancamentoDomainService;
+import com.tracker.deepvalue.domain.exception.ResourceNotFoundException;
 import com.tracker.deepvalue.domain.model.LancamentoDomain;
 
 import java.util.List;
@@ -16,7 +17,7 @@ public class LancamentoDomainServiceImpl implements LancamentoDomainService {
 
     @Override
     public LancamentoDomain getId(Long id) {
-        return gateway.getId(id).orElse(null);
+        return gateway.getId(id).orElseThrow(() -> new ResourceNotFoundException("Lancamento não encontrado"));
     }
 
     @Override

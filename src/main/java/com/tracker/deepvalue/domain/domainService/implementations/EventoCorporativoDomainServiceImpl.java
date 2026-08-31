@@ -2,6 +2,7 @@ package com.tracker.deepvalue.domain.domainService.implementations;
 
 import com.tracker.deepvalue.application.gateway.EventoCorporativoGateway;
 import com.tracker.deepvalue.domain.domainService.EventoCorporativoDomainService;
+import com.tracker.deepvalue.domain.exception.ResourceNotFoundException;
 import com.tracker.deepvalue.domain.model.EventoCorporativoDomain;
 
 import java.util.List;
@@ -16,7 +17,7 @@ public class EventoCorporativoDomainServiceImpl implements EventoCorporativoDoma
 
     @Override
     public EventoCorporativoDomain getId(Long id) {
-        return gateway.getId(id).orElse(null);
+        return gateway.getId(id).orElseThrow(() -> new ResourceNotFoundException("Evento Corporativo não encontrado"));
     }
 
     @Override
