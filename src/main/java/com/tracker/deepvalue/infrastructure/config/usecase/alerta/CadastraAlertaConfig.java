@@ -12,8 +12,7 @@ public class CadastraAlertaConfig {
 
     @Bean
     public CadastraAlertaUseCaseImpl cadastraAlertaUseCase(AlertaDomainService alertaDomainService,
-                                                           CarteiraDomainService carteiraDomainService,
                                                            AtivoDomainService ativoDomainService) {
-        return new CadastraAlertaUseCaseImpl(alertaDomainService, carteiraDomainService, ativoDomainService);
+        return new CadastraAlertaUseCaseImpl(alertaDomainService, ativoDomainService);
     }
 }

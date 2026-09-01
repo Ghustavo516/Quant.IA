@@ -12,14 +12,11 @@ import com.tracker.deepvalue.domain.model.CarteiraDomain;
 public class CadastraAlertaUseCaseImpl implements CadastraAlertaUseCase {
 
     private final AlertaDomainService alertaDomainService;
-    private final CarteiraDomainService carteiraDomainService;
     private final AtivoDomainService ativoDomainService;
 
     public CadastraAlertaUseCaseImpl(AlertaDomainService alertaDomainService,
-                                     CarteiraDomainService carteiraDomainService,
                                      AtivoDomainService ativoDomainService) {
         this.alertaDomainService = alertaDomainService;
-        this.carteiraDomainService = carteiraDomainService;
         this.ativoDomainService = ativoDomainService;
     }
 

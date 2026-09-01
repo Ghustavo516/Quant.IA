@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 @Getter
 @Setter
-
+@Deprecated
 
 /**
  * Classe desabilitada pois, isso deveria ficar dentro de microservico de

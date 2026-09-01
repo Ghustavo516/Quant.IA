@@ -16,9 +16,15 @@ import org.mapstruct.ReportingPolicy;
 public interface AtivoRendaVariavelEntityMapper {
 
     @Mapping(target = "carteira", source = "carteiraDomain")
+    @Mapping(target = "cotacoes", ignore = true)
+    @Mapping(target = "eventosCorporativos", ignore = true)
+    @Mapping(target = "lancamentos", ignore = true)
     AtivoVariavelEntity toAtivoRendaVariavelEntity(AtivoVariavelDomain domain);
 
     @Mapping(target = "carteiraDomain", source = "carteira")
+    @Mapping(target = "cotacoes", ignore = true)
+    @Mapping(target = "eventosCorporativos", ignore = true)
+    @Mapping(target = "lancamentos", ignore = true)
     AtivoVariavelDomain toAtivoRendaVariavelDomain(AtivoVariavelEntity entity);
 
     default CarteiraEntity map(CarteiraDomain domain) {

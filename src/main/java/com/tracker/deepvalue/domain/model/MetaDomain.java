@@ -8,6 +8,7 @@ import java.time.LocalDate;
 
 @Getter
 @Setter
+@Deprecated
 public class MetaDomain {
 
     /**

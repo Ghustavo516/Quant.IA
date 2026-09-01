@@ -16,10 +16,12 @@ import org.mapstruct.ReportingPolicy;
 public interface AtivoRendaFixaEntityMapper {
 
     @Mapping(target = "carteira", source = "carteiraDomain")
+    @Mapping(target = "lancamentos", ignore = true)
     @Mapping(target = "alertas", ignore = true)
     AtivoRendaFixaEntity toAtivoRendaFixaEntity(AtivoRendaFixaDomain domain);
 
     @Mapping(target = "carteiraDomain", source = "carteira")
+    @Mapping(target = "lancamentos", ignore = true)
     @Mapping(target = "alertas", ignore = true)
     AtivoRendaFixaDomain toAtivoRendaFixaDomain(AtivoRendaFixaEntity entity);
 

@@ -8,7 +8,7 @@
 *.log
 
 # Maven wrapper and internal files
-.mvn/
+.mvn/*
 !mvnw
 !mvnw.cmd
 !.mvn/wrapper/
