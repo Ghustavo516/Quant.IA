@@ -1,0 +1,15 @@
+package com.quantia.infrastructure.config.domainServices;
+
+import com.quantia.application.gateway.LancamentoRendaFixaGateway;
+import com.quantia.domain.domainService.implementations.LancamentoRendaFixaDomainServiceImpl;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class LancamentoRendaFixaDomainConfig {
+
+    @Bean
+    public LancamentoRendaFixaDomainServiceImpl lancamentoRendaFixaDomainService(LancamentoRendaFixaGateway gateway){
+        return new LancamentoRendaFixaDomainServiceImpl(gateway);
+    }
+}

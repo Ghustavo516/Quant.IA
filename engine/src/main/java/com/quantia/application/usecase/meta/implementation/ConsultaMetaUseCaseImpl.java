@@ -1,0 +1,14 @@
+package com.quantia.application.usecase.meta.implementation;
+
+import com.quantia.application.usecase.meta.ConsultaMetaUseCase;
+import com.quantia.domain.model.MetaDomain;
+
+public class ConsultaMetaUseCaseImpl implements ConsultaMetaUseCase {
+
+    private static final String META_DESABILITADA_MESSAGE = "Meta esta desabilitada nesta versao do projeto.";
+
+    @Override
+    public MetaDomain consultaMeta(Long id) {
+        throw new UnsupportedOperationException(META_DESABILITADA_MESSAGE);
+    }
+}

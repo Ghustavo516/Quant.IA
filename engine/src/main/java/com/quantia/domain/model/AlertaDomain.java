@@ -1,0 +1,18 @@
+package com.quantia.domain.model;
+
+import com.quantia.domain.enums.StatusAlertaEnum;
+import lombok.Getter;
+import lombok.Setter;
+import java.time.LocalDate;
+import java.util.List;
+
+@Getter
+@Setter
+public class AlertaDomain {
+
+    private Long id;
+    private AtivoDomain ativoDomain;
+    private StatusAlertaEnum statusAlertaEnum;
+    private LocalDate dataCriacao;
+    private List<RegraAlertaDomain> regraAlertaDomain;
+}

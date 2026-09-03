@@ -1,0 +1,31 @@
+package com.quantia.infrastructure.database.entities;
+
+import com.quantia.domain.enums.CategoriaEnum;
+import jakarta.persistence.*;
+import lombok.Data;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+@Data
+@Entity
+@Table(name = "ativo")
+@Inheritance(strategy = InheritanceType.JOINED)
+public class AtivoEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String nome;
+
+    private BigDecimal precoAtual;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private CategoriaEnum categoriaEnum;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "carteira_id")
+    private CarteiraEntity carteira;
+}

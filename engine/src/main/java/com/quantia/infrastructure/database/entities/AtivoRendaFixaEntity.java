@@ -1,0 +1,35 @@
+package com.quantia.infrastructure.database.entities;
+
+import com.quantia.domain.enums.IndexadorEnum;
+import com.quantia.domain.enums.TipoRendaFixaEnum;
+import jakarta.persistence.*;
+import lombok.Data;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+@Data
+@Entity
+@Table(name = "ativo_rf")
+@PrimaryKeyJoinColumn(name = "id")
+public class AtivoRendaFixaEntity extends AtivoEntity {
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TipoRendaFixaEnum tipoRendaFixaEnum;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private IndexadorEnum indexadorEnum;
+
+    private BigDecimal taxaContratada;
+
+    private LocalDate dataVencimento;
+
+    @OneToMany(mappedBy = "ativo", fetch = FetchType.LAZY)
+    private List<LancamentoRendaFixaEntity> lancamentos;
+
+    @OneToMany(mappedBy = "ativo", fetch = FetchType.LAZY)
+    private List<AlertaEntity> alertas;
+}
