@@ -8,6 +8,7 @@ import lombok.Setter;
 @Setter
 public class UserDomain {
 
+    private String userId;
     private String name;
     private String username;
     private String password;
@@ -15,8 +16,9 @@ public class UserDomain {
     private Boolean activeUser;
     private RoleEnum roleEnum;
 
-    public UserDomain(String name, String username, String password, String email,
+    public UserDomain(String userId, String name, String username, String password, String email,
                       Boolean activeUser, RoleEnum roleEnum) {
+        this.userId = userId;
         this.name = name;
         this.username = username;
         this.password = password;
