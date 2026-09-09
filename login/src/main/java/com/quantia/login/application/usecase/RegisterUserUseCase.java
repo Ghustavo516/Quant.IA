@@ -1,9 +1,8 @@
 package com.quantia.login.application.usecase;
 
-import com.quantia.login.domain.model.UserDomain;
+import com.quantia.login.infrastructure.client.dto.UserRequest;
 
 public interface RegisterUserUseCase {
 
-    //todo: montar o swgger
-    void register(UserDomain userDomain);
+    void register(UserRequest userDomain);
 }

@@ -1,6 +1,6 @@
 package com.quantia.login.infrastructure.security;
 
-import com.ms.login.domain.enums.RoleEnum;
+import com.quantia.login.domain.enums.RoleEnum;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
