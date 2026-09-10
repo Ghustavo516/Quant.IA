@@ -11,7 +11,7 @@
 	</parent>
 
 	<groupId>com.tracker</groupId>
-	<artifactId>deepvalue</artifactId>
+	<artifactId>ms-core</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>DeepValue</name>
 	<description>Rastreador e analizador de preços</description>

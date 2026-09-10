@@ -12,7 +12,7 @@
 	</parent>
 
 	<groupId>com.quantia</groupId>
-	<artifactId>login</artifactId>
+	<artifactId>ms-login</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>login</name>
 	<description>Login microservice</description>

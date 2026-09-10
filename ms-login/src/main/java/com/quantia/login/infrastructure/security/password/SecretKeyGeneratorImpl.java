@@ -1,6 +1,6 @@
 package com.quantia.login.infrastructure.security.password;
 
-import com.ms.login.application.gateway.SecretKeyGenerator;
+import com.quantia.login.application.gateway.SecretKeyGenerator;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 

@@ -1,9 +1,9 @@
 package com.quantia.login.infrastructure.client.mapper;
 
 import com.ms.loginDomain.gen.model.RegisterRequestDto;
-import com.ms.loginDomain.gen.model.RoleEnumDto;
 import com.quantia.login.domain.enums.RoleEnum;
 import com.quantia.login.domain.model.UserDomain;
+import com.quantia.login.infrastructure.client.dto.RoleEnumDto;
 import com.quantia.login.infrastructure.client.dto.UserRequest;
 import com.quantia.login.infrastructure.client.dto.UserResponse;
 import org.mapstruct.Mapper;
@@ -16,28 +16,40 @@ public interface UserMapper {
 
     UserMapper INSTANCE = Mappers.getMapper(UserMapper.class);
 
-    // RESPONSE → DOMAIN (Feign → interno)
+    // RESPONSE → DOMAIN
     @Mapping(source = "id", target = "userId")
     @Mapping(source = "roleEnum", target = "roleEnum", qualifiedByName = "dtoToDomain")
     UserDomain toUserDomain(UserResponse userResponse);
 
-    // DOMAIN → REQUEST (interno → Feign)
+    // REGISTER REQUEST → DOMAIN
+    @Mapping(source = "roleEnum", target = "roleEnum", qualifiedByName = "dtoToDomain")
+    UserDomain toUserDomain(RegisterRequestDto requestDto);
+
+    // DOMAIN → REQUEST
     @Mapping(source = "roleEnum", target = "roleEnum", qualifiedByName = "domainToDto")
     UserRequest toUserRequest(UserDomain userDomain);
 
     UserRequest toUserRequestDto(RegisterRequestDto requestDto);
 
-    UserDomain toUserDomain(RegisterRequestDto requestDto);
-
-    // ================= MAPEAMENTO DO ENUM =================
+    // ================= ENUM MAPPERS =================
+    @Named("dtoToDomain")
+    default RoleEnum dtoToDomain(RoleEnumDto roleEnumDto) {
+        return roleEnumDto == null
+                ? null
+                : RoleEnum.valueOf(roleEnumDto.name());
+    }
 
     @Named("dtoToDomain")
-    default RoleEnum dtoToDomain(RoleEnumDto dto){
-        return dto == null ? null : RoleEnum.valueOf(dto.name());
+    default RoleEnum dtoToDomain(com.ms.loginDomain.gen.model.RoleEnumDto roleEnumDto) {
+        return roleEnumDto == null
+                ? null
+                : RoleEnum.valueOf(roleEnumDto.name());
     }
 
     @Named("domainToDto")
-    default RoleEnumDto domainToDto(RoleEnum domain){
-        return domain == null ? null : RoleEnumDto.valueOf(domain.name());
+    default RoleEnumDto domainToDto(RoleEnum roleEnum) {
+        return roleEnum == null
+                ? null
+                : RoleEnumDto.valueOf(roleEnum.name());
     }
 }

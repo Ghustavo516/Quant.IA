@@ -2,7 +2,8 @@ package com.quantia.login.domain.enums;
 
 public enum RoleEnum {
     ADMIN,
-    USER;
+    USER,
+    GUEST;
 
     public String toAuthority(){
         return "ROLE_" + this.name();
