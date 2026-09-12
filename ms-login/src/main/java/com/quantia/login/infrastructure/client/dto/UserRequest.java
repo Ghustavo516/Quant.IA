@@ -1,8 +1,8 @@
 package com.quantia.login.infrastructure.client.dto;
 
 public record UserRequest(
-        String username,
         String name,
+        String username,
         String password,
         String email,
         RoleEnumDto roleEnum,

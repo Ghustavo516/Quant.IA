@@ -9,7 +9,8 @@ import org.springframework.context.annotation.Configuration;
 public class RegisterConfig {
 
     @Bean
-    public RegisterUseCaseImpl RegisterConfig(UserGateway userGateway) {
+    public RegisterUseCaseImpl registerUseCase(UserGateway userGateway) {
+
         return new RegisterUseCaseImpl(userGateway);
     }
 }

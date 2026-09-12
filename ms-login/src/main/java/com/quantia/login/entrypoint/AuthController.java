@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.OffsetDateTime;
 
 @RestController
-@RequestMapping("/1")
+@RequestMapping("/v1")
 public class AuthController implements AutenticaoApi {
 
     private final LoginUseCase loginUseCase;
