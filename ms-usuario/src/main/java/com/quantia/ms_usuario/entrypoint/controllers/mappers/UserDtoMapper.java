@@ -1,9 +1,9 @@
 package com.quantia.ms_usuario.entrypoint.controllers.mappers;
 
+import com.ms.userDomain.gen.model.UserRequestDto;
+import com.ms.userDomain.gen.model.UserResponseDto;
 import com.quantia.ms_usuario.domain.UserDomain;
 import com.quantia.ms_usuario.domain.model.UserRequestDomain;
-import com.quantia.ms_usuario.entrypoint.controllers.dto.UserRequest;
-import com.quantia.ms_usuario.entrypoint.controllers.dto.UserResponse;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
 import org.mapstruct.factory.Mappers;
@@ -13,7 +13,7 @@ public interface UserDtoMapper {
 
     UserDtoMapper INSTANCE = Mappers.getMapper(UserDtoMapper.class);
 
-    UserRequestDomain toDomain(UserRequest userRequest);
+    UserRequestDomain toDomain(UserRequestDto userRequestDto);
 
-    UserResponse toResponse(UserDomain userDomain);
+    UserResponseDto toResponse(UserDomain userDomain);
 }

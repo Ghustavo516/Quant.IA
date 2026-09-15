@@ -1,16 +1,17 @@
+
 openapi: 3.0.3
 info:
   title: MS Usuario
   description: Microservico responsavel pelo gerenciamento de usuarios.
   version: 1.0.0
 servers:
-  - url: /usuario
+  - url: /ms-usuario
     description: Context path do MS Usuario
 tags:
   - name: Usuarios
     description: Endpoints para gerenciamento de usuarios
 paths:
-  /v1/users:
+  /users:
     post:
       tags:
         - Usuarios
@@ -47,7 +48,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/UserResponse'
-  /v1/users/{userId}:
+  /users/{userId}:
     get:
       tags:
         - Usuarios
@@ -102,6 +103,23 @@ paths:
           description: Usuario excluido
         '404':
           $ref: '#/components/responses/NotFound'
+  /users/username/{username}:
+    get:
+      tags:
+        - Usuarios
+      summary: Buscar usuario por Username
+      operationId: getUserByUsername
+      parameters:
+        - $ref: '#/components/parameters/ByUsername'
+      responses:
+        '200':
+          description: Usuario encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
 components:
   parameters:
     UserId:
@@ -112,6 +130,14 @@ components:
         type: integer
         format: int64
       example: 1
+
+    ByUsername:
+      name: username
+      in: path
+      required: true
+      schema:
+        type: string
+      example: gustavo.rod
   responses:
     BadRequest:
       description: Dados invalidos
@@ -147,7 +173,7 @@ components:
       properties:
         name:
           type: string
-          example: Gustavo Silva
+          example: Gustavo Rodrigues
         username:
           type: string
           example: gustavo
@@ -172,7 +198,7 @@ components:
           example: 1
         name:
           type: string
-          example: Gustavo Silva
+          example: Gustavo Rodrigues
         username:
           type: string
           example: gustavo
