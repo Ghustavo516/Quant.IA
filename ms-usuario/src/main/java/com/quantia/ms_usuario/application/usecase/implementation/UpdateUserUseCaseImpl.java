@@ -1,5 +1,6 @@
 package com.quantia.ms_usuario.application.usecase.implementation;
 
+import com.quantia.ms_usuario.application.gateway.SecretKeyGenerator;
 import com.quantia.ms_usuario.application.gateway.UserGateway;
 import com.quantia.ms_usuario.application.usecase.UpdateUserUseCase;
 import com.quantia.ms_usuario.domain.UserDomain;
@@ -12,9 +13,12 @@ import static com.quantia.ms_usuario.domain.rules.UserRequiredFieldsRule.checkRe
 
 public class UpdateUserUseCaseImpl implements UpdateUserUseCase {
 
+    private final SecretKeyGenerator secretKeyGenerator;
     private final UserGateway userGateway;
 
-    public UpdateUserUseCaseImpl(UserGateway userGateway) {
+    public UpdateUserUseCaseImpl(SecretKeyGenerator secretKeyGenerator,
+                                 UserGateway userGateway) {
+        this.secretKeyGenerator = secretKeyGenerator;
         this.userGateway = userGateway;
     }
 
@@ -32,7 +36,7 @@ public class UpdateUserUseCaseImpl implements UpdateUserUseCase {
 
         currentUser.setName(userRequestDomain.name());
         currentUser.setUsername(userRequestDomain.username());
-        currentUser.setPassword(userRequestDomain.password());
+        currentUser.setPassword(secretKeyGenerator.encode(userRequestDomain.password()));
         currentUser.setEmail(userRequestDomain.email());
         currentUser.setActiveUser(userRequestDomain.activeUser() == null || userRequestDomain.activeUser());
         currentUser.setRoleEnum(userRequestDomain.roleEnum() == null ? RoleEnum.USER : userRequestDomain.roleEnum());

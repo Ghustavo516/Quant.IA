@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 public class UserPresenter {
 
     public static UserRequestDomain toUserRequestDomain(UserRequestDto requestDto){
-        return UserDtoMapper.INSTANCE.toDomain(requestDto);
+        return UserDtoMapper.INSTANCE.toRequestDomain(requestDto);
     }
 
     public static UserResponseDto toUserResponse(UserDomain userDomain){

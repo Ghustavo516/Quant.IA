@@ -8,6 +8,5 @@ public record UserRequestDomain(
         String password,
         String email,
         RoleEnum roleEnum,
-        Boolean activeUser
-) {
+        Boolean activeUser) {
 }

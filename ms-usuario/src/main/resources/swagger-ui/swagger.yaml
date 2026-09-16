@@ -1,21 +1,24 @@
-
 openapi: 3.0.3
+
 info:
-  title: MS Usuario
-  description: Microservico responsavel pelo gerenciamento de usuarios.
+  title: MS User API
+  description: API for managing system users.
   version: 1.0.0
+
 servers:
   - url: /ms-usuario
-    description: Context path do MS Usuario
+    description: MS User context path
+
 tags:
-  - name: Usuarios
-    description: Endpoints para gerenciamento de usuarios
+  - name: Users
+    description: Endpoints for user management
+
 paths:
   /users:
     post:
       tags:
-        - Usuarios
-      summary: Criar usuario
+        - Users
+      summary: Create user
       operationId: createUser
       requestBody:
         required: true
@@ -25,50 +28,68 @@ paths:
               $ref: '#/components/schemas/UserRequest'
       responses:
         '201':
-          description: Usuario criado
+          description: User created
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/UserResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '409':
-          $ref: '#/components/responses/Conflict'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
     get:
       tags:
-        - Usuarios
-      summary: Listar usuarios
+        - Users
+      summary: List users
       operationId: listUsers
       responses:
         '200':
-          description: Usuarios encontrados
+          description: Users found
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: '#/components/schemas/UserResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+
   /users/{userId}:
     get:
       tags:
-        - Usuarios
-      summary: Buscar usuario por ID
+        - Users
+      summary: Get user by ID
       operationId: getUserById
       parameters:
         - $ref: '#/components/parameters/UserId'
       responses:
         '200':
-          description: Usuario encontrado
+          description: User found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/UserResponse'
         '404':
           $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
     put:
       tags:
-        - Usuarios
-      summary: Atualizar usuario
+        - Users
+      summary: Update an existing user
       operationId: updateUser
       parameters:
         - $ref: '#/components/parameters/UserId'
@@ -80,7 +101,7 @@ paths:
               $ref: '#/components/schemas/UserRequest'
       responses:
         '200':
-          description: Usuario atualizado
+          description: User successfully updated.
           content:
             application/json:
               schema:
@@ -91,36 +112,137 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+
     delete:
       tags:
-        - Usuarios
-      summary: Excluir usuario
+        - Users
+      summary: Delete a user
       operationId: deleteUser
       parameters:
         - $ref: '#/components/parameters/UserId'
       responses:
         '204':
-          description: Usuario excluido
+          description: User successfully deleted.
         '404':
           $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
   /users/username/{username}:
     get:
       tags:
-        - Usuarios
-      summary: Buscar usuario por Username
+        - Users
+      summary: Get user by username
       operationId: getUserByUsername
       parameters:
         - $ref: '#/components/parameters/ByUsername'
       responses:
         '200':
-          description: Usuario encontrado
+          description: User found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/UserResponse'
         '404':
           $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
 components:
+  schemas:
+    UserRequest:
+      type: object
+      required:
+        - username
+        - name
+        - email
+        - activeUser
+      properties:
+        username:
+          type: string
+          example: jdoe
+        name:
+          type: string
+          example: John Doe
+        password:
+          type: string
+          writeOnly: true
+          example: Password@123
+        email:
+          type: string
+          format: email
+          example: john.doe@email.com
+        roleEnum:
+          $ref: '#/components/schemas/RoleEnum'
+        activeUser:
+          type: boolean
+          example: true
+
+    UserResponse:
+      allOf:
+        - type: object
+          properties:
+            id:
+              type: string
+              readOnly: true
+              example: 652ff3a9b1c2d40012ab45de
+        - $ref: '#/components/schemas/UserRequest'
+        - type: object
+          properties:
+            createdAt:
+              type: string
+              format: date-time
+              readOnly: true
+              example: 2025-10-11T10:15:30Z
+            updatedAt:
+              type: string
+              format: date-time
+              readOnly: true
+              example: 2025-10-11T10:20:45Z
+
+    PagedUsersResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserResponse'
+        totalElements:
+          type: integer
+          format: int64
+          example: 120
+        limit:
+          type: integer
+          example: 10
+        offset:
+          type: integer
+          example: 0
+
+    RoleEnum:
+      type: string
+      description: User role within the system
+      enum:
+        - ADMIN
+        - USER
+        - GUEST
+      example: USER
+
+    ApiError:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 404
+        error:
+          type: string
+          example: User not found
+        message:
+          type: string
+          example: User not found
+        path:
+          type: string
+          example: /usuario/v1/users/1
+
   parameters:
     UserId:
       name: userId
@@ -138,91 +260,44 @@ components:
       schema:
         type: string
       example: gustavo.rod
+
   responses:
     BadRequest:
-      description: Dados invalidos
+      description: Invalid data
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ApiError'
     NotFound:
-      description: Usuario nao encontrado
+      description: User not found
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ApiError'
     Conflict:
-      description: Usuario ja existente
+      description: User already exists
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ApiError'
-  schemas:
-    RoleEnum:
-      type: string
-      enum:
-        - ADMIN
-        - USER
-      example: USER
-    UserRequest:
-      type: object
-      required:
-        - name
-        - username
-        - email
-      properties:
-        name:
-          type: string
-          example: Gustavo Rodrigues
-        username:
-          type: string
-          example: gustavo
-        password:
-          type: string
-          example: senha123
-        email:
-          type: string
-          format: email
-          example: gustavo@email.com
-        roleEnum:
-          $ref: '#/components/schemas/RoleEnum'
-        activeUser:
-          type: boolean
-          example: true
-    UserResponse:
-      type: object
-      properties:
-        userId:
-          type: integer
-          format: int64
-          example: 1
-        name:
-          type: string
-          example: Gustavo Rodrigues
-        username:
-          type: string
-          example: gustavo
-        email:
-          type: string
-          format: email
-          example: gustavo@email.com
-        activeUser:
-          type: boolean
-          example: true
-        roleEnum:
-          $ref: '#/components/schemas/RoleEnum'
-    ApiError:
-      type: object
-      properties:
-        status:
-          type: integer
-          example: 404
-        error:
-          type: string
-          example: User not found
-        message:
-          type: string
-          example: User not found
-        path:
-          type: string
-          example: /usuario/v1/users/1
+
+    Unauthorized:
+      description: Authentication failed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+
+    Forbidden:
+      description: Access denied.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+
+    InternalError:
+      description: Internal server error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'

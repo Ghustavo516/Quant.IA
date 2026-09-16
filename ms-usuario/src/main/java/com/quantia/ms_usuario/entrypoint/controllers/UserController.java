@@ -1,6 +1,6 @@
 package com.quantia.ms_usuario.entrypoint.controllers;
 
-import com.ms.userDomain.gen.api.UsuariosApi;
+import com.ms.userDomain.gen.api.UsersApi;
 import com.ms.userDomain.gen.model.UserRequestDto;
 import com.ms.userDomain.gen.model.UserResponseDto;
 import com.quantia.ms_usuario.application.usecase.CreateUserUseCase;
@@ -23,7 +23,7 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/v1")
-public class UserController implements UsuariosApi{
+public class UserController implements UsersApi {
 
     private final CreateUserUseCase createUserUseCase;
     private final GetUserUseCase getUserUseCase;
