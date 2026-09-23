@@ -35,20 +35,20 @@ public class JwtAutenticationFilter extends OncePerRequestFilter {
         }
 
         String token = authHeader.substring(7);
-        Claims claims;
         try {
             if (!jwtUtil.validateToken(token)) {
                 SecurityContextHolder.clearContext();
-                filterChain.doFilter(request, response);
-                return;
+            } else {
+                authenticateRequest(request, token, jwtUtil.extractClaims(token));
             }
-            claims = jwtUtil.extractClaims(token);
         } catch (RuntimeException e) {
             SecurityContextHolder.clearContext();
-            filterChain.doFilter(request, response);
-            return;
         }
 
+        filterChain.doFilter(request, response);
+    }
+
+    private void authenticateRequest(HttpServletRequest request, String token, Claims claims) {
         String username = jwtUtil.extractUsername(claims);
         Role role = jwtUtil.extractRole(claims);
         String userIdClaim = jwtUtil.extractUserId(claims);
@@ -78,7 +78,5 @@ public class JwtAutenticationFilter extends OncePerRequestFilter {
             authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
             SecurityContextHolder.getContext().setAuthentication(authentication);
         }
-
-        filterChain.doFilter(request, response);
     }
 }

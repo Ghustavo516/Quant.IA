@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.util.Date;
+import java.util.Locale;
 
 @Component
 public class JwtUtil {
@@ -48,13 +49,17 @@ public class JwtUtil {
     }
 
     public Role extractRole(Claims claims) {
-        String roleClaim = claims.get("role", String.class);
-        if (roleClaim == null || roleClaim.isBlank()) {
+        Object roleValue = claims.get("role");
+        if (!(roleValue instanceof String roleClaim) || roleClaim.isBlank()) {
             return null;
         }
 
         String normalized = roleClaim.startsWith("ROLE_") ? roleClaim.substring(5) : roleClaim;
-        return Role.valueOf(normalized.toUpperCase());
+        try {
+            return Role.valueOf(normalized.toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException exception) {
+            return null;
+        }
     }
 
     public String extractUserId(Claims claims) {
