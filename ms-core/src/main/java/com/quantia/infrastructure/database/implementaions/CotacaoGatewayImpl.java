@@ -19,24 +19,24 @@ public class CotacaoGatewayImpl implements CotacaoGateway {
     private final CotacaoEntityMapper mapper;
 
     @Override
-    public Optional<CotacaoDomain> getId(Long id) {
+    public Optional<CotacaoDomain> getCotacaoById(Long id) {
         return repository.findById(id).map(mapper::toCotacaoDomain);
     }
 
     @Override
-    public List<CotacaoDomain> getAll() {
-        return repository.findAll().stream()
+    public List<CotacaoDomain> getAllCotacoesByAtivoId(Long idAtivo) {
+        return repository.buscarPorAtivo(idAtivo).stream()
                 .map(mapper::toCotacaoDomain).toList();
     }
 
     @Override
-    public CotacaoDomain saveOrUpdate(CotacaoDomain domain) {
+    public CotacaoDomain saveOrUpdateCotacao(CotacaoDomain domain) {
         var entity = mapper.toCotacaoEntity(domain);
         return mapper.toCotacaoDomain(repository.save(entity));
     }
 
     @Override
-    public void delete(CotacaoDomain domain) {
+    public void deleteCotacao(CotacaoDomain domain) {
         var entity = mapper.toCotacaoEntity(domain);
         repository.delete(entity);
     }

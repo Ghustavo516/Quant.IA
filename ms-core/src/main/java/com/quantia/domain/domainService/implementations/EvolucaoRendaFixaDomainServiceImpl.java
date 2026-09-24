@@ -17,21 +17,22 @@ public class EvolucaoRendaFixaDomainServiceImpl implements EvolucaoRendaFixaServ
 
     @Override
     public EvolucaoRendaFixaDomain getId(Long id) {
-        return gateway.getId(id).orElseThrow(() -> new ResourceNotFoundException("Evolução de Renda fixa não encontrada"));
+        return gateway.getEvolucaoRendaFixaById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Evolução de Renda fixa não encontrada"));
     }
 
     @Override
-    public List<EvolucaoRendaFixaDomain> getAll() {
-        return gateway.getAll();
+    public List<EvolucaoRendaFixaDomain> getAllByAtivoId(Long idAtivo) {
+        return gateway.getAllEvolucoesRendaFixaByAtivoId(idAtivo);
     }
 
     @Override
     public EvolucaoRendaFixaDomain saveOrUpdate(EvolucaoRendaFixaDomain domain) {
-        return gateway.saveOrUpdate(domain);
+        return gateway.saveOrUpdateEvolucaoRendaFixa(domain);
     }
 
     @Override
     public void delete(EvolucaoRendaFixaDomain domain) {
-        gateway.delete(domain);
+        gateway.deleteEvolucaoRendaFixa(domain);
     }
 }

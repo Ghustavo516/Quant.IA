@@ -6,9 +6,9 @@ import java.util.Optional;
 
 public interface RegraAlertaGateway {
 
-    Optional<RegraAlertaDomain> getId(Long id);
+    Optional<RegraAlertaDomain> getRegraAlertaById(Long idRegraAlerta);
 
-    RegraAlertaDomain saveOrUpdate(RegraAlertaDomain domain);
+    RegraAlertaDomain saveOrUpdateRegraAlerta(RegraAlertaDomain domain);
 
-    void delete(RegraAlertaDomain domain);
+    void deleteRegraAlerta(RegraAlertaDomain domain);
 }

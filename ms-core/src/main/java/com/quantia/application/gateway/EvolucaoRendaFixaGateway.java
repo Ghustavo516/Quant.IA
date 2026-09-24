@@ -7,11 +7,11 @@ import java.util.Optional;
 
 public interface EvolucaoRendaFixaGateway {
 
-    Optional<EvolucaoRendaFixaDomain> getId(Long id);
+    Optional<EvolucaoRendaFixaDomain> getEvolucaoRendaFixaById(Long idEvolucaoRendaFixa);
 
-    List<EvolucaoRendaFixaDomain> getAll();
+    List<EvolucaoRendaFixaDomain> getAllEvolucoesRendaFixaByAtivoId(Long idAtivo);
 
-    EvolucaoRendaFixaDomain saveOrUpdate(EvolucaoRendaFixaDomain domain);
+    EvolucaoRendaFixaDomain saveOrUpdateEvolucaoRendaFixa(EvolucaoRendaFixaDomain domain);
 
-    void delete(EvolucaoRendaFixaDomain domain);
+    void deleteEvolucaoRendaFixa(EvolucaoRendaFixaDomain domain);
 }

@@ -2,6 +2,7 @@ package com.quantia.application.usecase.eventoCorporativo.implementation;
 
 import com.quantia.application.usecase.eventoCorporativo.ConsultaTodosEventosCorporativosUseCase;
 import com.quantia.domain.domainService.EventoCorporativoDomainService;
+import com.quantia.domain.exception.BadRequestException;
 import com.quantia.domain.model.EventoCorporativoDomain;
 
 import java.util.List;
@@ -15,7 +16,10 @@ public class ConsultaTodosEventosCorporativosUseCaseImpl implements ConsultaTodo
     }
 
     @Override
-    public List<EventoCorporativoDomain> consultaTodosEventosCorporativos() {
-        return eventoCorporativoDomainService.getAll();
+    public List<EventoCorporativoDomain> consultaTodosEventosCorporativos(Long idAtivo) {
+        if (idAtivo == null) {
+            throw new BadRequestException("Informe um ativo para consultar seus eventos corporativos");
+        }
+        return eventoCorporativoDomainService.getAllByAtivoId(idAtivo);
     }
 }

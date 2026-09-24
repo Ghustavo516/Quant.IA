@@ -6,5 +6,5 @@ import java.util.List;
 
 public interface ConsultaTodosEventosCorporativosUseCase {
 
-    List<EventoCorporativoDomain> consultaTodosEventosCorporativos();
+    List<EventoCorporativoDomain> consultaTodosEventosCorporativos(Long idAtivo);
 }

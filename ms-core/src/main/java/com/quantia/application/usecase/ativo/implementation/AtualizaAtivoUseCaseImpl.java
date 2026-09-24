@@ -37,6 +37,7 @@ public class AtualizaAtivoUseCaseImpl implements AtualizaAtivoUseCase {
         }
 
         AtivoDomain ativoAtual = ativoDomainService.getId(idAtivo);
+        domain.setId(idAtivo);
         validaBase(domain);
 
         if(domain instanceof AtivoRendaFixaDomain rendaFixa){

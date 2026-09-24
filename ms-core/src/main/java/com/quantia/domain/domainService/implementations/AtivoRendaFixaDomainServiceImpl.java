@@ -14,6 +14,6 @@ public class AtivoRendaFixaDomainServiceImpl implements AtivoRendaFixaDomainServ
 
     @Override
     public AtivoRendaFixaDomain saveOrUpdate(AtivoRendaFixaDomain domain) {
-        return gateway.saveOrUpdate(domain);
+        return gateway.saveOrUpdateAtivoRendaFixa(domain);
     }
 }

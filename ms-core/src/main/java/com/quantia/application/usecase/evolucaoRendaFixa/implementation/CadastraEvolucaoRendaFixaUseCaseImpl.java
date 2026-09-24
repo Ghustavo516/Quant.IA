@@ -21,11 +21,7 @@ public class CadastraEvolucaoRendaFixaUseCaseImpl implements CadastraEvolucaoRen
 
     @Override
     public EvolucaoRendaFixaDomain cadastraEvolucaoRendaFixa(Long idAtivo, EvolucaoRendaFixaDomain domain) {
-        if (domain.getAtivoRendaFixaDomain() == null || domain.getAtivoRendaFixaDomain().getId() == null) {
-            throw new BadRequestException("Ativo de renda fixa da evolucao e obrigatorio");
-        }
-
-        if(idAtivo == null){
+        if (idAtivo == null) {
             throw new BadRequestException("Informe um ativo para prosseguir com o cadastro de evolução de renda fixa");
         }
         AtivoDomain ativo = ativoDomainService.getId(idAtivo);

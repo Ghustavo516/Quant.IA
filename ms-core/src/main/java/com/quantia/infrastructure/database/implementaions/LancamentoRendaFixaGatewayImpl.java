@@ -19,7 +19,7 @@ public class LancamentoRendaFixaGatewayImpl implements LancamentoRendaFixaGatewa
     private final LancamentoRendaFixaEntityMapper mapper;
 
     @Override
-    public LancamentoRendaFixaDomain saveOrUpdate(LancamentoRendaFixaDomain domain) {
+    public LancamentoRendaFixaDomain saveOrUpdateLancamentoRendaFixa(LancamentoRendaFixaDomain domain) {
         var entity = mapper.toLancamentoRendaFixaEntity(domain);
         preencherRelacionamentos(domain, entity);
         LancamentoRendaFixaDomain savedDomain = mapper.toLancamentoRendaFixaDomain(repository.save(entity));

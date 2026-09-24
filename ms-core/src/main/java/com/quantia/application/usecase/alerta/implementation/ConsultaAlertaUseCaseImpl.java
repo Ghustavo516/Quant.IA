@@ -4,10 +4,6 @@ import com.quantia.application.usecase.alerta.ConsultaAlertaUseCase;
 import com.quantia.domain.domainService.AlertaDomainService;
 import com.quantia.domain.exception.BadRequestException;
 import com.quantia.domain.model.AlertaDomain;
-import org.hibernate.service.spi.ServiceException;
-
-import java.rmi.server.ServerCloneException;
-import java.util.Optional;
 
 public class ConsultaAlertaUseCaseImpl implements ConsultaAlertaUseCase {
 

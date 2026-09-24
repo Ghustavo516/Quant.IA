@@ -17,21 +17,21 @@ public class CotacaoDomainServiceImpl implements CotacaoDomainService {
 
     @Override
     public CotacaoDomain getId(Long id) {
-        return gateway.getId(id).orElseThrow(() -> new ResourceNotFoundException("Cotacão não encontrada"));
+        return gateway.getCotacaoById(id).orElseThrow(() -> new ResourceNotFoundException("Cotacão não encontrada"));
     }
 
     @Override
-    public List<CotacaoDomain> getAll() {
-        return gateway.getAll();
+    public List<CotacaoDomain> getAllByAtivoId(Long idAtivo) {
+        return gateway.getAllCotacoesByAtivoId(idAtivo);
     }
 
     @Override
     public CotacaoDomain save(CotacaoDomain domain) {
-        return gateway.saveOrUpdate(domain);
+        return gateway.saveOrUpdateCotacao(domain);
     }
 
     @Override
     public void delete(CotacaoDomain domain) {
-        gateway.delete(domain);
+        gateway.deleteCotacao(domain);
     }
 }

@@ -4,5 +4,5 @@ import com.quantia.domain.model.AtivoVariavelDomain;
 
 public interface AtivoRendaVariavelGateway {
 
-    AtivoVariavelDomain saveOrUpdate(AtivoVariavelDomain domain);
+    AtivoVariavelDomain saveOrUpdateAtivoRendaVariavel(AtivoVariavelDomain domain);
 }

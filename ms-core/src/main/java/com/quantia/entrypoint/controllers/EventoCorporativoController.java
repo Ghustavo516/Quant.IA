@@ -8,7 +8,6 @@ import com.quantia.application.usecase.eventoCorporativo.CadastroEventoCorporati
 import com.quantia.application.usecase.eventoCorporativo.ConsultaEventoCorporativoUseCase;
 import com.quantia.application.usecase.eventoCorporativo.ConsultaTodosEventosCorporativosUseCase;
 import com.quantia.application.usecase.eventoCorporativo.DeletaEventoCorporativoUseCase;
-import com.quantia.domain.model.AtivoVariavelDomain;
 import com.quantia.domain.model.EventoCorporativoDomain;
 import com.quantia.entrypoint.controllers.presenters.EventoCorporativoPresenters;
 import lombok.extern.slf4j.Slf4j;
@@ -17,7 +16,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.Objects;
 
 @Slf4j
 @RestController
@@ -42,7 +40,7 @@ public class EventoCorporativoController implements EventoCorporativoApi {
     }
 
     @Override
-    public ResponseEntity<EventoCorporativoResponseDto> _atualizarEventoCorporativo(Long idEventoCorporativo,
+    public ResponseEntity<EventoCorporativoResponseDto> atualizarEventoCorporativo(Long idEventoCorporativo,
                                                                                     EventoCorporativoRequestDto eventoCorporativoRequestDto) {
 
         EventoCorporativoDomain domainRequest = EventoCorporativoPresenters.toEventoCorporativoDomain(eventoCorporativoRequestDto);
@@ -52,7 +50,7 @@ public class EventoCorporativoController implements EventoCorporativoApi {
     }
 
     @Override
-    public ResponseEntity<EventoCorporativoResponseDto> _cadastrarEventoCorporativoAtivo(Long idAtivo,
+    public ResponseEntity<EventoCorporativoResponseDto> cadastrarEventoCorporativoAtivo(Long idAtivo,
                                                                                          EventoCorporativoRequestDto eventoCorporativoRequestDto) {
 
         EventoCorporativoDomain domainRequest = EventoCorporativoPresenters.toEventoCorporativoDomain(eventoCorporativoRequestDto);
@@ -62,26 +60,24 @@ public class EventoCorporativoController implements EventoCorporativoApi {
     }
 
     @Override
-    public ResponseEntity<EventoCorporativoResponseDto> _consultarEventoCorporativoPorId(Long idEventoCorporativo) {
+    public ResponseEntity<EventoCorporativoResponseDto> consultarEventoCorporativoPorId(Long idEventoCorporativo) {
         EventoCorporativoDomain domain = consultaEventoCorporativoUseCase.consultaEventoCorporativo(idEventoCorporativo);
         EventoCorporativoResponseDto responseDto = EventoCorporativoPresenters.toEventoCorporativoResponseDto(domain);
         return ResponseEntity.ok(responseDto);
     }
 
     @Override
-    public ResponseEntity<List<EventoCorporativoResponseDto>> _listarEventosCorporativosAtivo(Long idAtivo) {
-        List<EventoCorporativoResponseDto> responseDtos = consultaTodosEventosCorporativosUseCase.consultaTodosEventosCorporativos()
+    public ResponseEntity<List<EventoCorporativoResponseDto>> listarEventosCorporativosAtivo(Long idAtivo) {
+        List<EventoCorporativoResponseDto> responseDtos = consultaTodosEventosCorporativosUseCase.consultaTodosEventosCorporativos(idAtivo)
                 .stream()
-                .filter(domain -> domain.getAtivoVariavelDomain() != null)
-                .filter(domain -> Objects.equals(domain.getAtivoVariavelDomain().getId(), idAtivo))
                 .map(EventoCorporativoPresenters::toEventoCorporativoResponseDto)
                 .toList();
         return ResponseEntity.ok(responseDtos);
     }
 
     @Override
-    public ResponseEntity<Void> _removerEventoCorporativo(Long idEventoCorporativo) {
+    public ResponseEntity<Void> removerEventoCorporativo(Long idEventoCorporativo) {
         deletaEventoCorporativoUseCase.deletaEventoCorporativo(idEventoCorporativo);
-        return ResponseEntity.status(HttpStatus.OK).build();
+        return ResponseEntity.noContent().build();
     }
 }

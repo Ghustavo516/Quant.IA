@@ -5,7 +5,6 @@ import com.quantia.domain.domainService.LancamentoDomainService;
 import com.quantia.domain.exception.BadRequestException;
 import com.quantia.domain.model.LancamentoDomain;
 
-import java.util.Objects;
 import java.util.List;
 
 public class ConsultaTodosLancamentoUseCaseImpl implements ConsultaTodosLancamentoUseCase {
@@ -24,9 +23,6 @@ public class ConsultaTodosLancamentoUseCaseImpl implements ConsultaTodosLancamen
                     "todos os lançamento vinculados a carteira");
         }
 
-        return lancamentoDomainService.getAll().stream()
-                .filter(domain -> domain.getCarteiraDomain() != null)
-                .filter(domain -> Objects.equals(domain.getCarteiraDomain().getId(), idCarteira))
-                .toList();
+        return lancamentoDomainService.getAllByCarteiraId(idCarteira);
     }
 }

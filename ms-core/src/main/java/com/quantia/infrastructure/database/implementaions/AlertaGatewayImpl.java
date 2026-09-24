@@ -21,24 +21,28 @@ public class AlertaGatewayImpl implements AlertaGateway {
     private final AlertaEntityMapper mapper;
 
     @Override
-    public Optional<AlertaDomain> getId(Long id) {
+    public Optional<AlertaDomain> getAlertaById(Long id) {
         return repository.findById(id).map(mapper::toAlertaDomain);
     }
 
     @Override
-    public List<AlertaDomain> getAll(Long idCarteira, StatusAlertaEnum statusAlertaEnum) {
-        return repository.findAll().stream()
+    public List<AlertaDomain> getAllAlertas(Long idCarteira, StatusAlertaEnum statusAlertaEnum) {
+        List<AlertaEntity> entities = statusAlertaEnum == null
+                ? repository.buscarPorCarteira(idCarteira)
+                : repository.buscarPorCarteiraEStatus(idCarteira, statusAlertaEnum);
+
+        return entities.stream()
                 .map(mapper::toAlertaDomain).toList();
     }
 
     @Override
-    public AlertaDomain saveOrUpdate(AlertaDomain domain) {
+    public AlertaDomain saveOrUpdateAlerta(AlertaDomain domain) {
         var entity = mapper.toAlertaEntity(domain);
         return mapper.toAlertaDomain(repository.save(entity));
     }
 
     @Override
-    public void delete(AlertaDomain alertaDomain) {
+    public void deleteAlerta(AlertaDomain alertaDomain) {
         var entity = mapper.toAlertaEntity(alertaDomain);
         repository.delete(entity);
     }

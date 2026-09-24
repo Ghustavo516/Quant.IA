@@ -6,5 +6,5 @@ import java.util.List;
 
 public interface ConsultaTodosCotacoesUseCase {
 
-    List<CotacaoDomain> consultaTodasCotacoes();
+    List<CotacaoDomain> consultaTodasCotacoes(Long idAtivo);
 }

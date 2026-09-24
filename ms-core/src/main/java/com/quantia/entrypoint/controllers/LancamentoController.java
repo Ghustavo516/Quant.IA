@@ -36,15 +36,15 @@ public class LancamentoController implements LancamentoApi {
     }
 
     @Override
-    public ResponseEntity<LancamentoResponseDto> _atualizarLancamento(Long idLancamento, LancamentoRequestDto lancamentoRequestDto) {
+    public ResponseEntity<LancamentoResponseDto> atualizarLancamento(Long idLancamento, LancamentoRequestDto lancamentoRequestDto) {
         LancamentoDomain domainRequest = LancamentoPresenters.toLancamentoDomain(lancamentoRequestDto);
         LancamentoDomain domain = atualizaLancamentoUseCase.atualiza(idLancamento, domainRequest);
         LancamentoResponseDto responseDto = LancamentoPresenters.toLancamentoResponseDto(domain);
-        return ResponseEntity.ok(responseDto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
     }
 
     @Override
-    public ResponseEntity<LancamentoResponseDto> _cadastrarLancamentoCarteira(Long idCarteira, LancamentoRequestDto lancamentoRequestDto) {
+    public ResponseEntity<LancamentoResponseDto> cadastrarLancamentoCarteira(Long idCarteira, LancamentoRequestDto lancamentoRequestDto) {
         LancamentoDomain domainRequest = LancamentoPresenters.toLancamentoDomain(lancamentoRequestDto);
         LancamentoDomain domain = cadastraLancamentoUseCase.cadastra(idCarteira, domainRequest);
         LancamentoResponseDto responseDto = LancamentoPresenters.toLancamentoResponseDto(domain);
@@ -52,22 +52,22 @@ public class LancamentoController implements LancamentoApi {
     }
 
     @Override
-    public ResponseEntity<LancamentoResponseDto> _consultarLancamentoPorId(Long idLancamento) {
+    public ResponseEntity<LancamentoResponseDto> consultarLancamentoPorId(Long idLancamento) {
         LancamentoDomain domain = consultaLancamentoUseCase.consultaLancamento(idLancamento);
         LancamentoResponseDto responseDto = LancamentoPresenters.toLancamentoResponseDto(domain);
         return ResponseEntity.ok(responseDto);
     }
 
     @Override
-    public ResponseEntity<List<LancamentoResponseDto>> _listarLancamentosCarteira(Long idCarteira) {
+    public ResponseEntity<List<LancamentoResponseDto>> listarLancamentosCarteira(Long idCarteira) {
         List<LancamentoResponseDto> responseDtos = consultaTodosLancamentoUseCase.consultaTodosLancamentos(idCarteira)
                 .stream().map(LancamentoPresenters::toLancamentoResponseDto).toList();
         return ResponseEntity.ok(responseDtos);
     }
 
     @Override
-    public ResponseEntity<Void> _removerLancamento(Long idLancamento) {
+    public ResponseEntity<Void> removerLancamento(Long idLancamento) {
         deletaLancamentoUseCase.deletaLancamento(idLancamento);
-        return ResponseEntity.status(HttpStatus.OK).build();
+        return ResponseEntity.noContent().build();
     }
 }

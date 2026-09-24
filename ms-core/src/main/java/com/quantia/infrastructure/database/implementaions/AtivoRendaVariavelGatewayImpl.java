@@ -16,7 +16,7 @@ public class AtivoRendaVariavelGatewayImpl implements AtivoRendaVariavelGateway 
     private final AtivoRendaVariavelEntityMapper mapper;
 
     @Override
-    public AtivoVariavelDomain saveOrUpdate(AtivoVariavelDomain domain) {
+    public AtivoVariavelDomain saveOrUpdateAtivoRendaVariavel(AtivoVariavelDomain domain) {
         var entity = mapper.toAtivoRendaVariavelEntity(domain);
         return mapper.toAtivoRendaVariavelDomain(repository.save(entity));
     }

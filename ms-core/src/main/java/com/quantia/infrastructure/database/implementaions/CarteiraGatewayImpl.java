@@ -20,24 +20,30 @@ public class CarteiraGatewayImpl implements CarteiraGateway {
     private final CarteiraEntityMapper mapper;
 
     @Override
-    public Optional<CarteiraDomain> getId(Long id) {
+    public Optional<CarteiraDomain> getCarteiraById(Long id) {
         return repository.findById(id).map(mapper::toCarteiraDomain);
     }
 
     @Override
-    public List<CarteiraDomain> getAll() {
+    public List<CarteiraDomain> getAllCarteiras() {
         return repository.findAll().stream()
                 .map(mapper::toCarteiraDomain).toList();
     }
 
     @Override
-    public CarteiraDomain save(CarteiraDomain domain) {
+    public List<CarteiraDomain> getAllCarteirasByUsuarioId(Long idUsuario) {
+        return repository.buscarPorUsuario(idUsuario).stream()
+                .map(mapper::toCarteiraDomain).toList();
+    }
+
+    @Override
+    public CarteiraDomain saveOrUpdateCarteira(CarteiraDomain domain) {
         var entity = mapper.toCarteiraEntity(domain);
         return mapper.toCarteiraDomain(repository.save(entity));
     }
 
     @Override
-    public void delete(CarteiraDomain domain) {
+    public void deleteCarteira(CarteiraDomain domain) {
         var entity = mapper.toCarteiraEntity(domain);
         repository.delete(entity);
     }

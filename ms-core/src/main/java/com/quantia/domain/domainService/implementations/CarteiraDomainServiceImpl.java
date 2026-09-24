@@ -17,21 +17,26 @@ public class CarteiraDomainServiceImpl implements CarteiraDomainService {
 
     @Override
     public CarteiraDomain getId(Long id) {
-        return gateway.getId(id).orElseThrow(() -> new ResourceNotFoundException("Carteira não encontrada"));
+        return gateway.getCarteiraById(id).orElseThrow(() -> new ResourceNotFoundException("Carteira não encontrada"));
     }
 
     @Override
     public List<CarteiraDomain> getAll() {
-        return gateway.getAll();
+        return gateway.getAllCarteiras();
+    }
+
+    @Override
+    public List<CarteiraDomain> getAllByUsuarioId(Long idUsuario) {
+        return gateway.getAllCarteirasByUsuarioId(idUsuario);
     }
 
     @Override
     public CarteiraDomain save(CarteiraDomain domain) {
-        return gateway.save(domain);
+        return gateway.saveOrUpdateCarteira(domain);
     }
 
     @Override
     public void delete(CarteiraDomain domain) {
-        gateway.delete(domain);
+        gateway.deleteCarteira(domain);
     }
 }

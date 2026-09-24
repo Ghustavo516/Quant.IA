@@ -36,15 +36,15 @@ public class AtivoController implements AtivoApi {
     }
 
     @Override
-    public ResponseEntity<AtivoResponseDto> _atualizarAtivo(Long idAtivo, AtivoRequestDto ativoRequestDto) {
-        AtivoDomain domainRequset = AtivoPresenters.toAtivoDomain(ativoRequestDto);
-        AtivoDomain domain = atualizaAtivoUseCase.atualiza(idAtivo, domainRequset);
+    public ResponseEntity<AtivoResponseDto> atualizarAtivo(Long idAtivo, AtivoRequestDto ativoRequestDto) {
+        AtivoDomain domainRequest = AtivoPresenters.toAtivoDomain(ativoRequestDto);
+        AtivoDomain domain = atualizaAtivoUseCase.atualiza(idAtivo, domainRequest);
         AtivoResponseDto responseDto = AtivoPresenters.toAtivoResponseDto(domain);
         return ResponseEntity.ok(responseDto);
     }
 
     @Override
-    public ResponseEntity<AtivoResponseDto> _cadastrarAtivo(AtivoRequestDto ativoRequestDto) {
+    public ResponseEntity<AtivoResponseDto> cadastrarAtivo(AtivoRequestDto ativoRequestDto) {
         AtivoDomain domain = AtivoPresenters.toAtivoDomain(ativoRequestDto);
         AtivoDomain domainSave = cadastraAtivoUseCase.cadastraAtivo(domain);
         AtivoResponseDto responseDto = AtivoPresenters.toAtivoResponseDto(domainSave);
@@ -52,22 +52,22 @@ public class AtivoController implements AtivoApi {
     }
 
     @Override
-    public ResponseEntity<AtivoResponseDto> _consultarAtivoPorId(Long idAtivo) {
+    public ResponseEntity<AtivoResponseDto> consultarAtivoPorId(Long idAtivo) {
         AtivoDomain domain = consultaAtivoUseCase.consultaAtivo(idAtivo);
         AtivoResponseDto responseDto = AtivoPresenters.toAtivoResponseDto(domain);
         return ResponseEntity.ok(responseDto);
     }
 
     @Override
-    public ResponseEntity<List<AtivoResponseDto>> _listarAtivos() {
+    public ResponseEntity<List<AtivoResponseDto>> listarAtivos() {
         List<AtivoResponseDto> response = consultaAllAtivoUseCase.consultaAllAtivos()
                 .stream().map(AtivoPresenters::toAtivoResponseDto).toList();
         return ResponseEntity.ok(response);
     }
 
     @Override
-    public ResponseEntity<Void> _removerAtivo(Long idAtivo) {
+    public ResponseEntity<Void> removerAtivo(Long idAtivo) {
         deletaAtivoUseCase.deletaTicket(idAtivo);
-        return ResponseEntity.status(HttpStatus.OK).build();
+        return ResponseEntity.noContent().build();
     }
 }

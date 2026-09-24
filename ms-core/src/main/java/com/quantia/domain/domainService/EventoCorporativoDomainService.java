@@ -8,7 +8,7 @@ public interface EventoCorporativoDomainService {
 
     EventoCorporativoDomain getId(Long id);
 
-    List<EventoCorporativoDomain> getAll();
+    List<EventoCorporativoDomain> getAllByAtivoId(Long idAtivo);
 
     EventoCorporativoDomain saveOrUpdate(EventoCorporativoDomain domain);
 

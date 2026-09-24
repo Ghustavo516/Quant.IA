@@ -15,16 +15,17 @@ public class RegraAlertaDomainServiceImpl implements RegraAlertaDomainService {
 
     @Override
     public RegraAlertaDomain getId(Long id) {
-        return gateway.getId(id).orElseThrow(() -> new ResourceNotFoundException("Regra de Alerta não encontrado"));
+        return gateway.getRegraAlertaById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Regra de Alerta não encontrado"));
     }
 
     @Override
     public RegraAlertaDomain saveOrUpdate(RegraAlertaDomain domain) {
-        return gateway.saveOrUpdate(domain);
+        return gateway.saveOrUpdateRegraAlerta(domain);
     }
 
     @Override
     public void delete(RegraAlertaDomain domain) {
-        gateway.delete(domain);
+        gateway.deleteRegraAlerta(domain);
     }
 }

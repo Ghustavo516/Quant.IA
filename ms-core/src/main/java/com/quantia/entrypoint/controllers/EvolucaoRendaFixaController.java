@@ -8,7 +8,6 @@ import com.quantia.application.usecase.evolucaoRendaFixa.CadastraEvolucaoRendaFi
 import com.quantia.application.usecase.evolucaoRendaFixa.ConsultaEvolucacaoRendaFixaUseCase;
 import com.quantia.application.usecase.evolucaoRendaFixa.ConsultaTodasEvolucoesRendaFixaUseCase;
 import com.quantia.application.usecase.evolucaoRendaFixa.DeletaEvolucaoRendaFixaUseCase;
-import com.quantia.domain.model.AtivoRendaFixaDomain;
 import com.quantia.domain.model.EvolucaoRendaFixaDomain;
 import com.quantia.entrypoint.controllers.presenters.EvolucaoRendaFixaPresenters;
 import lombok.extern.slf4j.Slf4j;
@@ -17,7 +16,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.Objects;
 
 @Slf4j
 @RestController
@@ -42,7 +40,7 @@ public class EvolucaoRendaFixaController implements EvolucaoRendaFixaApi {
     }
 
     @Override
-    public ResponseEntity<EvolucaoRendaFixaResponseDto> _atualizarEvolucaoRendaFixa(Long idEvolucaoRendaFixa,
+    public ResponseEntity<EvolucaoRendaFixaResponseDto> atualizarEvolucaoRendaFixa(Long idEvolucaoRendaFixa,
                                                                                     EvolucaoRendaFixaRequestDto evolucaoRendaFixaRequestDto) {
 
         EvolucaoRendaFixaDomain domainRequest = EvolucaoRendaFixaPresenters.toEvolucaoRendaFixaDomain(evolucaoRendaFixaRequestDto);
@@ -52,7 +50,7 @@ public class EvolucaoRendaFixaController implements EvolucaoRendaFixaApi {
     }
 
     @Override
-    public ResponseEntity<EvolucaoRendaFixaResponseDto> _cadastrarEvolucaoRendaFixaAtivo(Long idAtivo,
+    public ResponseEntity<EvolucaoRendaFixaResponseDto> cadastrarEvolucaoRendaFixaAtivo(Long idAtivo,
                                                                                          EvolucaoRendaFixaRequestDto evolucaoRendaFixaRequestDto) {
 
         EvolucaoRendaFixaDomain domainRequest = EvolucaoRendaFixaPresenters.toEvolucaoRendaFixaDomain(evolucaoRendaFixaRequestDto);
@@ -62,26 +60,24 @@ public class EvolucaoRendaFixaController implements EvolucaoRendaFixaApi {
     }
 
     @Override
-    public ResponseEntity<EvolucaoRendaFixaResponseDto> _consultarEvolucaoRendaFixaPorId(Long idEvolucaoRendaFixa) {
+    public ResponseEntity<EvolucaoRendaFixaResponseDto> consultarEvolucaoRendaFixaPorId(Long idEvolucaoRendaFixa) {
         EvolucaoRendaFixaDomain domain = consultaEvolucacaoRendaFixaUseCase.consultaEvolucaoRendaFixa(idEvolucaoRendaFixa);
         EvolucaoRendaFixaResponseDto responseDto = EvolucaoRendaFixaPresenters.toEvolucaoRendaFixaResponseDto(domain);
         return ResponseEntity.ok(responseDto);
     }
 
     @Override
-    public ResponseEntity<List<EvolucaoRendaFixaResponseDto>> _listarEvolucoesRendaFixaAtivo(Long idAtivo) {
-        List<EvolucaoRendaFixaResponseDto> responseDtos = consultaTodasEvolucoesRendaFixaUseCase.consultaTodasEvolucoesRendaFixa()
+    public ResponseEntity<List<EvolucaoRendaFixaResponseDto>> listarEvolucoesRendaFixaAtivo(Long idAtivo) {
+        List<EvolucaoRendaFixaResponseDto> responseDtos = consultaTodasEvolucoesRendaFixaUseCase.consultaTodasEvolucoesRendaFixa(idAtivo)
                 .stream()
-                .filter(domain -> domain.getAtivoRendaFixaDomain() != null)
-                .filter(domain -> Objects.equals(domain.getAtivoRendaFixaDomain().getId(), idAtivo))
                 .map(EvolucaoRendaFixaPresenters::toEvolucaoRendaFixaResponseDto)
                 .toList();
         return ResponseEntity.ok(responseDtos);
     }
 
     @Override
-    public ResponseEntity<Void> _removerEvolucaoRendaFixa(Long idEvolucaoRendaFixa) {
+    public ResponseEntity<Void> removerEvolucaoRendaFixa(Long idEvolucaoRendaFixa) {
         deletaEvolucaoRendaFixaUseCase.deletaEvolucaoRendaFixa(idEvolucaoRendaFixa);
-        return ResponseEntity.status(HttpStatus.OK).build();
+        return ResponseEntity.noContent().build();
     }
 }

@@ -14,6 +14,6 @@ public class LancamentoRendaVariavelDomainServiceImpl implements LancamentoRenda
 
     @Override
     public LancamentoVariavelDomain saveOrUpdate(LancamentoVariavelDomain domain) {
-        return gateway.saveOrUpdate(domain);
+        return gateway.saveOrUpdateLancamentoRendaVariavel(domain);
     }
 }

@@ -14,6 +14,6 @@ public class AtivoRendaVariavelDomainServiceImpl implements AtivoRendaVariavelDo
 
     @Override
     public AtivoVariavelDomain saveOrUpdate(AtivoVariavelDomain domain) {
-        return gateway.saveOrUpdate(domain);
+        return gateway.saveOrUpdateAtivoRendaVariavel(domain);
     }
 }

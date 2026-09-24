@@ -17,16 +17,16 @@ public class LancamentoDomainServiceImpl implements LancamentoDomainService {
 
     @Override
     public LancamentoDomain getId(Long id) {
-        return gateway.getId(id).orElseThrow(() -> new ResourceNotFoundException("Lancamento não encontrado"));
+        return gateway.getLancamentoById(id).orElseThrow(() -> new ResourceNotFoundException("Lancamento não encontrado"));
     }
 
     @Override
-    public List<LancamentoDomain> getAll() {
-        return gateway.getAll();
+    public List<LancamentoDomain> getAllByCarteiraId(Long idCarteira) {
+        return gateway.getAllLancamentosByCarteiraId(idCarteira);
     }
 
     @Override
     public void delete(LancamentoDomain domain) {
-        gateway.delete(domain);
+        gateway.deleteLancamento(domain);
     }
 }

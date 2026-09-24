@@ -19,18 +19,18 @@ public class LancamentoGatewayImpl implements LancamentoGateway {
     private  final LancamentoEntityMapper mapper;
 
     @Override
-    public Optional<LancamentoDomain> getId(Long id) {
+    public Optional<LancamentoDomain> getLancamentoById(Long id) {
         return repository.findById(id).map(mapper::toLancamentoDomain);
     }
 
     @Override
-    public List<LancamentoDomain> getAll() {
-        return repository.findAll().stream()
+    public List<LancamentoDomain> getAllLancamentosByCarteiraId(Long idCarteira) {
+        return repository.buscarPorCarteira(idCarteira).stream()
                 .map(mapper::toLancamentoDomain).toList();
     }
 
     @Override
-    public void delete(LancamentoDomain domain) {
+    public void deleteLancamento(LancamentoDomain domain) {
         var entity = mapper.toLancamentoEntity(domain);
         repository.delete(entity);
     }

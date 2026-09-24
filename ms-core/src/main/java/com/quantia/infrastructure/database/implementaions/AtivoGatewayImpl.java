@@ -19,24 +19,30 @@ public class AtivoGatewayImpl implements AtivoGateway {
     private final AtivoEntityMapper mapper;
 
     @Override
-    public Optional<AtivoDomain> getId(Long id) {
+    public Optional<AtivoDomain> getAtivoById(Long id) {
         return repository.findById(id).map(mapper::toAtivoDomain);
     }
 
     @Override
-    public List<AtivoDomain> getAll() {
+    public List<AtivoDomain> getAllAtivos() {
         return repository.findAll().stream()
                 .map(mapper::toAtivoDomain).toList();
     }
 
     @Override
-    public AtivoDomain saveOrUpdate(AtivoDomain domain) {
+    public List<AtivoDomain> getAllAtivosByUsuarioId(Long idUsuario) {
+        return repository.buscarPorUsuario(idUsuario).stream()
+                .map(mapper::toAtivoDomain).toList();
+    }
+
+    @Override
+    public AtivoDomain saveOrUpdateAtivo(AtivoDomain domain) {
         var entity = mapper.toAtivotEntity(domain);
         return mapper.toAtivoDomain(repository.save(entity));
     }
 
     @Override
-    public void delete(AtivoDomain domain) {
+    public void deleteAtivo(AtivoDomain domain) {
         var entity = mapper.toAtivotEntity(domain);
         repository.delete(entity);
     }

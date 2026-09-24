@@ -24,6 +24,9 @@ public class SecurityUtil {
 
     public Boolean isAdmin() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || auth.getAuthorities() == null) {
+            return false;
+        }
         return auth.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals(Role.ADMIN.toAuthority()));
     }

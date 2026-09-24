@@ -4,5 +4,5 @@ import com.quantia.domain.model.AtivoRendaFixaDomain;
 
 public interface AtivoRendaFixaGateway {
 
-    AtivoRendaFixaDomain saveOrUpdate(AtivoRendaFixaDomain domain);
+    AtivoRendaFixaDomain saveOrUpdateAtivoRendaFixa(AtivoRendaFixaDomain domain);
 }

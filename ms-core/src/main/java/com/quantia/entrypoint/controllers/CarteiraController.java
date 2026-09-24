@@ -36,7 +36,7 @@ public class CarteiraController implements CarteiraApi {
     }
 
     @Override
-    public ResponseEntity<CarteiraResponseDto> _cadastraCarteira(CarteiraRequestDto carteiraRequestDto) {
+    public ResponseEntity<CarteiraResponseDto> cadastraCarteira(CarteiraRequestDto carteiraRequestDto) {
         CarteiraDomain requestDomain = CarteiraPresenters.toCarteiraDomain(carteiraRequestDto);
         CarteiraDomain domain = cadastraCarteiraUseCase.cadastraCarteira(requestDomain);
         CarteiraResponseDto responseDto = CarteiraPresenters.toCarteiraResponseDto(domain);
@@ -44,20 +44,20 @@ public class CarteiraController implements CarteiraApi {
     }
 
     @Override
-    public ResponseEntity<CarteiraResponseDto> _consultarCarteiraPorId(Long idCarteira) {
+    public ResponseEntity<CarteiraResponseDto> consultarCarteiraPorId(Long idCarteira) {
         CarteiraDomain domain = consultaCarteiraUseCase.consultaCarteira(idCarteira);
         CarteiraResponseDto responseDto = CarteiraPresenters.toCarteiraResponseDto(domain);
         return ResponseEntity.ok(responseDto);
     }
 
     @Override
-    public ResponseEntity<Void> _encerrarCarteira(Long idCarteira) {
+    public ResponseEntity<Void> encerrarCarteira(Long idCarteira) {
         encerraCarteiraUseCase.encerraCarteira(idCarteira);
-        return ResponseEntity.status(HttpStatus.OK).build();
+        return ResponseEntity.noContent().build();
     }
 
     @Override
-    public ResponseEntity<List<CarteiraResponseDto>> _listarCarteiras() {
+    public ResponseEntity<List<CarteiraResponseDto>> listarCarteiras() {
         List<CarteiraResponseDto> domains = consultaAllCarteirasUseCase.consultaAllCarteriras().stream()
                 .map(CarteiraPresenters::toCarteiraResponseDto).toList();
         return ResponseEntity.ok(domains);

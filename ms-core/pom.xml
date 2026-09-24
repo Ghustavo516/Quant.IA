@@ -211,7 +211,7 @@
 								<basePackage>com.tracker.deepValueDomain.gen</basePackage>
 								<modelPackage>com.tracker.deepValueDomain.gen.model</modelPackage>
 								<configPackage>com.tracker.deepValueDomain.gen.config</configPackage>
-								<delegatePattern>true</delegatePattern>
+								<delegatePattern>false</delegatePattern>
 								<skipDefaultInterface>true</skipDefaultInterface>
 							</configOptions>
 							<typeMappings>

@@ -17,16 +17,21 @@ public class AtivoDomainServiceImpl implements AtivoDomainService {
 
     @Override
     public AtivoDomain getId(Long id) {
-        return gateway.getId(id).orElseThrow(() -> new ResourceNotFoundException("Ativo não encontrado"));
+        return gateway.getAtivoById(id).orElseThrow(() -> new ResourceNotFoundException("Ativo não encontrado"));
     }
 
     @Override
     public List<AtivoDomain> getAll() {
-        return gateway.getAll();
+        return gateway.getAllAtivos();
+    }
+
+    @Override
+    public List<AtivoDomain> getAllByUsuarioId(Long idUsuario) {
+        return gateway.getAllAtivosByUsuarioId(idUsuario);
     }
 
     @Override
     public void delete(AtivoDomain domain) {
-        gateway.delete(domain);
+        gateway.deleteAtivo(domain);
     }
 }

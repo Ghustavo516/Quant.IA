@@ -8,7 +8,7 @@ public interface EvolucaoRendaFixaService {
 
     EvolucaoRendaFixaDomain getId(Long id);
 
-    List<EvolucaoRendaFixaDomain> getAll();
+    List<EvolucaoRendaFixaDomain> getAllByAtivoId(Long idAtivo);
 
     EvolucaoRendaFixaDomain saveOrUpdate(EvolucaoRendaFixaDomain domain);
 

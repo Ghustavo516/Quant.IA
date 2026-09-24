@@ -19,7 +19,7 @@ public class LancamentoRendaVariavelGatewayImpl implements LancamentoRendaVariav
     private final LancamentoRendaVariavelEntityMapper mapper;
 
     @Override
-    public LancamentoVariavelDomain saveOrUpdate(LancamentoVariavelDomain domain) {
+    public LancamentoVariavelDomain saveOrUpdateLancamentoRendaVariavel(LancamentoVariavelDomain domain) {
         var entity = mapper.toLancamentoVariavelEntity(domain);
         preencherRelacionamentos(domain, entity);
         LancamentoVariavelDomain savedDomain = mapper.toLancamentoVariavelDomain(repository.save(entity));

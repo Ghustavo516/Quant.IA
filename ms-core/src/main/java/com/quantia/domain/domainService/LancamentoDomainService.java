@@ -8,7 +8,7 @@ public interface LancamentoDomainService {
 
     LancamentoDomain getId(Long id);
 
-    List<LancamentoDomain> getAll();
+    List<LancamentoDomain> getAllByCarteiraId(Long idCarteira);
 
     void delete(LancamentoDomain domain);
 }

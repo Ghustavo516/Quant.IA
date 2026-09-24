@@ -4,5 +4,5 @@ import com.quantia.domain.model.LancamentoVariavelDomain;
 
 public interface LancamentoRendaVariavelGateway {
 
-    LancamentoVariavelDomain saveOrUpdate(LancamentoVariavelDomain domain);
+    LancamentoVariavelDomain saveOrUpdateLancamentoRendaVariavel(LancamentoVariavelDomain domain);
 }

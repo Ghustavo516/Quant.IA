@@ -7,11 +7,11 @@ import java.util.Optional;
 
 public interface EventoCorporativoGateway {
 
-    Optional<EventoCorporativoDomain> getId(Long id);
+    Optional<EventoCorporativoDomain> getEventoCorporativoById(Long idEventoCorporativo);
 
-    List<EventoCorporativoDomain> getAll();
+    List<EventoCorporativoDomain> getAllEventosCorporativosByAtivoId(Long idAtivo);
 
-    EventoCorporativoDomain saveOrUpdate(EventoCorporativoDomain domain);
+    EventoCorporativoDomain saveOrUpdateEventoCorporativo(EventoCorporativoDomain domain);
 
-    void delete(EventoCorporativoDomain domain);
+    void deleteEventoCorporativo(EventoCorporativoDomain domain);
 }

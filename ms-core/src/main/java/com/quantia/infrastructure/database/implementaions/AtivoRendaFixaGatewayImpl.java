@@ -16,7 +16,7 @@ public class AtivoRendaFixaGatewayImpl implements AtivoRendaFixaGateway {
     private final AtivoRendaFixaEntityMapper mapper;
 
     @Override
-    public AtivoRendaFixaDomain saveOrUpdate(AtivoRendaFixaDomain domain) {
+    public AtivoRendaFixaDomain saveOrUpdateAtivoRendaFixa(AtivoRendaFixaDomain domain) {
         var entity = mapper.toAtivoRendaFixaEntity(domain);
         return mapper.toAtivoRendaFixaDomain(repository.save(entity));
     }

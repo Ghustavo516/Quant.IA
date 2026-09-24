@@ -6,5 +6,5 @@ import java.util.List;
 
 public interface ConsultaTodasEvolucoesRendaFixaUseCase {
 
-    List<EvolucaoRendaFixaDomain> consultaTodasEvolucoesRendaFixa();
+    List<EvolucaoRendaFixaDomain> consultaTodasEvolucoesRendaFixa(Long idAtivo);
 }

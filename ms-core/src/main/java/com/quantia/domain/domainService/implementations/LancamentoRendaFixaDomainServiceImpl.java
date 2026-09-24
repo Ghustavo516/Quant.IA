@@ -14,6 +14,6 @@ public class LancamentoRendaFixaDomainServiceImpl implements LancamentoRendaFixa
 
     @Override
     public LancamentoRendaFixaDomain saveOrUpdate(LancamentoRendaFixaDomain domain) {
-        return gateway.saveOrUpdate(domain);
+        return gateway.saveOrUpdateLancamentoRendaFixa(domain);
     }
 }

@@ -17,21 +17,22 @@ public class EventoCorporativoDomainServiceImpl implements EventoCorporativoDoma
 
     @Override
     public EventoCorporativoDomain getId(Long id) {
-        return gateway.getId(id).orElseThrow(() -> new ResourceNotFoundException("Evento Corporativo não encontrado"));
+        return gateway.getEventoCorporativoById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Evento Corporativo não encontrado"));
     }
 
     @Override
-    public List<EventoCorporativoDomain> getAll() {
-        return gateway.getAll();
+    public List<EventoCorporativoDomain> getAllByAtivoId(Long idAtivo) {
+        return gateway.getAllEventosCorporativosByAtivoId(idAtivo);
     }
 
     @Override
     public EventoCorporativoDomain saveOrUpdate(EventoCorporativoDomain domain) {
-        return gateway.saveOrUpdate(domain);
+        return gateway.saveOrUpdateEventoCorporativo(domain);
     }
 
     @Override
     public void deleta(EventoCorporativoDomain domain) {
-        gateway.delete(domain);
+        gateway.deleteEventoCorporativo(domain);
     }
 }

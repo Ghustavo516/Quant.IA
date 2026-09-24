@@ -38,7 +38,7 @@ public class AlertaController implements AlertaApi {
     }
 
     @Override
-    public ResponseEntity<AlertaResponseDto> _atualizarStatusAlerta(Long idAlerta, AtualizarStatusAlertaRequestDto atualizarStatusAlertaRequestDto) {
+    public ResponseEntity<AlertaResponseDto> atualizarStatusAlerta(Long idAlerta, AtualizarStatusAlertaRequestDto atualizarStatusAlertaRequestDto) {
         StatusAlertaEnum statusAlertaEnum = AlertaPresenters.toStatusAlertaEnum(atualizarStatusAlertaRequestDto.getStatus());
         AlertaDomain domain = atualizaAlertaUseCase.atualizaAlerta(idAlerta, statusAlertaEnum);
         AlertaResponseDto responseDto = AlertaPresenters.toAlertaResponseDto(domain);
@@ -46,14 +46,14 @@ public class AlertaController implements AlertaApi {
     }
 
     @Override
-    public ResponseEntity<AlertaResponseDto> _consultarAlertaPorId(Long idAlerta) {
+    public ResponseEntity<AlertaResponseDto> consultarAlertaPorId(Long idAlerta) {
         AlertaDomain domain = consultaAlertaUseCase.consultaAlertaPorId(idAlerta);
         AlertaResponseDto response = AlertaPresenters.toAlertaResponseDto(domain);
         return ResponseEntity.ok(response);
     }
 
     @Override
-    public ResponseEntity<AlertaResponseDto> _criarAlerta(Long idCarteira, AlertaRequestDto alertaRequestDto) {
+    public ResponseEntity<AlertaResponseDto> criarAlerta(Long idCarteira, AlertaRequestDto alertaRequestDto) {
         AlertaDomain domainRequest = AlertaPresenters.toAlertaDomain(alertaRequestDto);
         AlertaDomain domain = cadastraAlertaUseCase.cadastraAlerta(idCarteira, domainRequest);
         AlertaResponseDto responseDto = AlertaPresenters.toAlertaResponseDto(domain);
@@ -61,7 +61,7 @@ public class AlertaController implements AlertaApi {
     }
 
     @Override
-    public ResponseEntity<List<AlertaResponseDto>> _listarAlertasPorCarteira(Long idCarteira, StatusAlertaEnumDto status) {
+    public ResponseEntity<List<AlertaResponseDto>> listarAlertasPorCarteira(Long idCarteira, StatusAlertaEnumDto status) {
         StatusAlertaEnum statusAlertaEnum = AlertaPresenters.toStatusAlertaEnum(status);
         List<AlertaResponseDto> responseDto = consultaAllAlertaUseCase.consultaAllAlertas(idCarteira, statusAlertaEnum)
                 .stream().map(AlertaPresenters::toAlertaResponseDto).toList();
@@ -69,8 +69,8 @@ public class AlertaController implements AlertaApi {
     }
 
     @Override
-    public ResponseEntity<Void> _removerAlerta(Long idAlerta) {
+    public ResponseEntity<Void> removerAlerta(Long idAlerta) {
         deletaAlertaUseCase.cancelaAlerta(idAlerta);
-        return ResponseEntity.status(HttpStatus.OK).build();
+        return ResponseEntity.noContent().build();
     }
 }

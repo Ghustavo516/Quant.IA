@@ -19,24 +19,24 @@ public class EvolucaoRendaFixaGatewayImpl implements EvolucaoRendaFixaGateway {
     private final EvolucaoRendaFixaEntityMapper mapper;
 
     @Override
-    public Optional<EvolucaoRendaFixaDomain> getId(Long id) {
+    public Optional<EvolucaoRendaFixaDomain> getEvolucaoRendaFixaById(Long id) {
         return repository.findById(id).map(mapper::toEvolucaoRendaFixaDomain);
     }
 
     @Override
-    public List<EvolucaoRendaFixaDomain> getAll() {
-        return repository.findAll().stream()
+    public List<EvolucaoRendaFixaDomain> getAllEvolucoesRendaFixaByAtivoId(Long idAtivo) {
+        return repository.buscarPorAtivo(idAtivo).stream()
                 .map(mapper::toEvolucaoRendaFixaDomain).toList();
     }
 
     @Override
-    public EvolucaoRendaFixaDomain saveOrUpdate(EvolucaoRendaFixaDomain domain) {
+    public EvolucaoRendaFixaDomain saveOrUpdateEvolucaoRendaFixa(EvolucaoRendaFixaDomain domain) {
         var entity = mapper.toEvolucaoRendaFixaEntity(domain);
         return mapper.toEvolucaoRendaFixaDomain(repository.save(entity));
     }
 
     @Override
-    public void delete(EvolucaoRendaFixaDomain domain) {
+    public void deleteEvolucaoRendaFixa(EvolucaoRendaFixaDomain domain) {
         var entity = mapper.toEvolucaoRendaFixaEntity(domain);
         repository.delete(entity);
     }

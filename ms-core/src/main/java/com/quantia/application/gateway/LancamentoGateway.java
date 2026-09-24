@@ -7,9 +7,9 @@ import java.util.Optional;
 
 public interface LancamentoGateway {
 
-    Optional<LancamentoDomain> getId(Long id);
+    Optional<LancamentoDomain> getLancamentoById(Long idLancamento);
 
-    List<LancamentoDomain> getAll();
+    List<LancamentoDomain> getAllLancamentosByCarteiraId(Long idCarteira);
 
-    void delete(LancamentoDomain domain);
+    void deleteLancamento(LancamentoDomain domain);
 }

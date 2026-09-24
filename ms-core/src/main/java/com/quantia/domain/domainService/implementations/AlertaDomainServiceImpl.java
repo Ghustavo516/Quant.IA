@@ -18,22 +18,22 @@ public class AlertaDomainServiceImpl implements AlertaDomainService {
 
     @Override
     public AlertaDomain consultaPorId(Long idAlerta) {
-        return alertaGateway.getId(idAlerta)
+        return alertaGateway.getAlertaById(idAlerta)
                 .orElseThrow(() -> new ResourceNotFoundException("Alerta não encontrado"));
     }
 
     @Override
     public List<AlertaDomain> consultaAllAlertas(Long idCarteira, StatusAlertaEnum statusAlertaEnum) {
-        return alertaGateway.getAll(idCarteira, statusAlertaEnum);
+        return alertaGateway.getAllAlertas(idCarteira, statusAlertaEnum);
     }
 
     @Override
     public AlertaDomain cadastraOuAtualizaAlerta(AlertaDomain domain) {
-        return alertaGateway.saveOrUpdate(domain);
+        return alertaGateway.saveOrUpdateAlerta(domain);
     }
 
     @Override
     public void deletaAlerta(AlertaDomain alertaDomain) {
-        alertaGateway.delete(alertaDomain);
+        alertaGateway.deleteAlerta(alertaDomain);
     }
 }

@@ -10,5 +10,7 @@ public interface AtivoDomainService {
 
     List<AtivoDomain> getAll();
 
+    List<AtivoDomain> getAllByUsuarioId(Long idUsuario);
+
     void delete(AtivoDomain domain);
 }

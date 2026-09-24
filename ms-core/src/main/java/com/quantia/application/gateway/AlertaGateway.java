@@ -8,11 +8,11 @@ import java.util.Optional;
 
 public interface AlertaGateway {
 
-    Optional<AlertaDomain> getId(Long id);
+    Optional<AlertaDomain> getAlertaById(Long idAlerta);
 
-    List<AlertaDomain> getAll(Long idCarteira, StatusAlertaEnum statusAlertaEnum);
+    List<AlertaDomain> getAllAlertas(Long idCarteira, StatusAlertaEnum statusAlertaEnum);
 
-    AlertaDomain saveOrUpdate(AlertaDomain alertaDomain);
+    AlertaDomain saveOrUpdateAlerta(AlertaDomain alertaDomain);
 
-    void delete(AlertaDomain alertaDomain);
+    void deleteAlerta(AlertaDomain alertaDomain);
 }

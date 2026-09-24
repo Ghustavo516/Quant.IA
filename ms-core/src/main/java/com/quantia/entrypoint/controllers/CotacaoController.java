@@ -7,7 +7,6 @@ import com.quantia.application.usecase.cotacao.CadastraCotacaoUseCase;
 import com.quantia.application.usecase.cotacao.ConsultaCotacaoUseCase;
 import com.quantia.application.usecase.cotacao.ConsultaTodosCotacoesUseCase;
 import com.quantia.application.usecase.cotacao.DeletaCotacaoUseCase;
-import com.quantia.domain.model.AtivoVariavelDomain;
 import com.quantia.domain.model.CotacaoDomain;
 import com.quantia.entrypoint.controllers.presenters.CotacaoPresenters;
 import lombok.extern.slf4j.Slf4j;
@@ -16,7 +15,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.Objects;
 
 @Slf4j
 @RestController
@@ -38,7 +36,7 @@ public class CotacaoController implements CotacaoApi {
     }
 
     @Override
-    public ResponseEntity<CotacaoResponseDto> _cadastrarCotacaoAtivo(Long idAtivo, CotacaoRequestDto cotacaoRequestDto) {
+    public ResponseEntity<CotacaoResponseDto> cadastrarCotacaoAtivo(Long idAtivo, CotacaoRequestDto cotacaoRequestDto) {
         CotacaoDomain requestDomain = CotacaoPresenters.toCotacaoDomain(cotacaoRequestDto);
         CotacaoDomain domainCreated = cadastraCotacaoUseCase.cadastraCotacao(idAtivo, requestDomain);
         CotacaoResponseDto responseDto = CotacaoPresenters.toCotacaoResponseDto(domainCreated);
@@ -46,26 +44,24 @@ public class CotacaoController implements CotacaoApi {
     }
 
     @Override
-    public ResponseEntity<CotacaoResponseDto> _consultarCotacaoPorId(Long idCotacao) {
+    public ResponseEntity<CotacaoResponseDto> consultarCotacaoPorId(Long idCotacao) {
         CotacaoDomain domain = consultaCotacaoUseCase.consultaCotacao(idCotacao);
         CotacaoResponseDto responseDto = CotacaoPresenters.toCotacaoResponseDto(domain);
         return ResponseEntity.ok(responseDto);
     }
 
     @Override
-    public ResponseEntity<List<CotacaoResponseDto>> _listarCotacoesAtivo(Long idAtivo) {
-        List<CotacaoResponseDto> responseDtos = consultaTodosCotacoesUseCase.consultaTodasCotacoes()
+    public ResponseEntity<List<CotacaoResponseDto>> listarCotacoesAtivo(Long idAtivo) {
+        List<CotacaoResponseDto> responseDtos = consultaTodosCotacoesUseCase.consultaTodasCotacoes(idAtivo)
                 .stream()
-                .filter(domain -> domain.getAtivoVariavelDomain() != null)
-                .filter(domain -> Objects.equals(domain.getAtivoVariavelDomain().getId(), idAtivo))
                 .map(CotacaoPresenters::toCotacaoResponseDto)
                 .toList();
         return ResponseEntity.ok(responseDtos);
     }
 
     @Override
-    public ResponseEntity<Void> _removerCotacao(Long idCotacao) {
+    public ResponseEntity<Void> removerCotacao(Long idCotacao) {
         deletaCotacaoUseCase.deletaCotacao(idCotacao);
-        return ResponseEntity.status(HttpStatus.OK).build();
+        return ResponseEntity.noContent().build();
     }
 }

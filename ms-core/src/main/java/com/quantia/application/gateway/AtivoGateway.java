@@ -7,11 +7,13 @@ import java.util.Optional;
 
 public interface AtivoGateway {
 
-    Optional<AtivoDomain> getId(Long id);
+    Optional<AtivoDomain> getAtivoById(Long idAtivo);
 
-    List<AtivoDomain> getAll();
+    List<AtivoDomain> getAllAtivos();
 
-    AtivoDomain saveOrUpdate(AtivoDomain ativoDomain);
+    List<AtivoDomain> getAllAtivosByUsuarioId(Long idUsuario);
 
-    void delete(AtivoDomain ativoDomain);
+    AtivoDomain saveOrUpdateAtivo(AtivoDomain ativoDomain);
+
+    void deleteAtivo(AtivoDomain ativoDomain);
 }

@@ -19,24 +19,24 @@ public class EventoCorporativoGatewayImpl implements EventoCorporativoGateway {
     private final EventoCorporativoEntityMapper mapper;
 
     @Override
-    public Optional<EventoCorporativoDomain> getId(Long id) {
+    public Optional<EventoCorporativoDomain> getEventoCorporativoById(Long id) {
         return repository.findById(id).map(mapper::toEventoCorporativoDomain);
     }
 
     @Override
-    public List<EventoCorporativoDomain> getAll() {
-        return repository.findAll().stream()
+    public List<EventoCorporativoDomain> getAllEventosCorporativosByAtivoId(Long idAtivo) {
+        return repository.buscarPorAtivo(idAtivo).stream()
                 .map(mapper::toEventoCorporativoDomain).toList();
     }
 
     @Override
-    public EventoCorporativoDomain saveOrUpdate(EventoCorporativoDomain domain) {
+    public EventoCorporativoDomain saveOrUpdateEventoCorporativo(EventoCorporativoDomain domain) {
         var entity = mapper.toEventoCorporativoEntity(domain);
         return mapper.toEventoCorporativoDomain(repository.save(entity));
     }
 
     @Override
-    public void delete(EventoCorporativoDomain domain) {
+    public void deleteEventoCorporativo(EventoCorporativoDomain domain) {
         var entity = mapper.toEventoCorporativoEntity(domain);
         repository.delete(entity);
     }

@@ -8,7 +8,7 @@ public interface CotacaoDomainService {
 
     CotacaoDomain getId(Long id);
 
-    List<CotacaoDomain> getAll();
+    List<CotacaoDomain> getAllByAtivoId(Long idAtivo);
 
     CotacaoDomain save(CotacaoDomain domain);
 

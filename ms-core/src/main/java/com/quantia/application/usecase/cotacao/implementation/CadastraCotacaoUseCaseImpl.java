@@ -21,11 +21,7 @@ public class CadastraCotacaoUseCaseImpl implements CadastraCotacaoUseCase {
 
     @Override
     public CotacaoDomain cadastraCotacao(Long idAtivo, CotacaoDomain domain) {
-        if (domain.getAtivoVariavelDomain() == null || domain.getAtivoVariavelDomain().getId() == null) {
-            throw new BadRequestException("Ativo variavel da cotacao e obrigatorio");
-        }
-
-        if(idAtivo == null){
+        if (idAtivo == null) {
             throw new BadRequestException("Informe um ativo para prosseguir com o cadastro da cotação");
         }
 

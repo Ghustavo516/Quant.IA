@@ -10,6 +10,8 @@ public interface CarteiraDomainService {
 
     List<CarteiraDomain> getAll();
 
+    List<CarteiraDomain> getAllByUsuarioId(Long idUsuario);
+
     CarteiraDomain save(CarteiraDomain domain);
 
     void delete(CarteiraDomain domain);

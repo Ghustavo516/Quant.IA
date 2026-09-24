@@ -4,5 +4,5 @@ import com.quantia.domain.model.LancamentoRendaFixaDomain;
 
 public interface LancamentoRendaFixaGateway {
 
-    LancamentoRendaFixaDomain saveOrUpdate(LancamentoRendaFixaDomain domain);
+    LancamentoRendaFixaDomain saveOrUpdateLancamentoRendaFixa(LancamentoRendaFixaDomain domain);
 }

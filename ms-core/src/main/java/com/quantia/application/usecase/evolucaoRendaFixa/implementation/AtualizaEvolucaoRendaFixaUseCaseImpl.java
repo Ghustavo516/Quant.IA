@@ -16,14 +16,13 @@ public class AtualizaEvolucaoRendaFixaUseCaseImpl implements AtualizaEvolucaoRen
     @Override
     public EvolucaoRendaFixaDomain atualizaEvolucaoRendaFixa(Long idEvolucaoRendaFixa, EvolucaoRendaFixaDomain domain) {
 
-        if(idEvolucaoRendaFixa == null){
+        if (idEvolucaoRendaFixa == null) {
             throw new BadRequestException("Informe uma evolução de renda fixa para continuar para a atualização");
         }
-        EvolucaoRendaFixaDomain evolucaoDomain = service.getId(idEvolucaoRendaFixa);
 
-        if(evolucaoDomain != null){
-            return service.saveOrUpdate(domain);
-        }
-        throw new BadRequestException("Evolução de renda fixa não encontrada");
+        EvolucaoRendaFixaDomain evolucaoAtual = service.getId(idEvolucaoRendaFixa);
+        evolucaoAtual.setData(domain.getData());
+        evolucaoAtual.setValorAtualizado(domain.getValorAtualizado());
+        return service.saveOrUpdate(evolucaoAtual);
     }
 }

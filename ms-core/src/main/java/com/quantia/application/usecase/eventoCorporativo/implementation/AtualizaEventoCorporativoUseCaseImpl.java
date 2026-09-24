@@ -16,12 +16,14 @@ public class AtualizaEventoCorporativoUseCaseImpl implements AtualizaEventoCorpo
     @Override
     public EventoCorporativoDomain atualizaEventoCorporativo(Long idEventoCorporativo, EventoCorporativoDomain domain) {
 
-        if(idEventoCorporativo == null) throw new BadRequestException("Informe o evento corporativo para atualizar");
-
-        EventoCorporativoDomain eventoDomain = service.getId(idEventoCorporativo);
-        if(eventoDomain != null){
-            return service.saveOrUpdate(domain);
+        if (idEventoCorporativo == null) {
+            throw new BadRequestException("Informe o evento corporativo para atualizar");
         }
-        throw new BadRequestException("Evento Corportativo não encontrado");
+
+        EventoCorporativoDomain eventoAtual = service.getId(idEventoCorporativo);
+        eventoAtual.setTipoEventoEnum(domain.getTipoEventoEnum());
+        eventoAtual.setData(domain.getData());
+        eventoAtual.setValor(domain.getValor());
+        return service.saveOrUpdate(eventoAtual);
     }
 }
