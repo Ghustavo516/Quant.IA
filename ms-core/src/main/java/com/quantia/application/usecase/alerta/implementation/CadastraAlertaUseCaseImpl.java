@@ -5,6 +5,7 @@ import com.quantia.domain.domainService.AlertaDomainService;
 import com.quantia.domain.domainService.CarteiraDomainService;
 import com.quantia.domain.domainService.AtivoDomainService;
 import com.quantia.domain.enums.StatusAlertaEnum;
+import com.quantia.domain.exception.BadRequestException;
 import com.quantia.domain.model.AlertaDomain;
 import com.quantia.domain.model.AtivoDomain;
 import com.quantia.domain.model.CarteiraDomain;
@@ -21,10 +22,15 @@ public class CadastraAlertaUseCaseImpl implements CadastraAlertaUseCase {
     }
 
     @Override
-    public void cadastraAlerta(Long idCarteira, AlertaDomain domain) {
+    public AlertaDomain cadastraAlerta(Long idCarteira, AlertaDomain domain) {
+
+        if(idCarteira == null){
+            throw new BadRequestException("Informe uma carteira para prosseguir com o cadastro do alerta");
+        }
+
         AtivoDomain ticket = ativoDomainService.getId(domain.getAtivoDomain().getId());
         domain.setAtivoDomain(ticket);
         domain.setStatusAlertaEnum(StatusAlertaEnum.ATIVO);
-        alertaDomainService.cadastraOuAtualizaAlerta(domain);
+        return alertaDomainService.cadastraOuAtualizaAlerta(domain);
     }
 }

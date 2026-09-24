@@ -13,7 +13,7 @@ public class CadastraCarteiraUseCaseImpl implements CadastraCarteiraUseCase {
     }
 
     @Override
-    public void cadastraCarteira(CarteiraDomain domain) {
-        carteiraDomainService.save(domain);
+    public CarteiraDomain cadastraCarteira(CarteiraDomain domain) {
+        return carteiraDomainService.save(domain);
     }
 }

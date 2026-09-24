@@ -40,8 +40,9 @@ public class AlertaController implements AlertaApi {
     @Override
     public ResponseEntity<AlertaResponseDto> _atualizarStatusAlerta(Long idAlerta, AtualizarStatusAlertaRequestDto atualizarStatusAlertaRequestDto) {
         StatusAlertaEnum statusAlertaEnum = AlertaPresenters.toStatusAlertaEnum(atualizarStatusAlertaRequestDto.getStatus());
-        atualizaAlertaUseCase.atualizaAlerta(idAlerta, statusAlertaEnum);
-        return ResponseEntity.status(HttpStatus.OK).build();
+        AlertaDomain domain = atualizaAlertaUseCase.atualizaAlerta(idAlerta, statusAlertaEnum);
+        AlertaResponseDto responseDto = AlertaPresenters.toAlertaResponseDto(domain);
+        return ResponseEntity.ok(responseDto);
     }
 
     @Override
@@ -53,17 +54,18 @@ public class AlertaController implements AlertaApi {
 
     @Override
     public ResponseEntity<AlertaResponseDto> _criarAlerta(Long idCarteira, AlertaRequestDto alertaRequestDto) {
-        AlertaDomain domain = AlertaPresenters.toAlertaDomain(alertaRequestDto);
-        cadastraAlertaUseCase.cadastraAlerta(idCarteira, domain);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+        AlertaDomain domainRequest = AlertaPresenters.toAlertaDomain(alertaRequestDto);
+        AlertaDomain domain = cadastraAlertaUseCase.cadastraAlerta(idCarteira, domainRequest);
+        AlertaResponseDto responseDto = AlertaPresenters.toAlertaResponseDto(domain);
+        return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
     }
 
     @Override
     public ResponseEntity<List<AlertaResponseDto>> _listarAlertasPorCarteira(Long idCarteira, StatusAlertaEnumDto status) {
         StatusAlertaEnum statusAlertaEnum = AlertaPresenters.toStatusAlertaEnum(status);
-        List<AlertaResponseDto> domains = consultaAllAlertaUseCase.consultaAllAlertas(idCarteira, statusAlertaEnum)
+        List<AlertaResponseDto> responseDto = consultaAllAlertaUseCase.consultaAllAlertas(idCarteira, statusAlertaEnum)
                 .stream().map(AlertaPresenters::toAlertaResponseDto).toList();
-        return ResponseEntity.ok(domains);
+        return ResponseEntity.ok(responseDto);
     }
 
     @Override

@@ -14,9 +14,14 @@ public class AtualizaAlertaUseCaseImpl implements AtualizaAlertaUseCase {
     }
 
     @Override
-    public void atualizaAlerta(Long idAlerta, StatusAlertaEnum statusAlertaEnum) {
+    public AlertaDomain atualizaAlerta(Long idAlerta, StatusAlertaEnum statusAlertaEnum) {
+
+        if(idAlerta == null){
+            throw new SecurityException("É necessario informar um alerta para prosseguir com a alteração");
+        }
+
         AlertaDomain domain = alertaDomainService.consultaPorId(idAlerta);
         domain.setStatusAlertaEnum(statusAlertaEnum);
-        alertaDomainService.cadastraOuAtualizaAlerta(domain);
+        return alertaDomainService.cadastraOuAtualizaAlerta(domain);
     }
 }

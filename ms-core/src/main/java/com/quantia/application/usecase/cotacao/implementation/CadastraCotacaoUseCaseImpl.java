@@ -20,12 +20,16 @@ public class CadastraCotacaoUseCaseImpl implements CadastraCotacaoUseCase {
     }
 
     @Override
-    public CotacaoDomain cadastraCotacao(CotacaoDomain domain) {
+    public CotacaoDomain cadastraCotacao(Long idAtivo, CotacaoDomain domain) {
         if (domain.getAtivoVariavelDomain() == null || domain.getAtivoVariavelDomain().getId() == null) {
             throw new BadRequestException("Ativo variavel da cotacao e obrigatorio");
         }
 
-        AtivoDomain ativo = ativoDomainService.getId(domain.getAtivoVariavelDomain().getId());
+        if(idAtivo == null){
+            throw new BadRequestException("Informe um ativo para prosseguir com o cadastro da cotação");
+        }
+
+        AtivoDomain ativo = ativoDomainService.getId(idAtivo);
         if (!(ativo instanceof AtivoVariavelDomain ativoVariavel)) {
             throw new BadRequestException("Cotacao so pode ser cadastrada para ativo de renda variavel");
         }

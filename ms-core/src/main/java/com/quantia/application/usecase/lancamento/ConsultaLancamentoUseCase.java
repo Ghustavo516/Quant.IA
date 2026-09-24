@@ -4,5 +4,5 @@ import com.quantia.domain.model.LancamentoDomain;
 
 public interface ConsultaLancamentoUseCase {
 
-    LancamentoDomain consultaLancamento(Long id);
+    LancamentoDomain consultaLancamento(Long idLancamento);
 }

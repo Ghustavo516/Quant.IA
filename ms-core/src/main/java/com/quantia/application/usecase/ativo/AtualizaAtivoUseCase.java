@@ -4,5 +4,5 @@ import com.quantia.domain.model.AtivoDomain;
 
 public interface AtualizaAtivoUseCase {
 
-    AtivoDomain atualiza(AtivoDomain domain);
+    AtivoDomain atualiza(Long idAtivo, AtivoDomain domain);
 }

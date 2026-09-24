@@ -2,6 +2,7 @@ package com.quantia.application.usecase.eventoCorporativo.implementation;
 
 import com.quantia.application.usecase.eventoCorporativo.AtualizaEventoCorporativoUseCase;
 import com.quantia.domain.domainService.EventoCorporativoDomainService;
+import com.quantia.domain.exception.BadRequestException;
 import com.quantia.domain.model.EventoCorporativoDomain;
 
 public class AtualizaEventoCorporativoUseCaseImpl implements AtualizaEventoCorporativoUseCase {
@@ -13,7 +14,14 @@ public class AtualizaEventoCorporativoUseCaseImpl implements AtualizaEventoCorpo
     }
 
     @Override
-    public EventoCorporativoDomain atualizaEventoCorporativo(EventoCorporativoDomain domain) {
-        return service.saveOrUpdate(domain);
+    public EventoCorporativoDomain atualizaEventoCorporativo(Long idEventoCorporativo, EventoCorporativoDomain domain) {
+
+        if(idEventoCorporativo == null) throw new BadRequestException("Informe o evento corporativo para atualizar");
+
+        EventoCorporativoDomain eventoDomain = service.getId(idEventoCorporativo);
+        if(eventoDomain != null){
+            return service.saveOrUpdate(domain);
+        }
+        throw new BadRequestException("Evento Corportativo não encontrado");
     }
 }

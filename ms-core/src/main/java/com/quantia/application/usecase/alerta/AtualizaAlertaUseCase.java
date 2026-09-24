@@ -1,8 +1,9 @@
 package com.quantia.application.usecase.alerta;
 
 import com.quantia.domain.enums.StatusAlertaEnum;
+import com.quantia.domain.model.AlertaDomain;
 
 public interface AtualizaAlertaUseCase {
 
-    void atualizaAlerta(Long idAlerta, StatusAlertaEnum statusAlertaEnum);
+    AlertaDomain atualizaAlerta(Long idAlerta, StatusAlertaEnum statusAlertaEnum);
 }

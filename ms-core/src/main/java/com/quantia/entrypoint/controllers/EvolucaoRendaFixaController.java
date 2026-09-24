@@ -44,30 +44,28 @@ public class EvolucaoRendaFixaController implements EvolucaoRendaFixaApi {
     @Override
     public ResponseEntity<EvolucaoRendaFixaResponseDto> _atualizarEvolucaoRendaFixa(Long idEvolucaoRendaFixa,
                                                                                     EvolucaoRendaFixaRequestDto evolucaoRendaFixaRequestDto) {
-        EvolucaoRendaFixaDomain domain = EvolucaoRendaFixaPresenters.toEvolucaoRendaFixaDomain(evolucaoRendaFixaRequestDto);
-        domain.setId(idEvolucaoRendaFixa);
 
-        EvolucaoRendaFixaDomain domainUpdated = atualizaEvolucaoRendaFixaUseCase.atualizaEvolucaoRendaFixa(domain);
-        return ResponseEntity.ok(EvolucaoRendaFixaPresenters.toEvolucaoRendaFixaResponseDto(domainUpdated));
+        EvolucaoRendaFixaDomain domainRequest = EvolucaoRendaFixaPresenters.toEvolucaoRendaFixaDomain(evolucaoRendaFixaRequestDto);
+        EvolucaoRendaFixaDomain domain = atualizaEvolucaoRendaFixaUseCase.atualizaEvolucaoRendaFixa(idEvolucaoRendaFixa, domainRequest);
+        EvolucaoRendaFixaResponseDto responseDto = EvolucaoRendaFixaPresenters.toEvolucaoRendaFixaResponseDto(domain);
+        return ResponseEntity.ok(responseDto);
     }
 
     @Override
     public ResponseEntity<EvolucaoRendaFixaResponseDto> _cadastrarEvolucaoRendaFixaAtivo(Long idAtivo,
                                                                                          EvolucaoRendaFixaRequestDto evolucaoRendaFixaRequestDto) {
-        EvolucaoRendaFixaDomain domain = EvolucaoRendaFixaPresenters.toEvolucaoRendaFixaDomain(evolucaoRendaFixaRequestDto);
-        AtivoRendaFixaDomain ativo = new AtivoRendaFixaDomain();
-        ativo.setId(idAtivo);
-        domain.setAtivoRendaFixaDomain(ativo);
 
-        EvolucaoRendaFixaDomain domainCreated = cadastraEvolucaoRendaFixaUseCase.cadastraEvolucaoRendaFixa(domain);
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(EvolucaoRendaFixaPresenters.toEvolucaoRendaFixaResponseDto(domainCreated));
+        EvolucaoRendaFixaDomain domainRequest = EvolucaoRendaFixaPresenters.toEvolucaoRendaFixaDomain(evolucaoRendaFixaRequestDto);
+        EvolucaoRendaFixaDomain domain = cadastraEvolucaoRendaFixaUseCase.cadastraEvolucaoRendaFixa(idAtivo, domainRequest);
+        EvolucaoRendaFixaResponseDto responseDto = EvolucaoRendaFixaPresenters.toEvolucaoRendaFixaResponseDto(domain);
+        return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
     }
 
     @Override
     public ResponseEntity<EvolucaoRendaFixaResponseDto> _consultarEvolucaoRendaFixaPorId(Long idEvolucaoRendaFixa) {
         EvolucaoRendaFixaDomain domain = consultaEvolucacaoRendaFixaUseCase.consultaEvolucaoRendaFixa(idEvolucaoRendaFixa);
-        return ResponseEntity.ok(EvolucaoRendaFixaPresenters.toEvolucaoRendaFixaResponseDto(domain));
+        EvolucaoRendaFixaResponseDto responseDto = EvolucaoRendaFixaPresenters.toEvolucaoRendaFixaResponseDto(domain);
+        return ResponseEntity.ok(responseDto);
     }
 
     @Override
@@ -84,6 +82,6 @@ public class EvolucaoRendaFixaController implements EvolucaoRendaFixaApi {
     @Override
     public ResponseEntity<Void> _removerEvolucaoRendaFixa(Long idEvolucaoRendaFixa) {
         deletaEvolucaoRendaFixaUseCase.deletaEvolucaoRendaFixa(idEvolucaoRendaFixa);
-        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+        return ResponseEntity.status(HttpStatus.OK).build();
     }
 }

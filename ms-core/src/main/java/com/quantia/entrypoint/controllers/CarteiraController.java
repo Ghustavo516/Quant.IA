@@ -37,9 +37,10 @@ public class CarteiraController implements CarteiraApi {
 
     @Override
     public ResponseEntity<CarteiraResponseDto> _cadastraCarteira(CarteiraRequestDto carteiraRequestDto) {
-        CarteiraDomain domain = CarteiraPresenters.toCarteiraDomain(carteiraRequestDto);
-        cadastraCarteiraUseCase.cadastraCarteira(domain);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+        CarteiraDomain requestDomain = CarteiraPresenters.toCarteiraDomain(carteiraRequestDto);
+        CarteiraDomain domain = cadastraCarteiraUseCase.cadastraCarteira(requestDomain);
+        CarteiraResponseDto responseDto = CarteiraPresenters.toCarteiraResponseDto(domain);
+        return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
     }
 
     @Override

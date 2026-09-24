@@ -37,18 +37,18 @@ public class AtivoController implements AtivoApi {
 
     @Override
     public ResponseEntity<AtivoResponseDto> _atualizarAtivo(Long idAtivo, AtivoRequestDto ativoRequestDto) {
-        AtivoDomain domain = AtivoPresenters.toAtivoDomain(ativoRequestDto);
-        domain.setId(idAtivo);
-        AtivoDomain domainUpdated = atualizaAtivoUseCase.atualiza(domain);
-        return ResponseEntity.ok(AtivoPresenters.toAtivoResponseDto(domainUpdated));
+        AtivoDomain domainRequset = AtivoPresenters.toAtivoDomain(ativoRequestDto);
+        AtivoDomain domain = atualizaAtivoUseCase.atualiza(idAtivo, domainRequset);
+        AtivoResponseDto responseDto = AtivoPresenters.toAtivoResponseDto(domain);
+        return ResponseEntity.ok(responseDto);
     }
 
     @Override
     public ResponseEntity<AtivoResponseDto> _cadastrarAtivo(AtivoRequestDto ativoRequestDto) {
         AtivoDomain domain = AtivoPresenters.toAtivoDomain(ativoRequestDto);
         AtivoDomain domainSave = cadastraAtivoUseCase.cadastraAtivo(domain);
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(AtivoPresenters.toAtivoResponseDto(domainSave));
+        AtivoResponseDto responseDto = AtivoPresenters.toAtivoResponseDto(domainSave);
+        return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
     }
 
     @Override
@@ -60,14 +60,14 @@ public class AtivoController implements AtivoApi {
 
     @Override
     public ResponseEntity<List<AtivoResponseDto>> _listarAtivos() {
-        List<AtivoResponseDto> domains = consultaAllAtivoUseCase.consultaAllAtivos()
+        List<AtivoResponseDto> response = consultaAllAtivoUseCase.consultaAllAtivos()
                 .stream().map(AtivoPresenters::toAtivoResponseDto).toList();
-        return ResponseEntity.ok(domains);
+        return ResponseEntity.ok(response);
     }
 
     @Override
     public ResponseEntity<Void> _removerAtivo(Long idAtivo) {
         deletaAtivoUseCase.deletaTicket(idAtivo);
-        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+        return ResponseEntity.status(HttpStatus.OK).build();
     }
 }

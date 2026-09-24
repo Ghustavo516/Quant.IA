@@ -39,20 +39,17 @@ public class CotacaoController implements CotacaoApi {
 
     @Override
     public ResponseEntity<CotacaoResponseDto> _cadastrarCotacaoAtivo(Long idAtivo, CotacaoRequestDto cotacaoRequestDto) {
-        CotacaoDomain domain = CotacaoPresenters.toCotacaoDomain(cotacaoRequestDto);
-        AtivoVariavelDomain ativo = new AtivoVariavelDomain();
-        ativo.setId(idAtivo);
-        domain.setAtivoVariavelDomain(ativo);
-
-        CotacaoDomain domainCreated = cadastraCotacaoUseCase.cadastraCotacao(domain);
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(CotacaoPresenters.toCotacaoResponseDto(domainCreated));
+        CotacaoDomain requestDomain = CotacaoPresenters.toCotacaoDomain(cotacaoRequestDto);
+        CotacaoDomain domainCreated = cadastraCotacaoUseCase.cadastraCotacao(idAtivo, requestDomain);
+        CotacaoResponseDto responseDto = CotacaoPresenters.toCotacaoResponseDto(domainCreated);
+        return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
     }
 
     @Override
     public ResponseEntity<CotacaoResponseDto> _consultarCotacaoPorId(Long idCotacao) {
         CotacaoDomain domain = consultaCotacaoUseCase.consultaCotacao(idCotacao);
-        return ResponseEntity.ok(CotacaoPresenters.toCotacaoResponseDto(domain));
+        CotacaoResponseDto responseDto = CotacaoPresenters.toCotacaoResponseDto(domain);
+        return ResponseEntity.ok(responseDto);
     }
 
     @Override
@@ -69,6 +66,6 @@ public class CotacaoController implements CotacaoApi {
     @Override
     public ResponseEntity<Void> _removerCotacao(Long idCotacao) {
         deletaCotacaoUseCase.deletaCotacao(idCotacao);
-        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+        return ResponseEntity.status(HttpStatus.OK).build();
     }
 }

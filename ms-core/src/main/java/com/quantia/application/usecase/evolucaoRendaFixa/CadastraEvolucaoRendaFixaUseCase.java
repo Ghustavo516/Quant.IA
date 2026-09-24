@@ -4,5 +4,5 @@ import com.quantia.domain.model.EvolucaoRendaFixaDomain;
 
 public interface CadastraEvolucaoRendaFixaUseCase {
 
-    EvolucaoRendaFixaDomain cadastraEvolucaoRendaFixa(EvolucaoRendaFixaDomain domain);
+    EvolucaoRendaFixaDomain cadastraEvolucaoRendaFixa(Long idAtivo, EvolucaoRendaFixaDomain domain);
 }

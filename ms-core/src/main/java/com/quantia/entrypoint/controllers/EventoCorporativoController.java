@@ -44,30 +44,28 @@ public class EventoCorporativoController implements EventoCorporativoApi {
     @Override
     public ResponseEntity<EventoCorporativoResponseDto> _atualizarEventoCorporativo(Long idEventoCorporativo,
                                                                                     EventoCorporativoRequestDto eventoCorporativoRequestDto) {
-        EventoCorporativoDomain domain = EventoCorporativoPresenters.toEventoCorporativoDomain(eventoCorporativoRequestDto);
-        domain.setId(idEventoCorporativo);
 
-        EventoCorporativoDomain domainUpdated = atualizaEventoCorporativoUseCase.atualizaEventoCorporativo(domain);
-        return ResponseEntity.ok(EventoCorporativoPresenters.toEventoCorporativoResponseDto(domainUpdated));
+        EventoCorporativoDomain domainRequest = EventoCorporativoPresenters.toEventoCorporativoDomain(eventoCorporativoRequestDto);
+        EventoCorporativoDomain domain = atualizaEventoCorporativoUseCase.atualizaEventoCorporativo(idEventoCorporativo, domainRequest);
+        EventoCorporativoResponseDto responseDto = EventoCorporativoPresenters.toEventoCorporativoResponseDto(domain);
+        return ResponseEntity.ok(responseDto);
     }
 
     @Override
     public ResponseEntity<EventoCorporativoResponseDto> _cadastrarEventoCorporativoAtivo(Long idAtivo,
                                                                                          EventoCorporativoRequestDto eventoCorporativoRequestDto) {
-        EventoCorporativoDomain domain = EventoCorporativoPresenters.toEventoCorporativoDomain(eventoCorporativoRequestDto);
-        AtivoVariavelDomain ativo = new AtivoVariavelDomain();
-        ativo.setId(idAtivo);
-        domain.setAtivoVariavelDomain(ativo);
 
-        EventoCorporativoDomain domainCreated = cadastroEventoCorporativoUseCase.cadastraEventoCorporativo(domain);
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(EventoCorporativoPresenters.toEventoCorporativoResponseDto(domainCreated));
+        EventoCorporativoDomain domainRequest = EventoCorporativoPresenters.toEventoCorporativoDomain(eventoCorporativoRequestDto);
+        EventoCorporativoDomain domain = cadastroEventoCorporativoUseCase.cadastraEventoCorporativo(idAtivo, domainRequest);
+        EventoCorporativoResponseDto responseDto = EventoCorporativoPresenters.toEventoCorporativoResponseDto(domain);
+        return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
     }
 
     @Override
     public ResponseEntity<EventoCorporativoResponseDto> _consultarEventoCorporativoPorId(Long idEventoCorporativo) {
         EventoCorporativoDomain domain = consultaEventoCorporativoUseCase.consultaEventoCorporativo(idEventoCorporativo);
-        return ResponseEntity.ok(EventoCorporativoPresenters.toEventoCorporativoResponseDto(domain));
+        EventoCorporativoResponseDto responseDto = EventoCorporativoPresenters.toEventoCorporativoResponseDto(domain);
+        return ResponseEntity.ok(responseDto);
     }
 
     @Override
@@ -84,6 +82,6 @@ public class EventoCorporativoController implements EventoCorporativoApi {
     @Override
     public ResponseEntity<Void> _removerEventoCorporativo(Long idEventoCorporativo) {
         deletaEventoCorporativoUseCase.deletaEventoCorporativo(idEventoCorporativo);
-        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+        return ResponseEntity.status(HttpStatus.OK).build();
     }
 }

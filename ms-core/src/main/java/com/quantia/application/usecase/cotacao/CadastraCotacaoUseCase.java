@@ -4,5 +4,5 @@ import com.quantia.domain.model.CotacaoDomain;
 
 public interface CadastraCotacaoUseCase {
 
-    CotacaoDomain cadastraCotacao(CotacaoDomain domain);
+    CotacaoDomain cadastraCotacao(Long idAtivo, CotacaoDomain domain);
 }

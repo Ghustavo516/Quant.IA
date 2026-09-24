@@ -37,16 +37,18 @@ public class LancamentoController implements LancamentoApi {
 
     @Override
     public ResponseEntity<LancamentoResponseDto> _atualizarLancamento(Long idLancamento, LancamentoRequestDto lancamentoRequestDto) {
-        LancamentoDomain domain = LancamentoPresenters.toLancamentoDomain(lancamentoRequestDto);
-        LancamentoDomain domainUpdated = atualizaLancamentoUseCase.atualiza(idLancamento, domain);
-        return ResponseEntity.ok(LancamentoPresenters.toLancamentoResponseDto(domainUpdated));
+        LancamentoDomain domainRequest = LancamentoPresenters.toLancamentoDomain(lancamentoRequestDto);
+        LancamentoDomain domain = atualizaLancamentoUseCase.atualiza(idLancamento, domainRequest);
+        LancamentoResponseDto responseDto = LancamentoPresenters.toLancamentoResponseDto(domain);
+        return ResponseEntity.ok(responseDto);
     }
 
     @Override
     public ResponseEntity<LancamentoResponseDto> _cadastrarLancamentoCarteira(Long idCarteira, LancamentoRequestDto lancamentoRequestDto) {
-        LancamentoDomain domain = LancamentoPresenters.toLancamentoDomain(lancamentoRequestDto);
-        LancamentoDomain domainCreated = cadastraLancamentoUseCase.cadastra(idCarteira, domain);
-        return ResponseEntity.ok(LancamentoPresenters.toLancamentoResponseDto(domainCreated));
+        LancamentoDomain domainRequest = LancamentoPresenters.toLancamentoDomain(lancamentoRequestDto);
+        LancamentoDomain domain = cadastraLancamentoUseCase.cadastra(idCarteira, domainRequest);
+        LancamentoResponseDto responseDto = LancamentoPresenters.toLancamentoResponseDto(domain);
+        return ResponseEntity.ok(responseDto);
     }
 
     @Override

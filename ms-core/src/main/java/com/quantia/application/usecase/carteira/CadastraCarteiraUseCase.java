@@ -4,5 +4,5 @@ import com.quantia.domain.model.CarteiraDomain;
 
 public interface CadastraCarteiraUseCase {
 
-    void cadastraCarteira(CarteiraDomain domain);
+    CarteiraDomain cadastraCarteira(CarteiraDomain domain);
 }

@@ -30,8 +30,13 @@ public class AtualizaAtivoUseCaseImpl implements AtualizaAtivoUseCase {
     }
 
     @Override
-    public AtivoDomain atualiza(AtivoDomain domain) {
-        AtivoDomain ativoAtual = ativoDomainService.getId(domain.getId());
+    public AtivoDomain atualiza(Long idAtivo, AtivoDomain domain) {
+
+        if(idAtivo == null){
+            throw new BadRequestException("Informe um ativo para prosseguir com a atualização");
+        }
+
+        AtivoDomain ativoAtual = ativoDomainService.getId(idAtivo);
         validaBase(domain);
 
         if(domain instanceof AtivoRendaFixaDomain rendaFixa){

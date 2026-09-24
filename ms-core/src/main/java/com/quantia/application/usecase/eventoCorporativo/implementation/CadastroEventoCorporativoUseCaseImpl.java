@@ -20,12 +20,16 @@ public class CadastroEventoCorporativoUseCaseImpl implements CadastroEventoCorpo
     }
 
     @Override
-    public EventoCorporativoDomain cadastraEventoCorporativo(EventoCorporativoDomain domain) {
+    public EventoCorporativoDomain cadastraEventoCorporativo(Long idAtivo, EventoCorporativoDomain domain) {
         if (domain.getAtivoVariavelDomain() == null || domain.getAtivoVariavelDomain().getId() == null) {
             throw new BadRequestException("Ativo variavel do evento corporativo e obrigatorio");
         }
 
-        AtivoDomain ativo = ativoDomainService.getId(domain.getAtivoVariavelDomain().getId());
+        if(idAtivo == null){
+            throw new BadRequestException("Informe um ativo para prosseguir com o cadastro de um evento corporativo");
+        }
+
+        AtivoDomain ativo = ativoDomainService.getId(idAtivo);
         if (!(ativo instanceof AtivoVariavelDomain ativoVariavel)) {
             throw new BadRequestException("Evento corporativo so pode ser cadastrado para ativo de renda variavel");
         }

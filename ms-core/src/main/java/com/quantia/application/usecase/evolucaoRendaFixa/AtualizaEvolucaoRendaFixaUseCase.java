@@ -4,5 +4,5 @@ import com.quantia.domain.model.EvolucaoRendaFixaDomain;
 
 public interface AtualizaEvolucaoRendaFixaUseCase {
 
-    EvolucaoRendaFixaDomain atualizaEvolucaoRendaFixa(EvolucaoRendaFixaDomain domain);
+    EvolucaoRendaFixaDomain atualizaEvolucaoRendaFixa(Long idEvolucaoRendaFixa, EvolucaoRendaFixaDomain domain);
 }

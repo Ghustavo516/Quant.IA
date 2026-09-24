@@ -4,5 +4,5 @@ import com.quantia.domain.model.EventoCorporativoDomain;
 
 public interface CadastroEventoCorporativoUseCase {
 
-    EventoCorporativoDomain cadastraEventoCorporativo(EventoCorporativoDomain domain);
+    EventoCorporativoDomain cadastraEventoCorporativo(Long id, EventoCorporativoDomain domain);
 }
