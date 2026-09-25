@@ -1,4 +1,4 @@
-package com.quantia;
+package com.tracker.deepvalue;
 
 import com.quantia.QuantiaApplication;
 import org.junit.jupiter.api.Test;

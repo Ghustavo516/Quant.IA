@@ -1,4 +1,4 @@
-package com.quantia.application.usecase.ativo.implementation;
+package com.tracker.deepvalue.application.usecase.ativo.implementation;
 
 import com.quantia.application.usecase.cotacao.implementation.CadastraCotacaoUseCaseImpl;
 import com.quantia.application.usecase.eventoCorporativo.implementation.CadastroEventoCorporativoUseCaseImpl;

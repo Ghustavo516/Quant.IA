@@ -1,5 +1,6 @@
-package com.quantia.application.usecase.ativo.implementation;
+package com.tracker.deepvalue.application.usecase.ativo.implementation;
 
+import com.quantia.application.usecase.ativo.implementation.AtualizaAtivoUseCaseImpl;
 import com.quantia.application.usecase.ativoRendaFixa.AtualizaAtivoRendaFixaUseCase;
 import com.quantia.application.usecase.ativoRendaVariavel.AtualizaAtivoRendaVariavelUseCase;
 import com.quantia.domain.domainService.AtivoDomainService;
