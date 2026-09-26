@@ -83,19 +83,9 @@
       </article>
     </section>
 
-    <section class="assets card" id="mercado">
-      <div class="section-head"><div><h2>Principais ativos</h2><p>Posições com maior participação na carteira</p></div><button class="view-all">Ver carteira completa <span>→</span></button></div>
-      <div class="asset-table">
-        <div class="table-head"><span>Ativo</span><span>Posição</span><span>Valor atual</span><span>Variação</span><span></span></div>
-        @for (asset of assets; track asset.ticker) {
-          <div class="asset-row">
-            <div class="asset-name"><i>{{ asset.tag }}</i><div><strong>{{ asset.ticker }}</strong><span>{{ asset.name }}</span></div></div>
-            <span>{{ asset.amount }}</span><strong>{{ asset.price }}</strong>
-            <span [class.positive-text]="asset.up" [class.negative-text]="!asset.up">{{ asset.change }}</span>
-            <button aria-label="Mais opções para {{ asset.ticker }}">•••</button>
-          </div>
-        }
-      </div>
-    </section>
+    <grid-component [assets]="assets"
+                    [title]="'Principais ativos'"
+                    [subTitle]="'Posições com maior participação na carteira'">
+    </grid-component>
   </main>
 </div>

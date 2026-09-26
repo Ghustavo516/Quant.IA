@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { MenuComponent } from '../../shared/menu/menu-component';
+import { MenuComponent } from '../../shared/menu-component/menu-component';
+import {GridComponent} from '../../shared/grid-component/grid.component';
 
 @Component({
   selector: 'home-component',
-  imports: [MenuComponent, RouterLink],
+  imports: [MenuComponent, RouterLink, GridComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
   standalone: true,
