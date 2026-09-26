@@ -1,49 +1,101 @@
-<div style="border: 1px solid red; height: 1000px; background: #212121">
+<div class="dashboard-shell">
+  <menu-component />
 
-  <div style="display: inline-flex">
-    <div style="border: 2px solid red; width: 80px">
-      menu
-    </div>
-
-    <div>
-      <div style="border: 1px solid red; height: 70px; width: 1600px;">
-        <h1 style="color: white">Boa noite Gustavo</h1>
+  <main class="dashboard">
+    <header class="topbar">
+      <div>
+        <p class="date">{{ today }}</p>
+        <h1>Olá, Gustavo <span>👋</span></h1>
       </div>
-
-      <div style="border: 1px solid white; height: 70px; width: 1600px;">
-        <span style="color: white">Total Balance</span>
-        <h1 style="color: white">$120,879.30</h1>
+      <div class="top-actions">
+        <label class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
+          <input type="search" placeholder="Buscar ativo..." aria-label="Buscar ativo">
+          <kbd>⌘ K</kbd>
+        </label>
+        <button class="icon-button" aria-label="Notificações">
+          <svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 7h18s-3 0-3-7M10 20h4"/></svg><i></i>
+        </button>
+        <a class="exit" routerLink="/login" aria-label="Sair da conta"><svg viewBox="0 0 24 24"><path d="M10 4H4v16h6M14 8l4 4-4 4M8 12h10"/></svg></a>
       </div>
+    </header>
 
-      <div style="display: inline-flex">
-        <div style="border: 1px solid #c0d9ff; width: 800px; height: 1000px;">
+    <section class="summary-grid" aria-label="Resumo financeiro">
+      <article class="balance card">
+        <div class="card-label"><span>Patrimônio total</span><button aria-label="Ocultar saldo"><svg viewBox="0 0 24 24"><path d="M3 12s3.3-6 9-6 9 6 9 6-3.3 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/></svg></button></div>
+        <div class="balance-value">R$ 128.450<small>,80</small></div>
+        <div class="balance-meta"><span class="positive">↗ 8,42%</span><span>+ R$ 9.978,20 este mês</span></div>
+        <div class="mini-chart"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </article>
 
-          <div style="display: inline-flex">
-            <div>
-              Grafico separando por tipo de investimento
+      <article class="metric card">
+        <div class="metric-head"><span class="metric-icon income"><svg viewBox="0 0 24 24"><path d="M12 19V5M7 10l5-5 5 5"/></svg></span><span class="positive soft">+12,6%</span></div>
+        <span class="card-label">Rendimentos no mês</span>
+        <strong>R$ 2.847,36</strong>
+        <p>R$ 1.268,40 em dividendos</p>
+      </article>
+
+      <article class="metric card">
+        <div class="metric-head"><span class="metric-icon deposits"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></span><span class="neutral">3 aportes</span></div>
+        <span class="card-label">Aportes no mês</span>
+        <strong>R$ 5.500,00</strong>
+        <p>Próximo aporte em 4 dias</p>
+      </article>
+    </section>
+
+    <section class="content-grid">
+      <article class="performance-card card">
+        <div class="section-head">
+          <div><h2>Evolução patrimonial</h2><p>Acompanhe o desempenho da sua carteira</p></div>
+          <div class="periods"><button>1M</button><button>3M</button><button class="active">6M</button><button>1A</button><button>Tudo</button></div>
+        </div>
+        <div class="chart-stats">
+          <div><span>Saldo no período</span><strong>R$ 128.450,80</strong></div>
+          <div><span>Rentabilidade</span><strong class="green">+18,24%</strong></div>
+        </div>
+        <div class="main-chart">
+          <div class="y-axis"><span>130k</span><span>120k</span><span>110k</span><span>100k</span><span>90k</span></div>
+          <svg viewBox="0 0 700 218" preserveAspectRatio="none" role="img" aria-label="Evolução do patrimônio nos últimos seis meses">
+            <defs><linearGradient id="dashboardArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#60d394" stop-opacity=".22"/><stop offset="1" stop-color="#60d394" stop-opacity="0"/></linearGradient></defs>
+            <g class="grid"><path d="M0 10H700M0 60H700M0 110H700M0 160H700M0 210H700"/></g>
+            <path class="chart-area" d="M0 192 C55 182 71 153 115 161 S172 134 220 142 S278 120 322 127 S385 90 429 103 S477 78 520 84 S579 49 615 58 S665 30 700 23 V218H0Z"/>
+            <path class="chart-line" d="M0 192 C55 182 71 153 115 161 S172 134 220 142 S278 120 322 127 S385 90 429 103 S477 78 520 84 S579 49 615 58 S665 30 700 23"/>
+            <circle cx="700" cy="23" r="5" class="point"/><circle cx="700" cy="23" r="10" class="point-ring"/>
+          </svg>
+          <div class="x-axis"><span>Abr</span><span>Mai</span><span>Jun</span><span>Jul</span><span>Ago</span><span>Set</span></div>
+        </div>
+      </article>
+
+      <article class="allocation-card card" id="carteira">
+        <div class="section-head"><div><h2>Distribuição da carteira</h2><p>Por classe de ativo</p></div><button class="more">•••</button></div>
+        <div class="donut-wrap">
+          <div class="donut"><div><strong>100%</strong><span>Alocado</span></div></div>
+        </div>
+        <div class="allocation-list">
+          @for (item of allocations; track item.name) {
+            <div class="allocation-row">
+              <i [style.background]="item.color"></i>
+              <div><strong>{{ item.name }}</strong><span>{{ item.value }}</span></div>
+              <b>{{ item.percent }}%</b>
             </div>
+          }
+        </div>
+      </article>
+    </section>
 
-            <div>
-              <div>0</div>
-              <div>0</div>
-            </div>
+    <section class="assets card" id="mercado">
+      <div class="section-head"><div><h2>Principais ativos</h2><p>Posições com maior participação na carteira</p></div><button class="view-all">Ver carteira completa <span>→</span></button></div>
+      <div class="asset-table">
+        <div class="table-head"><span>Ativo</span><span>Posição</span><span>Valor atual</span><span>Variação</span><span></span></div>
+        @for (asset of assets; track asset.ticker) {
+          <div class="asset-row">
+            <div class="asset-name"><i>{{ asset.tag }}</i><div><strong>{{ asset.ticker }}</strong><span>{{ asset.name }}</span></div></div>
+            <span>{{ asset.amount }}</span><strong>{{ asset.price }}</strong>
+            <span [class.positive-text]="asset.up" [class.negative-text]="!asset.up">{{ asset.change }}</span>
+            <button aria-label="Mais opções para {{ asset.ticker }}">•••</button>
           </div>
-
-
-
-        </div>
-
-        <div style="border: 1px solid green; width: 800px; height: 1000px;">
-
-        </div>
+        }
       </div>
-    </div>
-
-
-  </div>
-
-
-
-
-
+    </section>
+  </main>
 </div>

@@ -12,6 +12,7 @@ export class AuthService {
 
   login(user: string, password: string): Observable<LoginResponseVO> {
     const request = new LoginRequestDto(user, password);
-    return this.http.post<LoginResponseVO>(`${environment.apiUrl}/login`, request);
+    let response = this.http.post<LoginResponseVO>(`${environment.apiUrl}/login`, request);
+    return response;
   }
 }
