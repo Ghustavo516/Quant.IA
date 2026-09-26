@@ -12,8 +12,8 @@
 	<description>Agregador dos microsservicos Quant.IA</description>
 
 	<modules>
-		<module>ms-core</module>
-		<module>ms-login</module>
-		<module>ms-usuario</module>
+		<module>backend/ms-core</module>
+		<module>backend/ms-login</module>
+		<module>backend/ms-usuario</module>
 	</modules>
 </project>
