@@ -128,14 +128,14 @@ paths:
         '500':
           $ref: '#/components/responses/InternalError'
 
-  /users/username/{username}:
+  /users/username/{email}:
     get:
       tags:
         - Users
-      summary: Get user by username
-      operationId: getUserByUsername
+      summary: Get user by email
+      operationId: getUserByEmail
       parameters:
-        - $ref: '#/components/parameters/ByUsername'
+        - $ref: '#/components/parameters/ByEmail'
       responses:
         '200':
           description: User found
@@ -253,13 +253,13 @@ components:
         format: int64
       example: 1
 
-    ByUsername:
-      name: username
+    ByEmail:
+      name: email
       in: path
       required: true
       schema:
         type: string
-      example: gustavo.rod
+      example: gustavo.rodrigues@teste.com.br
 
   responses:
     BadRequest:

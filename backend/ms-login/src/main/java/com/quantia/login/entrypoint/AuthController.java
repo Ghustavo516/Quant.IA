@@ -42,11 +42,11 @@ public class AuthController implements AutenticaoApi {
 
     @Override
     public ResponseEntity<LoginResponseDto> _login(LoginRequestDto loginRequestDto) {
-        if(loginRequestDto.getUsername().isBlank() || loginRequestDto.getPassword().isBlank()){
+        if(loginRequestDto.getEmail().isBlank() || loginRequestDto.getPassword().isBlank()){
              throw new CredentialLoginNotFoundException("Login not found");
         }
 
-        AuthTokenDomain authToken = loginUseCase.login(loginRequestDto.getUsername(), loginRequestDto.getPassword());
+        AuthTokenDomain authToken = loginUseCase.login(loginRequestDto.getEmail(), loginRequestDto.getPassword());
         LoginResponseDto response = AuthPresenter.toLoginResponse(authToken);
         return ResponseEntity.ok(response);
     }

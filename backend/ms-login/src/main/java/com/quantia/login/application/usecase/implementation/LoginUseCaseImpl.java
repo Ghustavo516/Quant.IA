@@ -36,21 +36,21 @@ public class LoginUseCaseImpl implements LoginUseCase {
     }
 
     @Override
-    public AuthTokenDomain login(String username, String password) {
+    public AuthTokenDomain login(String email, String password) {
         String clientIp = clientIpResolver.resolve();
 
         //Valida se username ou password nao possem conteudo malicioso : ex: sql injections
-        if(InputValidationFilter.containsMaliciousContent(username) ||
+        if(InputValidationFilter.containsMaliciousContent(email) ||
                 InputValidationFilter.containsMaliciousContent(password)){
 
-            securityAuditLogger.logSuspiciousActivity(username, clientIp, "MALICIOUS_INPUT", "Attempted login with malicious input");
+            securityAuditLogger.logSuspiciousActivity(email, clientIp, "MALICIOUS_INPUT", "Attempted login with malicious input");
             throw new BadCredentialsException("Invalid credentials");
         }
 
         try{
             // Autenticação
             Authentication authentication = authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(username, password));
+                    new UsernamePasswordAuthenticationToken(email, password));
 
             MyUserDetails userDetails = (MyUserDetails) authentication.getPrincipal();
 
@@ -64,17 +64,17 @@ public class LoginUseCaseImpl implements LoginUseCase {
             Date expireAt = jwtTokenProvider.extractExpirationDate(claims);
 
             // Auditoria e rate limit
-            securityAuditLogger.logLoginAttempt(username, clientIp, true, "SUCESS");
+            securityAuditLogger.logLoginAttempt(email, clientIp, true, "SUCESS");
             rateLimitingFilter.clearAttempts(clientIp);
 
             return new AuthTokenDomain(accessToken, refreshToken, userDetails.getUsername(),
                     userDetails.getRoleEnum().name(), userDetails.getUserId(), expireAt.toString());
         }catch (BadCredentialsException e){
-            securityAuditLogger.logLoginAttempt(username, clientIp, false, "INVALID_CREDENTIALS");
+            securityAuditLogger.logLoginAttempt(email, clientIp, false, "INVALID_CREDENTIALS");
             rateLimitingFilter.recordFailedAttempt(clientIp);
             throw new BadCredentialsException("Invalid Credentials", e);
         }catch (Exception e){
-            securityAuditLogger.logLoginAttempt(username, clientIp, false, "SYSTEM_ERROR");
+            securityAuditLogger.logLoginAttempt(email, clientIp, false, "SYSTEM_ERROR");
             throw new BadCredentialsException("Authentication failed", e);
         }
     }

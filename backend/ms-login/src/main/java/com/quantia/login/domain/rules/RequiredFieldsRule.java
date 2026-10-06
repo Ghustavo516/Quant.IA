@@ -9,8 +9,7 @@ public class RequiredFieldsRule {
         if (isNullOrEmpty(request.username()) ||
                 isNullOrEmpty(request.name()) ||
                 isNullOrEmpty(request.password()) ||
-                isNullOrEmpty(request.email()) ||
-                request.roleEnum() == null) {
+                isNullOrEmpty(request.email())) {
             throw new FieldRequiredException("There are some required fields empty");
         }
     }

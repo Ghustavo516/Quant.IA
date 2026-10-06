@@ -68,8 +68,8 @@ public class UserController implements UsersApi {
     }
 
     @Override
-    public ResponseEntity<UserResponseDto> _getUserByUsername(String username) {
-        UserDomain domain = getByUsernameUseCase.getByUsername(username);
+    public ResponseEntity<UserResponseDto> _getUserByEmail(String email) {
+        UserDomain domain = getByUsernameUseCase.getByEmail(email);
         UserResponseDto responseDto = UserPresenter.toUserResponse(domain);
         return ResponseEntity.ok(responseDto);
     }

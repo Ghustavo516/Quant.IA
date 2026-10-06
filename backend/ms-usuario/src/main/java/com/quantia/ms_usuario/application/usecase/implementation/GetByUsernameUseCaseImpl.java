@@ -14,8 +14,8 @@ public class GetByUsernameUseCaseImpl implements GetByUsernameUseCase {
     }
 
     @Override
-    public UserDomain getByUsername(String username) {
-        return gateway.findByUsername(username)
+    public UserDomain getByEmail(String email) {
+        return gateway.findByEmail(email)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
     }
 }

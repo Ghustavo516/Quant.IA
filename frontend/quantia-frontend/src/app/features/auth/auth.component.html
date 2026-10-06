@@ -70,14 +70,14 @@
 
         <button class="submit" type="submit" [disabled]="loading()" [attr.aria-busy]="loading()">
           {{ loading() ? 'Entrando...' : 'Entrar na plataforma' }}
-          @if (!loading()) {
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-          }
+            @if (!loading()) {
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+            }
         </button>
       </form>
 
       <div class="divider"><span>ou</span></div>
-      <p class="signup">Ainda não tem uma conta? <button type="button" class="text-button">Criar conta</button></p>
+      <p class="signup">Ainda não tem uma conta? <a type="button" class="text-button" href="/register">Criar conta</a></p>
     </div>
     <footer>© 2026 Quant.IA <span>•</span> Privacidade <span>•</span> Segurança</footer>
   </section>

@@ -1,0 +1,137 @@
+<main class="registration-page">
+  <section class="registration-panel">
+    <a class="brand" href="/login" aria-label="Quant.IA - página inicial">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M5 16.5 9.2 12l3.2 3.1L19 7.8M15 7.8h4v4" /></svg>
+      </span>
+      <span>Quant<span>.IA</span></span>
+    </a>
+
+    <div class="form-container">
+      <header class="form-header">
+        <span class="eyebrow">Comece por aqui</span>
+        <h1>Crie sua conta</h1>
+        <p>Organize seus investimentos e acompanhe a evolução do seu patrimônio.</p>
+      </header>
+
+      <form [formGroup]="registerForm"  (ngSubmit)="submit()" class="registration-form" novalidate>
+        <div class="field-row">
+          <div class="form-control">
+            <label for="name">Nome completo</label>
+            <div class="field" [class.invalid]="registerForm.controls.name.touched && registerForm.controls.name.invalid">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4.5 20c.8-4 3.3-6 7.5-6s6.7 2 7.5 6" /></svg>
+              <input id="name" name="name" type="text" placeholder="Como podemos chamar você?" autocomplete="name" formControlName="name"/>
+            </div>
+          </div>
+
+          <div class="form-control">
+            <label for="username">Nome de usuário</label>
+            <div class="field username-field" [class.invalid]="registerForm.controls.username.touched && registerForm.controls.username.invalid">
+              <span aria-hidden="true">@</span>
+              <input id="username" name="username" type="text" placeholder="seu.usuario" autocomplete="username" formControlName="username" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-control">
+          <label for="email">E-mail</label>
+          <div class="field" [class.invalid]="registerForm.controls.email.touched && registerForm.controls.email.invalid">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></svg>
+            <input id="email" name="email" type="email" placeholder="seu@email.com" autocomplete="email" formControlName="email"/>
+          </div>
+        </div>
+
+        <div class="field-row password-row">
+          <div class="form-control">
+            <label for="password">Senha</label>
+            <div class="field" [class.invalid]="registerForm.controls.password.touched && registerForm.controls.password.invalid">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2M5 10h14v10H5z" /></svg>
+              <input id="password" name="password" type="password" placeholder="Mínimo de 8 caracteres" autocomplete="new-password" formControlName="password" />
+            </div>
+          </div>
+
+          <div class="form-control">
+            <label for="password-confirmation">Confirme a senha</label>
+            <div class="field">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2M5 10h14v10H5z" /></svg>
+              <input id="password-confirmation" name="passwordConfirmation" type="password" placeholder="Digite novamente" autocomplete="new-password" formControlName="confirmationPassword" />
+            </div>
+          </div>
+        </div>
+
+        <div class="password-hint" aria-label="Requisitos da senha">
+          <span><i></i> 8 caracteres</span>
+          <span><i></i> Uma letra maiúscula</span>
+          <span><i></i> Um número</span>
+        </div>
+
+        <label class="terms">
+          <input type="checkbox" name="terms" formControlName="termCondition"/>
+          <span class="checkbox" aria-hidden="true"></span>
+          <span>Li e concordo com os <a href="/termos">Termos de uso</a> e a <a href="/privacidade">Política de privacidade</a>.</span>
+        </label>
+
+        @if (registerForm.controls.password.touched && registerForm.controls.password.invalid) { <small>A senha deve ter pelo menos 8 caracteres.</small> }
+
+        @if (registerForm.hasError('passwordMismatch')){ <small>As senhas não coincidem.</small>}
+
+        @if (errorMessage()) {
+          <small class="auth-error" role="alert">{{ errorMessage() }}</small>
+        }
+
+        <button class="submit-button" type="submit" [disabled]="loading()" [attr.aria-busy]="loading()">
+          Criar minha conta
+          @if (!loading()) {
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+          }
+        </button>
+      </form>
+      <p class="login-link">Já possui uma conta? <a href="/login">Entrar</a></p>
+    </div>
+
+    <footer>© 2026 Quant.IA <span>•</span> Seus dados protegidos</footer>
+  </section>
+
+  <aside class="side-panel" aria-label="Conheça a plataforma Quant.IA">
+    <div class="side-content">
+      <span class="side-label"><i></i> Sua vida financeira em um só lugar</span>
+      <h2>Invista com mais<br /><em>clareza e confiança.</em></h2>
+      <p>Uma visão simples do que você tem hoje e de onde seu patrimônio pode chegar.</p>
+
+      <div class="preview-card">
+        <div class="preview-top">
+          <div><span>Projeção patrimonial</span><strong>R$ 250.000</strong></div>
+          <span class="period">5 anos</span>
+        </div>
+
+        <div class="projection-chart" aria-hidden="true">
+          <div class="grid-line line-one"></div>
+          <div class="grid-line line-two"></div>
+          <div class="grid-line line-three"></div>
+          <svg viewBox="0 0 520 150" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="registrationArea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#60d394" stop-opacity=".28" />
+                <stop offset="1" stop-color="#60d394" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path class="area" d="M0 133 C64 129 81 114 128 117 S203 92 254 94 S325 64 384 68 S460 28 520 20 V150 H0Z" />
+            <path class="line" d="M0 133 C64 129 81 114 128 117 S203 92 254 94 S325 64 384 68 S460 28 520 20" />
+            <circle cx="520" cy="20" r="5" />
+          </svg>
+          <div class="chart-years"><span>Hoje</span><span>1 ano</span><span>3 anos</span><span>5 anos</span></div>
+        </div>
+
+        <div class="preview-summary">
+          <div><span>Aportes</span><strong>R$ 146.000</strong></div>
+          <div><span>Rendimentos</span><strong class="green">+ R$ 104.000</strong></div>
+        </div>
+      </div>
+
+      <ul class="benefits">
+        <li><span>✓</span> Cadastro gratuito e sem compromisso</li>
+        <li><span>✓</span> Seus dados sempre protegidos</li>
+      </ul>
+    </div>
+  </aside>
+</main>

@@ -4,5 +4,5 @@ import com.quantia.ms_usuario.domain.UserDomain;
 
 public interface GetByUsernameUseCase {
 
-    UserDomain getByUsername(String username);
+    UserDomain getByEmail(String username);
 }

@@ -11,6 +11,8 @@ public interface UserGateway {
 
     Optional<UserDomain> findById(Long userId);
 
+    Optional<UserDomain> findByEmail(String email);
+
     Optional<UserDomain> findByUsername(String username);
 
     List<UserDomain> findAll();

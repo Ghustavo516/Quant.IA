@@ -4,5 +4,5 @@ import com.quantia.login.domain.model.AuthTokenDomain;
 
 public interface LoginUseCase {
 
-    AuthTokenDomain login(String username, String password);
+    AuthTokenDomain login(String email, String password);
 }

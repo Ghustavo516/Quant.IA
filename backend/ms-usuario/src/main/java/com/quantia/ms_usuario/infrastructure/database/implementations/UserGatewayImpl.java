@@ -30,6 +30,12 @@ public class UserGatewayImpl implements UserGateway {
     }
 
     @Override
+    public Optional<UserDomain> findByEmail(String email) {
+        return Optional.ofNullable(userRepository.findByEmail(email))
+                .map(UserEntityMapper.INSTANCE::toDomain);
+    }
+
+    @Override
     public Optional<UserDomain> findByUsername(String username) {
         return Optional.ofNullable(userRepository.findByUsername(username))
                 .map(UserEntityMapper.INSTANCE::toDomain);
