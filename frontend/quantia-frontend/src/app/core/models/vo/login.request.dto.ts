@@ -1,11 +1,11 @@
 export class LoginRequestDto{
 
-  username: string;
+  email: string;
 
   password: string;
 
-  constructor(username: string, password: string) {
-    this.username = username;
+  constructor(email: string, password: string) {
+    this.email = email;
     this.password = password;
   }
 }

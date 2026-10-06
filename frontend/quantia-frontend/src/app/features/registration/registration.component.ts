@@ -67,8 +67,6 @@ export class RegistrationComponent{
           this.router.navigate(['/login'])
         },
         error: (error: HttpErrorResponse) => {
-          console.log('http status', error.status);
-
           if (error.status === 0) {
             this.errorMessage.set('Não foi possível conectar ao servidor. Tente novamente.');
             return;
