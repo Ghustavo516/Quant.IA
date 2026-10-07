@@ -1,4 +1,10 @@
-import {Component, Input} from '@angular/core';
+import {Component, ContentChildren, EventEmitter, Input, Output, QueryList,} from '@angular/core';
+import {GridColumnComponent} from './grid-column-component/grid.column.component';
+
+export interface GridActionEvent {
+  row: Record<string, unknown>;
+  column: GridColumnComponent;
+}
 
 @Component({
   selector: 'grid-component',
@@ -7,13 +13,18 @@ import {Component, Input} from '@angular/core';
 })
 export class GridComponent{
 
-  @Input() assets: any[] = [];
+  @Input() dataSource: Record<string, unknown>[] = [];
 
-  @Input() title: string  | undefined;
+  @Input() title = '';
 
-  @Input() subTitle: string  | undefined;
+  @Input() subTitle = '';
 
+  @Output() action = new EventEmitter<GridActionEvent>();
 
-  //adicionar os outros inputbind e outputbind para finalizar o component de grid
+  @ContentChildren(GridColumnComponent)
+  columns!: QueryList<GridColumnComponent>;
 
+  onAction(row: Record<string, unknown>, column: GridColumnComponent): void {
+    this.action.emit({row, column});
+  }
 }

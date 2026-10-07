@@ -83,9 +83,18 @@
       </article>
     </section>
 
-    <grid-component [assets]="assets"
+    <grid-component [dataSource]="assets"
                     [title]="'Principais ativos'"
                     [subTitle]="'Posições com maior participação na carteira'">
+
+        <grid-column columnName="Ativo" datafield="ticker"></grid-column>
+        <grid-column columnName="Nome" datafield="name"></grid-column>
+        <grid-column columnName="Posição" datafield="amount"></grid-column>
+        <grid-column columnName="Valor atual" datafield="price"></grid-column>
+        <grid-column columnName="Variação" datafield="change"></grid-column>
+        <grid-column columnName="#" [actionButtonText]="'B'"></grid-column>
+        <grid-column columnName="#" [actionButtonText]="'B'"></grid-column>
+
     </grid-component>
   </main>
 </div>

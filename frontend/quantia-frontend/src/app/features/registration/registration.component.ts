@@ -43,8 +43,14 @@ export class RegistrationComponent{
       confirmationPassword:[ '', [Validators.required, Validators.minLength(6)]],
       termCondition: [false]
     }, {
-      validators: form =>
-        form.get('password')?.value === form.get('confirmationPassword')?.value ? null : {passwordMismatch: true}
+      validators: form => {
+        const password = form.get('password')?.value;
+        const confirmationPassword = form.get('confirmationPassword')?.value;
+
+        return password && confirmationPassword && password !== confirmationPassword
+          ? { passwordMismatch: true }
+          : null;
+      }
     });
   }
 
