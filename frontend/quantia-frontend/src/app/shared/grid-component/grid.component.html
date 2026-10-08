@@ -5,10 +5,21 @@
       <p>{{ subTitle }}</p>
     </div>
 
-    <button type="button" class="view-all">
-      Ver carteira completa
-      <span aria-hidden="true">→</span>
-    </button>
+    <div>
+      @for (button of buttons; track button.text) {
+        @if (button.visible) {
+          <button type="button" class="view-all" (click)="onButtonClick(button)">
+            {{ button.text }}
+            <span aria-hidden="true">→</span>
+          </button>
+        }
+      }
+      @if (visibleAddButton) {
+        <button type="button" class="view-all" aria-label="Adicionar registro" (click)="addNewElement()">
+          <span class="material-symbols-outlined">add</span>
+        </button>
+      }
+    </div>
   </div>
 
   <div class="table-container">
@@ -18,11 +29,14 @@
           @for (column of columns; track column.datafield) {
             <th scope="col">{{ column.columnName }}</th>
           }
+          @if (visibleEditButton || visibleDeleteButton) {
+            <th scope="col" class="actions-column">Ações</th>
+          }
         </tr>
       </thead>
 
       <tbody>
-        @for (row of dataSource; track $index) {
+        @for (row of dataSource; track $index; let rowIndex = $index) {
           <tr class="asset-row">
             @for (column of columns; track column.datafield) {
               <td>
@@ -33,13 +47,66 @@
                 }
               </td>
             }
+            @if (visibleEditButton || visibleDeleteButton) {
+              <td class="row-actions">
+                <div class="row-actions-content">
+                  @if (visibleEditButton) {
+                    <button type="button" class="view-all" aria-label="Editar registro" (click)="openEdit(row, rowIndex)">
+                      <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                    </button>
+                  }
+
+                  @if (visibleDeleteButton) {
+                    <button type="button" class="view-all" aria-label="Excluir registro" (click)="onDelete(row, rowIndex)">
+                      <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                    </button>
+                  }
+                </div>
+              </td>
+            }
           </tr>
         } @empty {
           <tr class="empty-row">
-            <td [attr.colspan]="columns.length">Nenhum registro encontrado.</td>
+            <td [attr.colspan]="columns.length + ((visibleEditButton || visibleDeleteButton) ? 1 : 0)">Nenhum registro encontrado.</td>
           </tr>
         }
       </tbody>
     </table>
   </div>
 </section>
+
+
+<grid-popup-component [visible]="visiblePopup"
+                      (closed)="closeEdit()">
+  @if (selectedRow) {
+    <form class="edit-form" (ngSubmit)="saveEdit()">
+      <h2>{{ isNewElement ? 'Novo registro' : 'Editar registro' }}</h2>
+
+      <div class="edit-fields">
+        @for (column of columns; track column.datafield) {
+          @if (column.editable && !column.actionButtonText) {
+            <label class="edit-field">
+              <span>{{ column.columnName }}</span>
+
+              <input
+                type="text"
+                [name]="column.datafield"
+                [(ngModel)]="selectedRow[column.datafield]"
+              />
+            </label>
+          }
+        }
+      </div>
+
+      <div class="edit-actions">
+        <button type="button" class="cancel-button" (click)="closeEdit()">
+          Cancelar
+        </button>
+
+        <button type="submit" class="save-button">
+          Salvar
+        </button>
+      </div>
+    </form>
+  }
+</grid-popup-component>
