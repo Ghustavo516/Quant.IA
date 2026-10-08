@@ -76,7 +76,7 @@
 </section>
 
 
-<grid-popup-component [visible]="visiblePopup"
+<quantia-popup-component [visible]="visiblePopup"
                       (closed)="closeEdit()">
   @if (selectedRow) {
     <form class="edit-form" (ngSubmit)="saveEdit()">
@@ -109,4 +109,4 @@
       </div>
     </form>
   }
-</grid-popup-component>
+</quantia-popup-component>

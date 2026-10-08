@@ -1,5 +1,5 @@
 <div class="dashboard-shell">
-  <menu-component />
+  <quantia-menu-component />
 
   <main class="dashboard">
     <header class="topbar">
@@ -83,12 +83,10 @@
 <!--      </article>-->
 <!--    </section>-->
 
-    <grid-component [(dataSource)]="assets"
-                    [title]="'Principais ativos'"
-                    [subTitle]="'Posições com maior participação na carteira'"
-                    [visibleAddButton]="true"
-                    [visibleEditButton]="true"
-                    [visibleDeleteButton]="true">
+    <quantia-grid-component [(dataSource)]="assets"
+                            [title]="'Principais ativos'"
+                            [subTitle]="'Posições com maior participação na carteira'"
+                            [visibleAddButton]="true">
 
         <grid-column columnName="Ativo" datafield="ticker" ></grid-column>
         <grid-column columnName="Nome" datafield="name"></grid-column>
@@ -96,6 +94,11 @@
         <grid-column columnName="Valor atual" datafield="price"></grid-column>
         <grid-column columnName="Variação" datafield="change"></grid-column>
         <grid-button text="Ver todos os ativos" (onClick)="visualizarCarteira()"></grid-button>
-    </grid-component>
+    </quantia-grid-component>
+
+
+    @if (teste){
+      <quantia-popup-component [visible]="teste" [width]="800" [height]="500"></quantia-popup-component>
+    }
   </main>
 </div>

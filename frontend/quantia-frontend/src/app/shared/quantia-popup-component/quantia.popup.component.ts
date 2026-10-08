@@ -1,19 +1,25 @@
 import {Component, EventEmitter, HostListener, Input, Output} from '@angular/core';
 
 @Component({
-  selector: 'grid-popup-component',
-  templateUrl: "./grid.popup.component.html",
-  styleUrl: "./grid.popup.component.scss",
+  selector: 'quantia-popup-component',
+  templateUrl: "./quantia.popup.component.html",
+  styleUrl: "./quantia.popup.component.scss",
   standalone: true
 })
-export class GridPopupComponent{
+export class QuantiaPopupComponent {
+
   @Input() visible = false;
 
   @Input() title!: string;
 
+  @Input() width!: number;
+
+  @Input() height!: number;
+
   @Output() closed = new EventEmitter<void>();
 
   close(): void {
+    this.visible = false;
     this.closed.emit();
   }
 

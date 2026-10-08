@@ -1,13 +1,14 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { MenuComponent } from '../../shared/menu-component/menu-component';
-import {GridComponent} from '../../shared/grid-component/grid.component';
-import {GridColumnComponent} from '../../shared/grid-component/grid-column-component/grid.column.component';
-import {GridButtonComponent} from '../../shared/grid-component/grid-button-component/grid.button.component';
+import { QuantiaMenuComponent } from '../../shared/quantia-menu-component/quantia-menu-component';
+import {QuantiaGridComponent} from '../../shared/quantia-grid-component/quantia.grid.component';
+import {GridColumnComponent} from '../../shared/quantia-grid-component/grid-column-component/grid.column.component';
+import {GridButtonComponent} from '../../shared/quantia-grid-component/grid-button-component/grid.button.component';
+import {QuantiaPopupComponent} from '../../shared/quantia-popup-component/quantia.popup.component';
 
 @Component({
   selector: 'home-component',
-  imports: [MenuComponent, RouterLink, GridComponent, GridColumnComponent, GridButtonComponent],
+  imports: [QuantiaMenuComponent, RouterLink, QuantiaGridComponent, GridColumnComponent, GridButtonComponent, QuantiaPopupComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
   standalone: true,
@@ -33,7 +34,9 @@ export class HomeComponent {
   ];
 
 
+  teste: boolean = false
   visualizarCarteira(){
     console.log('zasdsadsdasda');
+    this.teste = true;
   }
 }

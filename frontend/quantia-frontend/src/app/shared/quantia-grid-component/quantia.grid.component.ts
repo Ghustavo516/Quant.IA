@@ -2,7 +2,7 @@ import {Component, ContentChildren, EventEmitter, Input, Output, QueryList} from
 import {FormsModule} from '@angular/forms';
 import {GridColumnComponent} from './grid-column-component/grid.column.component';
 import {GridButtonComponent} from './grid-button-component/grid.button.component';
-import {GridPopupComponent} from './grid-popup-component/grid.popup.component';
+import {QuantiaPopupComponent} from '../quantia-popup-component/quantia.popup.component';
 
 export interface GridActionEvent {
   row: Record<string, unknown>;
@@ -15,15 +15,15 @@ export interface GridRowEvent {
 }
 
 @Component({
-  selector: 'grid-component',
-  templateUrl: "./grid.component.html",
+  selector: 'quantia-grid-component',
+  templateUrl: "./quantia.grid.component.html",
   imports: [
     FormsModule,
-    GridPopupComponent
+    QuantiaPopupComponent
   ],
-  styleUrl: "./grid.component.scss"
+  styleUrl: "./quantia.grid.component.scss"
 })
-export class GridComponent{
+export class QuantiaGridComponent {
 
   @ContentChildren(GridColumnComponent)
   columns!: QueryList<GridColumnComponent>;
