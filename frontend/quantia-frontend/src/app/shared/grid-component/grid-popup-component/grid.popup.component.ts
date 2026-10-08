@@ -9,6 +9,8 @@ import {Component, EventEmitter, HostListener, Input, Output} from '@angular/cor
 export class GridPopupComponent{
   @Input() visible = false;
 
+  @Input() title!: string;
+
   @Output() closed = new EventEmitter<void>();
 
   close(): void {

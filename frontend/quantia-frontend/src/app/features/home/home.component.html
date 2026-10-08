@@ -90,9 +90,9 @@
                     [visibleEditButton]="true"
                     [visibleDeleteButton]="true">
 
-        <grid-column columnName="Ativo" datafield="ticker"></grid-column>
+        <grid-column columnName="Ativo" datafield="ticker" ></grid-column>
         <grid-column columnName="Nome" datafield="name"></grid-column>
-        <grid-column columnName="Posição" datafield="amount"></grid-column>
+        <grid-column columnName="Posição" datafield="amount" type="number"></grid-column>
         <grid-column columnName="Valor atual" datafield="price"></grid-column>
         <grid-column columnName="Variação" datafield="change"></grid-column>
         <grid-button text="Ver todos os ativos" (onClick)="visualizarCarteira()"></grid-button>

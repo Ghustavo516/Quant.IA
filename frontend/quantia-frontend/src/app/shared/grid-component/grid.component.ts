@@ -66,7 +66,17 @@ export class GridComponent{
   }
 
   onDelete(row: Record<string, unknown>, index: number): void {
-    this.deleteRow.emit({row, index});
+    if (index < 0 || index >= this.dataSource.length) {
+      return;
+    }
+
+    const updatedDataSource = this.dataSource.filter(
+      (_, currentIndex) => currentIndex !== index
+    );
+
+    this.dataSource = updatedDataSource;
+    this.dataSourceChange.emit(updatedDataSource);
+    this.deleteRow.emit({ row, index });
   }
 
   openEdit(row: Record<string, unknown>, index: number): void {

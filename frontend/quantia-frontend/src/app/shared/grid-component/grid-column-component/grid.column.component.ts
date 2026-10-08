@@ -8,8 +8,12 @@ import {Component, Input} from '@angular/core';
 export class GridColumnComponent{
 
   @Input({required: true}) columnName!: string;
+
   @Input({required: true}) datafield!: string;
+
   @Input() actionButtonText?: string;
+
   @Input() editable = true;
 
+  @Input() type: string = 'text';
 }

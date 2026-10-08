@@ -89,7 +89,7 @@
               <span>{{ column.columnName }}</span>
 
               <input
-                type="text"
+                type="{{ column.type }}"
                 [name]="column.datafield"
                 [(ngModel)]="selectedRow[column.datafield]"
               />
