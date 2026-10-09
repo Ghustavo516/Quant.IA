@@ -1,4 +1,5 @@
 export const environment = {
   production: false,
-  apiUrl: '/ms-login/v1',
-}
+  authApiUrl: '/ms-login/v1',
+  coreApiUrl: '/ms-quantia/v1',
+};

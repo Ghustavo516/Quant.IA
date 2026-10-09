@@ -14,10 +14,10 @@ export class AuthService {
 
   login(user: string, password: string): Observable<LoginResponseVO> {
     const request = new LoginRequestDto(user, password);
-    return this.http.post<LoginResponseVO>(`${environment.apiUrl}/login`, request);
+    return this.http.post<LoginResponseVO>(`${environment.authApiUrl}/login`, request);
   }
 
   register(request: RegisterRequestDto): Observable<RegisterResponseDto>{
-    return this.http.post<RegisterResponseDto>(`${environment.apiUrl}/register`, request)
+    return this.http.post<RegisterResponseDto>(`${environment.authApiUrl}/register`, request)
   }
 }

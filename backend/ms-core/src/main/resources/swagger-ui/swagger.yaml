@@ -1,12 +1,12 @@
 openapi: 3.0.3
 
 info:
-  title: API DeepValue
+  title: API MS-Quantia
   description: API para controle de carteiras, ativos, lancamentos, cotacoes, eventos corporativos, evolucao de renda fixa e alertas.
   version: 1.0.0
 
 servers:
-  - url: /deepvalue
+  - url: /ms-quantia
 
 tags:
   - name: Carteira
