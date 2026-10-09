@@ -159,33 +159,6 @@
   box-shadow: 0 0 0 3px rgba(96, 211, 148, .1);
 }
 
-.edit-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 24px;
-}
-
-.edit-actions button {
-  min-width: 92px;
-  padding: 10px 16px;
-  border-radius: 8px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.cancel-button {
-  border: 1px solid #303a35;
-  color: #a5aeaa;
-  background: transparent;
-}
-
-.save-button {
-  border: 1px solid #60d394;
-  color: #0a0d0c;
-  background: #60d394;
-}
-
 @media (max-width: 640px) {
   .assets {
     padding-inline: 16px;

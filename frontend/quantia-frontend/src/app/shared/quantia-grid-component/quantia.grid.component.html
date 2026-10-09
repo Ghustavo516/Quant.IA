@@ -1,8 +1,10 @@
 <section class="assets card" id="mercado">
   <div class="section-head">
     <div>
-      <h2>{{ title }}</h2>
-      <p>{{ subTitle }}</p>
+      @if (visibleTitles){
+        <h2>{{ title }}</h2>
+        <p>{{ subTitle }}</p>
+      }
     </div>
 
     <div>
@@ -77,7 +79,7 @@
 
 
 <quantia-popup-component [visible]="visiblePopup"
-                      (closed)="closeEdit()">
+                         (closed)="closeEdit()">
   @if (selectedRow) {
     <form class="edit-form" (ngSubmit)="saveEdit()">
       <h2>{{ isNewElement ? 'Novo registro' : 'Editar registro' }}</h2>
@@ -96,16 +98,6 @@
             </label>
           }
         }
-      </div>
-
-      <div class="edit-actions">
-        <button type="button" class="cancel-button" (click)="closeEdit()">
-          Cancelar
-        </button>
-
-        <button type="submit" class="save-button">
-          Salvar
-        </button>
       </div>
     </form>
   }

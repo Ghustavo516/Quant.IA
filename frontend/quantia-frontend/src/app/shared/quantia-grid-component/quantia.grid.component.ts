@@ -37,6 +37,8 @@ export class QuantiaGridComponent {
 
   @Input() subTitle = '';
 
+  @Input() visibleTitles: boolean = true;
+
   @Input() visibleEditButton: boolean = false;
 
   @Input() visibleDeleteButton: boolean = false;

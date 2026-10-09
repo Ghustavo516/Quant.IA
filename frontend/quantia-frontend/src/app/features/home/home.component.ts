@@ -31,6 +31,10 @@ export class HomeComponent {
     { ticker: 'ITUB4', name: 'Itaú Unibanco PN', tag: 'IT', amount: '95 cotas', price: 'R$ 3.306,95', change: '+1,04%', up: true },
     { ticker: 'IVVB11', name: 'iShares S&P 500', tag: 'IV', amount: '32 cotas', price: 'R$ 10.880,00', change: '+0,76%', up: true },
     { ticker: 'HGLG11', name: 'CSHG Logística', tag: 'HG', amount: '28 cotas', price: 'R$ 4.498,20', change: '-0,32%', up: false },
+    { ticker: 'HGLG11', name: 'CSHG Logística', tag: 'HG', amount: '28 cotas', price: 'R$ 4.498,20', change: '-0,32%', up: false },
+    { ticker: 'HGLG11', name: 'CSHG Logística', tag: 'HG', amount: '28 cotas', price: 'R$ 4.498,20', change: '-0,32%', up: false },
+    { ticker: 'HGLG11', name: 'CSHG Logística', tag: 'HG', amount: '28 cotas', price: 'R$ 4.498,20', change: '-0,32%', up: false },{ ticker: 'HGLG11', name: 'CSHG Logística', tag: 'HG', amount: '28 cotas', price: 'R$ 4.498,20', change: '-0,32%', up: false },
+    { ticker: 'HGLG11', name: 'CSHG Logística', tag: 'HG', amount: '28 cotas', price: 'R$ 4.498,20', change: '-0,32%', up: false },
   ];
 
 

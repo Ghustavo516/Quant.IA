@@ -16,11 +16,22 @@ export class QuantiaPopupComponent {
 
   @Input() height!: number;
 
-  @Output() closed = new EventEmitter<void>();
+  @Input() closeTitleButton:string = "Cancelar";
+
+  @Input() saveTitleButton: string = "Salvar";
+
+  @Output() closeChange = new EventEmitter<void>();
+
+  @Output() saveChange = new EventEmitter<void>();
 
   close(): void {
     this.visible = false;
-    this.closed.emit();
+    this.closeChange.emit();
+  }
+
+  save(): void{
+    this.visible = false;
+    this.saveChange.emit();
   }
 
   @HostListener('document:keydown.escape')
