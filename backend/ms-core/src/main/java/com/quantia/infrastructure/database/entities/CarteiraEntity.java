@@ -26,6 +26,6 @@ public class CarteiraEntity {
     @Column(updatable = false)
     private LocalDateTime dataCriacao;
 
-    @OneToMany(mappedBy = "carteira", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "carteira", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<AtivoEntity> ativos;
 }

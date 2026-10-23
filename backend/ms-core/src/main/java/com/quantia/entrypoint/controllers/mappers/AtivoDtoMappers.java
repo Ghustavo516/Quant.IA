@@ -27,6 +27,19 @@ public interface AtivoDtoMappers {
     @Mapping(target = "lancamentos", ignore = true)
     AtivoVariavelDomain toAtivoRendaVariavelDomain(AtivoRequestDto requestDto);
 
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "carteiraDomain", ignore = true)
+    @Mapping(target = "lancamentos", ignore = true)
+    @Mapping(target = "alertas", ignore = true)
+    AtivoRendaFixaDomain toAtivoRendaFixaDomain(AtivoCarteiraRequestDto requestDto);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "carteiraDomain", ignore = true)
+    @Mapping(target = "cotacoes", ignore = true)
+    @Mapping(target = "eventosCorporativos", ignore = true)
+    @Mapping(target = "lancamentos", ignore = true)
+    AtivoVariavelDomain toAtivoRendaVariavelDomain(AtivoCarteiraRequestDto requestDto);
+
     default AtivoResponseDto toTicketResponseDto(AtivoDomain ativoDomain) {
         if (ativoDomain == null) {
             return null;

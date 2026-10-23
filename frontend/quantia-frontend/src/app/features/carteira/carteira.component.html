@@ -1,0 +1,181 @@
+<div class="page-shell">
+  <quantia-menu-component />
+
+  <main class="wallet-page">
+    <header class="page-header">
+      <div>
+        <span class="eyebrow">Gestão de patrimônio</span>
+        <h1>Minhas carteiras</h1>
+        <p>Organize seus investimentos por objetivo e acompanhe os ativos de cada carteira.</p>
+      </div>
+
+      <button type="button" class="primary-button" (click)="openCreateDialog()">
+        <span aria-hidden="true">＋</span>
+        Nova carteira
+      </button>
+    </header>
+
+    @if (errorMessage && !showCreateDialog) {
+      <div class="feedback error" role="alert">
+        <span>{{ errorMessage }}</span>
+        <button type="button" (click)="ngOnInit()">Tentar novamente</button>
+      </div>
+    }
+
+    @if (loading) {
+      <section class="wallet-list" aria-label="Carregando carteiras">
+        @for (item of [1, 2, 3]; track item) {
+          <div class="wallet-card skeleton"></div>
+        }
+      </section>
+    } @else if (carteiras.length === 0) {
+      <section class="empty-state">
+        <div class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16v12H4zM16 11h4v4h-4M7 7V5h10v2"/></svg>
+        </div>
+        <h2>Crie sua primeira carteira</h2>
+        <p>Separe seus investimentos por estratégia, prazo ou objetivo financeiro.</p>
+        <button type="button" class="primary-button" (click)="openCreateDialog()">Criar carteira</button>
+      </section>
+    } @else {
+      <section class="wallet-list" aria-label="Suas carteiras">
+        @for (carteira of carteiras; track carteira.id) {
+          <button
+            type="button"
+            class="wallet-card"
+            [class.selected]="carteira.id === selectedCarteiraId"
+            [attr.aria-pressed]="carteira.id === selectedCarteiraId"
+            (click)="selectCarteira(carteira.id)">
+            <span class="wallet-card-head">
+              <span class="wallet-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 7h16v12H4zM16 11h4v4h-4M7 7V5h10v2"/></svg>
+              </span>
+              @if (carteira.id === selectedCarteiraId) {
+                <span class="current-badge">Selecionada</span>
+              }
+            </span>
+            <strong>{{ carteira.nome }}</strong>
+            <span class="wallet-meta">
+              {{ carteira.ativos.length }} {{ carteira.ativos.length === 1 ? 'ativo' : 'ativos' }}
+              <i></i>
+              {{ formatCurrency(monitoredValue(carteira)) }}
+            </span>
+          </button>
+        }
+
+        <button type="button" class="wallet-card add-card" (click)="openCreateDialog()">
+          <span aria-hidden="true">＋</span>
+          <strong>Adicionar carteira</strong>
+        </button>
+      </section>
+
+      @if (selectedCarteira; as carteira) {
+        <section class="selected-summary">
+          <div>
+            <span class="section-label">Carteira selecionada</span>
+            <h2>{{ carteira.nome }}</h2>
+            <p>Criada em {{ carteira.dataCriacao ? (carteira.dataCriacao.slice(0, 10).split('-').reverse().join('/')) : '—' }}</p>
+          </div>
+
+          <div class="summary-metrics">
+            <div>
+              <span>Ativos cadastrados</span>
+              <strong>{{ carteira.ativos.length }}</strong>
+            </div>
+            <div>
+              <span>Valor monitorado</span>
+              <strong>{{ formatCurrency(monitoredValue(carteira)) }}</strong>
+            </div>
+          </div>
+
+          <button type="button" class="danger-button" (click)="deleteSelectedCarteira()" aria-label="Excluir carteira">
+            <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></svg>
+            Excluir
+          </button>
+        </section>
+
+        <section class="assets-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Ativos da carteira</h2>
+              <p>Todos os investimentos associados a {{ carteira.nome }}.</p>
+            </div>
+          </div>
+
+          @if (carteira.ativos.length > 0) {
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Ativo</th>
+                    <th>Categoria</th>
+                    <th>Tipo</th>
+                    <th class="align-right">Preço atual</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (ativo of carteira.ativos; track ativo.id) {
+                    <tr>
+                      <td>
+                        <span class="asset-cell">
+                          <span class="asset-symbol">{{ assetCode(ativo).slice(0, 2) }}</span>
+                          <span><strong>{{ ativo.codigo || ativo.nome }}</strong><small>{{ ativo.nome }}</small></span>
+                        </span>
+                      </td>
+                      <td><span class="category-badge">{{ categoryLabel(ativo) }}</span></td>
+                      <td>{{ ativo.tipoVariavelEnum || ativo.tipoRendaFixaEnum || '—' }}</td>
+                      <td class="align-right price">{{ formatCurrency(ativo.precoAtual) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <div class="assets-empty">
+              <span aria-hidden="true">＋</span>
+              <div>
+                <strong>Nenhum ativo nesta carteira</strong>
+                <p>Cadastre ativos para começar a acompanhar seus investimentos.</p>
+              </div>
+            </div>
+          }
+        </section>
+      }
+    }
+  </main>
+</div>
+
+@if (showCreateDialog) {
+  <div class="dialog-backdrop" (click)="closeCreateDialog()">
+    <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="create-wallet-title" (click)="$event.stopPropagation()">
+      <button type="button" class="dialog-close" aria-label="Fechar" (click)="closeCreateDialog()">×</button>
+      <span class="dialog-icon" aria-hidden="true">＋</span>
+      <h2 id="create-wallet-title">Nova carteira</h2>
+      <p>Dê um nome claro para identificar seu objetivo de investimento.</p>
+
+      <form (ngSubmit)="createCarteira()">
+        <label for="carteira-name">Nome da carteira</label>
+        <input
+          id="carteira-name"
+          name="carteiraName"
+          type="text"
+          maxlength="80"
+          placeholder="Ex.: Aposentadoria"
+          autocomplete="off"
+          required
+          [(ngModel)]="newCarteiraName">
+
+        @if (errorMessage) {
+          <span class="form-error" role="alert">{{ errorMessage }}</span>
+        }
+
+        <div class="dialog-actions">
+          <button type="button" class="secondary-button" (click)="closeCreateDialog()">Cancelar</button>
+          <button type="submit" class="primary-button" [disabled]="!newCarteiraName.trim() || creating">
+            {{ creating ? 'Criando...' : 'Criar carteira' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}

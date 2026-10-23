@@ -38,7 +38,7 @@ public class CarteiraGatewayImpl implements CarteiraGateway {
 
     @Override
     public CarteiraDomain saveOrUpdateCarteira(CarteiraDomain domain) {
-        var entity = mapper.toCarteiraEntity(domain);
+        var entity = mapper.toCarteiraEntityWithRelationships(domain);
         return mapper.toCarteiraDomain(repository.save(entity));
     }
 

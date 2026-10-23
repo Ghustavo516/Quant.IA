@@ -1,4 +1,4 @@
-import {Inject, Injectable} from '@angular/core';
+import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {CarteiraRequestDto} from '../models/vo/carteira.request.dto';
 import {Observable} from 'rxjs';
@@ -12,6 +12,10 @@ export class CarteiraService {
 
   constructor(private http: HttpClient) {}
 
+  //Criar um interceptor para informar as credenciais de autenticação ao ms-core
+  //Criar um abstract de BaseService para precisar repetir em todo service essa estrutura de endpoints
+
+
   getById(id: number): Observable<CarteiraResponseDto>{
     return this.http.get<CarteiraResponseDto>(`${this.url}/${id}`);
   }
@@ -21,10 +25,10 @@ export class CarteiraService {
   }
 
   create(request: CarteiraRequestDto): Observable<CarteiraResponseDto>{
-    return this.http.post(`${this.url}`, request)
+    return this.http.post<CarteiraResponseDto>(this.url, request);
   }
 
-  delete(id: number): Observable<CarteiraResponseDto>{
-    return this.http.delete(`${this.url}/${id}`)
+  delete(id: number): Observable<void>{
+    return this.http.delete<void>(`${this.url}/${id}`);
   }
 }

@@ -735,12 +735,42 @@ components:
       type: object
       required: [nome]
       properties:
-        idUsuario:
-          type: integer
-          format: int64
         nome:
           type: string
           minLength: 1
+        ativos:
+          type: array
+          default: []
+          items:
+            $ref: '#/components/schemas/AtivoCarteiraRequest'
+
+    AtivoCarteiraRequest:
+      type: object
+      required: [nome, categoriaEnum]
+      properties:
+        nome:
+          type: string
+          minLength: 1
+        precoAtual:
+          type: number
+        categoriaEnum:
+          $ref: '#/components/schemas/CategoriaEnum'
+        codigo:
+          type: string
+          description: Obrigatorio para ativos de renda variavel.
+        tipoVariavelEnum:
+          $ref: '#/components/schemas/TipoVariavelEnum'
+        setor:
+          type: string
+        tipoRendaFixaEnum:
+          $ref: '#/components/schemas/TipoRendaFixaEnum'
+        indexadorEnum:
+          $ref: '#/components/schemas/IndexadorEnum'
+        taxaContratada:
+          type: number
+        dataVencimento:
+          type: string
+          format: date
 
     CarteiraResponse:
       type: object
