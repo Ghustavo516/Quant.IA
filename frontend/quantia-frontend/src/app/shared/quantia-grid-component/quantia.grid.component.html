@@ -79,7 +79,8 @@
 
 
 <quantia-popup-component [visible]="visiblePopup"
-                         (closed)="closeEdit()">
+                         [width]="500"
+                         (closeChange)="closeEdit()">
   @if (selectedRow) {
     <form class="edit-form" (ngSubmit)="saveEdit()">
       <h2>{{ isNewElement ? 'Novo registro' : 'Editar registro' }}</h2>

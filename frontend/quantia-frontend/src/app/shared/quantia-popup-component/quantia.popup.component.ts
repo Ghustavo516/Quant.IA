@@ -20,13 +20,13 @@ export class QuantiaPopupComponent {
 
   @Input() saveTitleButton: string = "Salvar";
 
-  @Output() closeChange = new EventEmitter<void>();
+  @Output() closeChange = new EventEmitter<boolean>();
 
   @Output() saveChange = new EventEmitter<void>();
 
   close(): void {
     this.visible = false;
-    this.closeChange.emit();
+    this.closeChange.emit(false);
   }
 
   save(): void{

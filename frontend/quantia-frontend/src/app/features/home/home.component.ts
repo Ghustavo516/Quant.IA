@@ -37,10 +37,8 @@ export class HomeComponent {
     { ticker: 'HGLG11', name: 'CSHG Logística', tag: 'HG', amount: '28 cotas', price: 'R$ 4.498,20', change: '-0,32%', up: false },
   ];
 
-
-  teste: boolean = false
+  visibleGridPopup: boolean = false
   visualizarCarteira(){
-    console.log('zasdsadsdasda');
-    this.teste = true;
+    this.visibleGridPopup = true;
   }
 }

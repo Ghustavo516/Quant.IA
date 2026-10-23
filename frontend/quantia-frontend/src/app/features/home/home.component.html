@@ -86,7 +86,7 @@
     <quantia-grid-component [(dataSource)]="assets"
                             [title]="'Principais ativos'"
                             [subTitle]="'Posições com maior participação na carteira'"
-    [visibleEditButton]="true">
+                            [visibleEditButton]="true">
 
         <grid-column columnName="Ativo" datafield="ticker" ></grid-column>
         <grid-column columnName="Nome" datafield="name"></grid-column>
@@ -97,8 +97,11 @@
     </quantia-grid-component>
 
 
-    @if (teste){
-      <quantia-popup-component [visible]="teste" [width]="800" [height]="500">
+    @if (visibleGridPopup){
+      <quantia-popup-component [visible]="visibleGridPopup"
+                               [width]="900"
+                               [height]="500"
+                               (closeChange)="visibleGridPopup = $event">
 
         <quantia-grid-component [(dataSource)]="assets"
                                 [visibleTitles]="false"
