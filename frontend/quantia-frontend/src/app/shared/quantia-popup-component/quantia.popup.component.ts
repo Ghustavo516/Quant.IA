@@ -30,7 +30,6 @@ export class QuantiaPopupComponent {
   }
 
   save(): void{
-    this.visible = false;
     this.saveChange.emit();
   }
 

@@ -838,8 +838,17 @@ components:
           type: string
         tipoVariavelEnum:
           $ref: '#/components/schemas/TipoVariavelEnum'
+        setor:
+          type: string
         tipoRendaFixaEnum:
           $ref: '#/components/schemas/TipoRendaFixaEnum'
+        indexadorEnum:
+          $ref: '#/components/schemas/IndexadorEnum'
+        taxaContratada:
+          type: number
+        dataVencimento:
+          type: string
+          format: date
 
     AtivoResponse:
       type: object

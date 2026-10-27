@@ -28,7 +28,7 @@
     <table class="asset-table">
       <thead class="table-head">
         <tr>
-          @for (column of columns; track column.datafield) {
+          @for (column of visibleColumns; track column.datafield) {
             <th scope="col">{{ column.columnName }}</th>
           }
           @if (visibleEditButton || visibleDeleteButton) {
@@ -40,7 +40,7 @@
       <tbody>
         @for (row of dataSource; track $index; let rowIndex = $index) {
           <tr class="asset-row">
-            @for (column of columns; track column.datafield) {
+            @for (column of visibleColumns; track column.datafield) {
               <td>
                 @if (column.actionButtonText) {
                   <button type="button" class="row-action" [attr.aria-label]="column.actionButtonText" (click)="onAction(row, column)">{{ column.actionButtonText }}</button>
@@ -69,7 +69,7 @@
           </tr>
         } @empty {
           <tr class="empty-row">
-            <td [attr.colspan]="columns.length + ((visibleEditButton || visibleDeleteButton) ? 1 : 0)">Nenhum registro encontrado.</td>
+            <td [attr.colspan]="visibleColumns.length + ((visibleEditButton || visibleDeleteButton) ? 1 : 0)">Nenhum registro encontrado.</td>
           </tr>
         }
       </tbody>
@@ -80,26 +80,43 @@
 
 <quantia-popup-component [visible]="visiblePopup"
                          [width]="500"
-                         (closeChange)="closeEdit()">
+                         (closeChange)="closeEdit()"
+                         (saveChange)="saveEdit()">
   @if (selectedRow) {
     <form class="edit-form" (ngSubmit)="saveEdit()">
       <h2>{{ isNewElement ? 'Novo registro' : 'Editar registro' }}</h2>
 
       <div class="edit-fields">
         @for (column of columns; track column.datafield) {
-          @if (column.editable && !column.actionButtonText) {
+          @if (column.editable && !column.actionButtonText && isColumnVisibleInEditor(column)) {
             <label class="edit-field">
-              <span>{{ column.columnName }}</span>
+              <span>{{ column.columnName }}{{ column.required ? ' *' : '' }}</span>
 
-              <input
-                type="{{ column.type }}"
-                [name]="column.datafield"
-                [(ngModel)]="selectedRow[column.datafield]"
-              />
+              @if (column.options.length > 0) {
+                <select
+                  [name]="column.datafield"
+                  [required]="column.required"
+                  [(ngModel)]="selectedRow[column.datafield]">
+                  @for (option of column.options; track option.value) {
+                    <option [ngValue]="option.value">{{ option.label }}</option>
+                  }
+                </select>
+              } @else {
+                <input
+                  type="{{ column.type }}"
+                  [name]="column.datafield"
+                  [required]="column.required"
+                  [(ngModel)]="selectedRow[column.datafield]"
+                />
+              }
             </label>
           }
         }
       </div>
+
+      @if (validationMessage) {
+        <p class="edit-error" role="alert">{{ validationMessage }}</p>
+      }
     </form>
   }
 </quantia-popup-component>

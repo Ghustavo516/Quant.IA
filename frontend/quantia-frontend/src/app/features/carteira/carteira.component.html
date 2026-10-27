@@ -22,7 +22,7 @@
       </div>
     }
 
-    @if (loading) {
+    @if (loading()) {
       <section class="wallet-list" aria-label="Carregando carteiras">
         @for (item of [1, 2, 3]; track item) {
           <div class="wallet-card skeleton"></div>
@@ -94,52 +94,53 @@
           </button>
         </section>
 
-        <section class="assets-panel">
-          <div class="panel-header">
-            <div>
-              <h2>Ativos da carteira</h2>
-              <p>Todos os investimentos associados a {{ carteira.nome }}.</p>
-            </div>
-          </div>
+        <quantia-grid-component [dataSource]="carteira.ativos"
+                                (dataSourceChange)="ativosChange($event)"
+                                [title]="'Ativos da carteira'"
+                                [subTitle]="'Todos os investimentos associados a ' + carteira.nome + '.'"
+                                [visibleAddButton]="true"
+                                [visibleEditButton]="true">
 
-          @if (carteira.ativos.length > 0) {
-            <div class="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Ativo</th>
-                    <th>Categoria</th>
-                    <th>Tipo</th>
-                    <th class="align-right">Preço atual</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (ativo of carteira.ativos; track ativo.id) {
-                    <tr>
-                      <td>
-                        <span class="asset-cell">
-                          <span class="asset-symbol">{{ assetCode(ativo).slice(0, 2) }}</span>
-                          <span><strong>{{ ativo.codigo || ativo.nome }}</strong><small>{{ ativo.nome }}</small></span>
-                        </span>
-                      </td>
-                      <td><span class="category-badge">{{ categoryLabel(ativo) }}</span></td>
-                      <td>{{ ativo.tipoVariavelEnum || ativo.tipoRendaFixaEnum || '—' }}</td>
-                      <td class="align-right price">{{ formatCurrency(ativo.precoAtual) }}</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-          } @else {
-            <div class="assets-empty">
-              <span aria-hidden="true">＋</span>
-              <div>
-                <strong>Nenhum ativo nesta carteira</strong>
-                <p>Cadastre ativos para começar a acompanhar seus investimentos.</p>
-              </div>
-            </div>
-          }
-        </section>
+          <grid-column columnName="Código" datafield="codigo"
+                       [required]="true"
+                       visibleWhenField="categoriaEnum"
+                       [visibleWhenValue]="CategoriaAtivoEnum.VARIAVEL"></grid-column>
+          <grid-column columnName="Nome" datafield="nome" [required]="true"></grid-column>
+          <grid-column columnName="Valor atual" datafield="precoAtual" type="number"></grid-column>
+          <grid-column columnName="Categoria" datafield="categoriaEnum"
+                       [required]="true"
+                       [options]="categoriaOptions"></grid-column>
+          <grid-column columnName="Tipo variável" datafield="tipoVariavelEnum"
+                       [visibleInTable]="false"
+                       [required]="true"
+                       [options]="tipoVariavelOptions"
+                       visibleWhenField="categoriaEnum"
+                       [visibleWhenValue]="CategoriaAtivoEnum.VARIAVEL"></grid-column>
+          <grid-column columnName="Setor" datafield="setor"
+                       [visibleInTable]="false"
+                       visibleWhenField="categoriaEnum"
+                       [visibleWhenValue]="CategoriaAtivoEnum.VARIAVEL"></grid-column>
+          <grid-column columnName="Tipo de renda fixa" datafield="tipoRendaFixaEnum"
+                       [visibleInTable]="false"
+                       [required]="true"
+                       [options]="tipoRendaFixaOptions"
+                       visibleWhenField="categoriaEnum"
+                       [visibleWhenValue]="CategoriaAtivoEnum.RENDA_FIXA"></grid-column>
+          <grid-column columnName="Indexador" datafield="indexadorEnum"
+                       [visibleInTable]="false"
+                       [required]="true"
+                       [options]="indexadorOptions"
+                       visibleWhenField="categoriaEnum"
+                       [visibleWhenValue]="CategoriaAtivoEnum.RENDA_FIXA"></grid-column>
+          <grid-column columnName="Taxa contratada" datafield="taxaContratada" type="number"
+                       [visibleInTable]="false"
+                       visibleWhenField="categoriaEnum"
+                       [visibleWhenValue]="CategoriaAtivoEnum.RENDA_FIXA"></grid-column>
+          <grid-column columnName="Data de vencimento" datafield="dataVencimento" type="date"
+                       [visibleInTable]="false"
+                       visibleWhenField="categoriaEnum"
+                       [visibleWhenValue]="CategoriaAtivoEnum.RENDA_FIXA"></grid-column>
+        </quantia-grid-component>
       }
     }
   </main>

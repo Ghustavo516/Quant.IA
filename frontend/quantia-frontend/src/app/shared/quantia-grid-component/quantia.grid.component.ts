@@ -31,7 +31,9 @@ export class QuantiaGridComponent {
   @ContentChildren(GridButtonComponent)
   buttons!: QueryList<GridButtonComponent>;
 
-  @Input() dataSource: Record<string, unknown>[] = [];
+  @Input() dataSource: any[] = [];
+
+  @Output() dataSourceChange = new EventEmitter<any[]>();
 
   @Input() title = '';
 
@@ -47,8 +49,6 @@ export class QuantiaGridComponent {
 
   @Output() action = new EventEmitter<GridActionEvent>();
 
-  @Output() dataSourceChange = new EventEmitter<Record<string, unknown>[]>();
-
   @Output() addRow = new EventEmitter<void>();
 
   @Output() deleteRow = new EventEmitter<GridRowEvent>();
@@ -57,6 +57,11 @@ export class QuantiaGridComponent {
   selectedRowIndex: number | null = null;
   visiblePopup = false;
   isNewElement = false;
+  validationMessage = '';
+
+  get visibleColumns(): GridColumnComponent[] {
+    return this.columns?.filter(column => column.visibleInTable) ?? [];
+  }
 
 
   onAction(row: Record<string, unknown>, column: GridColumnComponent): void {
@@ -85,6 +90,7 @@ export class QuantiaGridComponent {
     this.isNewElement = false;
     this.selectedRow = {...row};
     this.selectedRowIndex = index;
+    this.validationMessage = '';
     this.visiblePopup = true;
   }
 
@@ -92,12 +98,13 @@ export class QuantiaGridComponent {
     this.isNewElement = true;
     this.selectedRow = this.columns.reduce<Record<string, unknown>>((row, column) => {
       if (!column.actionButtonText) {
-        row[column.datafield] = '';
+        row[column.datafield] = column.options[0]?.value ?? '';
       }
 
       return row;
     }, {});
     this.selectedRowIndex = null;
+    this.validationMessage = '';
     this.visiblePopup = true;
     this.addRow.emit();
   }
@@ -107,12 +114,37 @@ export class QuantiaGridComponent {
     this.visiblePopup = false;
     this.selectedRow = null;
     this.selectedRowIndex = null;
+    this.validationMessage = '';
+  }
+
+  isColumnVisibleInEditor(column: GridColumnComponent): boolean {
+    if (!column.visibleWhenField) {
+      return true;
+    }
+
+    return this.selectedRow?.[column.visibleWhenField] === column.visibleWhenValue;
   }
 
   saveEdit(): void {
     if (!this.selectedRow) {
       return;
     }
+
+    const missingRequiredField = this.columns.some(column => {
+      if (!column.required || !this.isColumnVisibleInEditor(column)) {
+        return false;
+      }
+
+      const value = this.selectedRow?.[column.datafield];
+      return value === null || value === undefined || String(value).trim() === '';
+    });
+
+    if (missingRequiredField) {
+      this.validationMessage = 'Preencha todos os campos obrigatórios.';
+      return;
+    }
+
+    this.validationMessage = '';
 
     let updatedDataSource: Record<string, unknown>[];
 
