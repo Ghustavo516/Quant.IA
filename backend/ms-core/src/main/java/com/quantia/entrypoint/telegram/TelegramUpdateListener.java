@@ -1,0 +1,56 @@
+package com.quantia.entrypoint.telegram;
+
+import com.pengrad.telegrambot.TelegramBot;
+import com.pengrad.telegrambot.UpdatesListener;
+import com.pengrad.telegrambot.model.Update;
+import com.quantia.application.port.output.MessageSenderPort;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
+import org.springframework.stereotype.Component;
+
+@Component
+public class TelegramUpdateListener {
+
+    private final TelegramBot telegramBot;
+    private final TelegramCommandRouter router;
+    private final MessageSenderPort port;
+
+    public TelegramUpdateListener(TelegramBot telegramBot, TelegramCommandRouter router, MessageSenderPort port) {
+        this.telegramBot = telegramBot;
+        this.router = router;
+        this.port = port;
+    }
+
+    @PostConstruct
+    public void start(){
+        telegramBot.setUpdatesListener(updates -> {
+            for(Update update: updates){
+                processUpdate(update);
+            }
+            return UpdatesListener.CONFIRMED_UPDATES_ALL;
+        }, exception -> {
+            System.err.println("Erro ao receber mensagens do Telegram: " + exception.getMessage());
+        });
+    }
+
+    private void processUpdate(Update update){
+        if(update.message() == null || update.message().text() == null){
+            return;
+        }
+
+        Long chatId = update.message().chat().id();
+        Long userId = update.message().from().id();
+        String message = update.message().text();
+
+        String response = router.execute(message, userId);
+
+        if(response != null && !response.isBlank()){
+            port.sendMessage(chatId, response);
+        }
+    }
+
+    @PreDestroy
+    public void stop(){
+        telegramBot.removeGetUpdatesListener();
+    }
+}

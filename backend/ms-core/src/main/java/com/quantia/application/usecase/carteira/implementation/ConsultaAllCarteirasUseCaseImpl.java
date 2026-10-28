@@ -24,10 +24,10 @@ public class ConsultaAllCarteirasUseCaseImpl implements ConsultaAllCarteirasUseC
         if (currentUserGateway.isCurrentUserAdmin()) {
             return carteiraDomainService.getAll();
         }
-        Long idUsuario = currentUserGateway.getCurrentUserId();
-        if (idUsuario == null) {
-            throw new ForbiddenException("Token sem identificação de usuário");
-        }
-        return carteiraDomainService.getAllByUsuarioId(idUsuario);
+//        Long idUsuario = currentUserGateway.getCurrentUserId();
+//        if (idUsuario == null) {
+//            throw new ForbiddenException("Token sem identificação de usuário");
+//        }
+        return carteiraDomainService.getAll();
     }
 }

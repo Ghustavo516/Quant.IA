@@ -1,0 +1,38 @@
+package com.quantia.entrypoint.telegram;
+
+import com.quantia.entrypoint.telegram.handler.TelegramCommandHandler;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+@Component
+public class TelegramCommandRouter {
+
+    private final Map<String, TelegramCommandHandler> handlers;
+
+    public TelegramCommandRouter(List<TelegramCommandHandler> handlers) {
+        this.handlers = handlers.stream().collect(
+                Collectors.toUnmodifiableMap(TelegramCommandHandler::command, Function.identity()));
+    }
+
+    public String execute(String message, Long userId){
+        if(message == null || message.isBlank()){
+            return "Mensagem inválida";
+        }
+
+        String[] parts = message.trim().split("\\s+", 2);
+
+        String command = parts[0].toLowerCase();
+        String arguments = parts.length > 1 ? parts[1] : "";
+
+        TelegramCommandHandler handler = handlers.get(command);
+
+        if(handler == null){
+            return "Comando não reconhecido. Utilize /ajuda.";
+        }
+        return handler.execute(arguments, userId);
+    }
+}

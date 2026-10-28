@@ -84,11 +84,15 @@ public interface AtivoDtoMappers {
 
         if (ativoDomain instanceof AtivoRendaFixaDomain rendaFixa) {
             response.setTipoRendaFixaEnum(rendaFixa.getTipoRendaFixaEnum() == null ? null : TipoRendaFixaEnumDto.valueOf(rendaFixa.getTipoRendaFixaEnum().name()));
+            response.setIndexadorEnum(rendaFixa.getIndexadorEnum() == null ? null : IndexadorEnumDto.valueOf(rendaFixa.getIndexadorEnum().name()));
+            response.setTaxaContratada(rendaFixa.getTaxaContratada());
+            response.setDataVencimento(rendaFixa.getDataVencimento());
         }
 
         if (ativoDomain instanceof AtivoVariavelDomain variavel) {
             response.setCodigo(variavel.getCodigo());
             response.setTipoVariavelEnum(variavel.getTipoVariavelEnum() == null ? null : TipoVariavelEnumDto.valueOf(variavel.getTipoVariavelEnum().name()));
+            response.setSetor(variavel.getSetor());
         }
 
         return response;

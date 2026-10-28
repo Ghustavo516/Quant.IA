@@ -42,6 +42,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/h2-console/**",
                                 "/v3/api-docs/**",
+                                "/v1/carteiras",
+                                "/v1/ativos",
                                 "/swagger-ui/**"
                         ).permitAll()
                         .anyRequest().authenticated()

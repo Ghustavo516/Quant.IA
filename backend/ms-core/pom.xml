@@ -117,6 +117,13 @@
 			<scope>runtime</scope>
 		</dependency>
 
+		<!-- Telegram -->
+		<dependency>
+			<groupId>com.github.pengrad</groupId>
+			<artifactId>java-telegram-bot-api</artifactId>
+			<version>10.3.0</version>
+		</dependency>
+
 		<!-- Spring Security -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

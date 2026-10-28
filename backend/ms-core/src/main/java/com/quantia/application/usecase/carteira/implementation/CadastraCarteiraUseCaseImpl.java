@@ -19,11 +19,11 @@ public class CadastraCarteiraUseCaseImpl implements CadastraCarteiraUseCase {
 
     @Override
     public CarteiraDomain cadastraCarteira(CarteiraDomain domain) {
-        Long idUsuario = currentUserGateway.getCurrentUserId();
-        if (idUsuario == null) {
-            throw new ForbiddenException("Token sem identificação de usuário");
-        }
-        domain.setIdUsuario(idUsuario);
+//        Long idUsuario = currentUserGateway.getCurrentUserId();
+//        if (idUsuario == null) {
+//            throw new ForbiddenException("Token sem identificação de usuário");
+//        }
+//        domain.setIdUsuario(idUsuario);
         return carteiraDomainService.save(domain);
     }
 }
