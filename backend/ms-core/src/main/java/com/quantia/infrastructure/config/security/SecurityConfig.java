@@ -44,6 +44,7 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/v1/carteiras",
                                 "/v1/ativos",
+                                "/**",
                                 "/swagger-ui/**"
                         ).permitAll()
                         .anyRequest().authenticated()

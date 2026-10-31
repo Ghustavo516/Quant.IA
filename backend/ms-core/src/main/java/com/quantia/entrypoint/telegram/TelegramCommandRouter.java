@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**Responsavel por obter o comando informado na mensagem enviado pelo telegram e direcionar para o handler */
 @Component
 public class TelegramCommandRouter {
 

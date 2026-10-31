@@ -58,7 +58,7 @@ public class CarteiraController implements CarteiraApi {
 
     @Override
     public ResponseEntity<List<CarteiraResponseDto>> listarCarteiras() {
-        List<CarteiraResponseDto> domains = consultaAllCarteirasUseCase.consultaAllCarteriras().stream()
+        List<CarteiraResponseDto> domains = consultaAllCarteirasUseCase.consultaAllCarteriras(1L).stream()
                 .map(CarteiraPresenters::toCarteiraResponseDto).toList();
         return ResponseEntity.ok(domains);
     }

@@ -20,7 +20,7 @@ public class ConsultaAllCarteirasUseCaseImpl implements ConsultaAllCarteirasUseC
     }
 
     @Override
-    public List<CarteiraDomain> consultaAllCarteriras() {
+    public List<CarteiraDomain> consultaAllCarteriras(Long userId) {
         if (currentUserGateway.isCurrentUserAdmin()) {
             return carteiraDomainService.getAll();
         }

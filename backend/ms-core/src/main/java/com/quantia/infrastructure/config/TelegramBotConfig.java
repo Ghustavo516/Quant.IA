@@ -1,6 +1,8 @@
 package com.quantia.infrastructure.config;
 
 import com.pengrad.telegrambot.TelegramBot;
+import com.pengrad.telegrambot.model.BotCommand;
+import com.pengrad.telegrambot.request.SetMyCommands;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -10,6 +12,19 @@ public class TelegramBotConfig {
 
     @Bean
     public TelegramBot telegramBot(@Value("${telegram.secret}") String token){
-        return new TelegramBot(token);
+
+        TelegramBot bot = new TelegramBot(token);
+
+        var response = bot.execute(new SetMyCommands(
+                new BotCommand("start", "Iniciar o bot"),
+                new BotCommand("status", "Consultar status"),
+                new BotCommand("ajuda", "Exibir comandos disponíveis")
+        ));
+
+        if (!response.isOk()) {
+            throw new IllegalStateException(
+                    "Erro ao registrar comandos no Telegram: " + response.description());
+        }
+        return bot;
     }
 }
