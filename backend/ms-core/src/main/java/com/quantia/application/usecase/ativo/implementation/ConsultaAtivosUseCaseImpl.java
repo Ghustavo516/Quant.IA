@@ -20,4 +20,9 @@ public class ConsultaAtivosUseCaseImpl implements ConsultaAtivoUseCase {
         }
         return ativoDomainService.getId(id);
     }
+
+    @Override
+    public AtivoDomain consultaAtivoByCarteiraAndUserId(Long idCarteira, Long userId) {
+        return null;
+    }
 }

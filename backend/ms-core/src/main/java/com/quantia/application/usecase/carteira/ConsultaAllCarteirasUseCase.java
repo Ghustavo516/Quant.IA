@@ -6,5 +6,7 @@ import java.util.List;
 
 public interface ConsultaAllCarteirasUseCase {
 
-    List<CarteiraDomain> consultaAllCarteriras(Long userId);
+    List<CarteiraDomain> consultaAllCarteriras();
+
+    List<CarteiraDomain> consultaAllCarteiraByUser(Long userId);
 }

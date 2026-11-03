@@ -15,5 +15,7 @@ public interface CarteiraGateway {
 
     CarteiraDomain saveOrUpdateCarteira(CarteiraDomain carteiraDomain);
 
+    List<CarteiraDomain> getByNome(String nome, Long userId);
+
     void deleteCarteira(CarteiraDomain carteiraDomain);
 }

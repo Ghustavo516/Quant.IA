@@ -5,8 +5,11 @@ import com.quantia.application.usecase.carteira.ConsultaAllCarteirasUseCase;
 import com.quantia.domain.domainService.CarteiraDomainService;
 import com.quantia.domain.exception.ForbiddenException;
 import com.quantia.domain.model.CarteiraDomain;
+import org.hibernate.service.spi.ServiceException;
 
+import java.rmi.ServerException;
 import java.util.List;
+import java.util.Optional;
 
 public class ConsultaAllCarteirasUseCaseImpl implements ConsultaAllCarteirasUseCase {
 
@@ -20,14 +23,15 @@ public class ConsultaAllCarteirasUseCaseImpl implements ConsultaAllCarteirasUseC
     }
 
     @Override
-    public List<CarteiraDomain> consultaAllCarteriras(Long userId) {
+    public List<CarteiraDomain> consultaAllCarteriras() {
         if (currentUserGateway.isCurrentUserAdmin()) {
             return carteiraDomainService.getAll();
         }
-//        Long idUsuario = currentUserGateway.getCurrentUserId();
-//        if (idUsuario == null) {
-//            throw new ForbiddenException("Token sem identificação de usuário");
-//        }
         return carteiraDomainService.getAll();
+    }
+
+    @Override
+    public List<CarteiraDomain> consultaAllCarteiraByUser(Long userId) {
+        return carteiraDomainService.getAllByUsuarioId(userId);
     }
 }

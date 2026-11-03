@@ -22,12 +22,18 @@ public class CarteiraDomainServiceImpl implements CarteiraDomainService {
 
     @Override
     public List<CarteiraDomain> getAll() {
+
         return gateway.getAllCarteiras();
     }
 
     @Override
-    public List<CarteiraDomain> getAllByUsuarioId(Long idUsuario) {
-        return gateway.getAllCarteirasByUsuarioId(idUsuario);
+    public List<CarteiraDomain> getAllByUsuarioId(Long userId) {
+        return gateway.getAllCarteirasByUsuarioId(userId);
+    }
+
+    @Override
+    public List<CarteiraDomain> getByNome(String nome, Long userId) {
+        return gateway.getByNome(nome, userId);
     }
 
     @Override

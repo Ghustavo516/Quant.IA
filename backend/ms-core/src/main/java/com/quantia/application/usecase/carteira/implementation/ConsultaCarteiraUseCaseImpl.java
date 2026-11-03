@@ -5,6 +5,7 @@ import com.quantia.domain.domainService.AlertaDomainService;
 import com.quantia.domain.domainService.CarteiraDomainService;
 import com.quantia.domain.model.AlertaDomain;
 import com.quantia.domain.model.CarteiraDomain;
+import org.hibernate.service.spi.ServiceException;
 
 import java.util.List;
 
@@ -25,5 +26,18 @@ public class ConsultaCarteiraUseCaseImpl implements ConsultaCarteiraUseCase {
         List<AlertaDomain> alertas = alertaDomainService.consultaAllAlertas(id, null);
         //carteira.setAlertas(alertas);
         return carteira;
+    }
+
+    @Override
+    public CarteiraDomain consultaCarteiraByNome(String nome, Long userId) {
+
+        if (nome == null || nome.isBlank()) {
+            throw new ServiceException("Informe um nome de carteira para ser consultada");
+        }
+
+        return carteiraDomainService.getByNome(nome, userId)
+                .stream()
+                .findFirst()
+                .orElse(null);
     }
 }

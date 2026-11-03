@@ -10,7 +10,9 @@ public interface CarteiraDomainService {
 
     List<CarteiraDomain> getAll();
 
-    List<CarteiraDomain> getAllByUsuarioId(Long idUsuario);
+    List<CarteiraDomain> getAllByUsuarioId(Long userId);
+
+    List<CarteiraDomain> getByNome(String nome, Long userId);
 
     CarteiraDomain save(CarteiraDomain domain);
 

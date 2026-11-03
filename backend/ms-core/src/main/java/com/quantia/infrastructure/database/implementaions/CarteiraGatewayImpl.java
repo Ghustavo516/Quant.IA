@@ -31,8 +31,14 @@ public class CarteiraGatewayImpl implements CarteiraGateway {
     }
 
     @Override
-    public List<CarteiraDomain> getAllCarteirasByUsuarioId(Long idUsuario) {
-        return repository.buscarPorUsuario(idUsuario).stream()
+    public List<CarteiraDomain> getAllCarteirasByUsuarioId(Long userId) {
+        return repository.buscarPorUsuario(userId).stream()
+                .map(mapper::toCarteiraDomain).toList();
+    }
+
+    @Override
+    public List<CarteiraDomain> getByNome(String nome, Long userId) {
+        return repository.buscaPorNome(nome, userId).stream()
                 .map(mapper::toCarteiraDomain).toList();
     }
 
