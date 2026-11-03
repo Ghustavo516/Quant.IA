@@ -12,7 +12,11 @@ public interface CarteiraDomainService {
 
     List<CarteiraDomain> getAllByUsuarioId(Long userId);
 
+    List<CarteiraDomain> getAllByTelegramUserId(Long telegramUserId);
+
     List<CarteiraDomain> getByNome(String nome, Long userId);
+
+    List<CarteiraDomain> getByNomeAndTelegramUserId(String nome, Long telegramUserId);
 
     CarteiraDomain save(CarteiraDomain domain);
 

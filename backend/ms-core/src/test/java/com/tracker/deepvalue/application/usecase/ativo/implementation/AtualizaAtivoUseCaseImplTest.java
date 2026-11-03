@@ -38,7 +38,7 @@ class AtualizaAtivoUseCaseImplTest {
         AtivoVariavelDomain domain = ativoVariavelValido();
         ativoDomainService.ativoAtual = new AtivoVariavelDomain();
 
-        assertSame(domain, useCase.atualiza(domain));
+        assertSame(domain, useCase.atualiza(10L, domain));
         assertSame(domain, atualizaRendaVariavelUseCase.domainSalvo);
     }
 
@@ -47,7 +47,7 @@ class AtualizaAtivoUseCaseImplTest {
         AtivoRendaFixaDomain domain = ativoRendaFixaValido();
         ativoDomainService.ativoAtual = new AtivoVariavelDomain();
 
-        assertThrows(BadRequestException.class, () -> useCase.atualiza(domain));
+        assertThrows(BadRequestException.class, () -> useCase.atualiza(10L, domain));
     }
 
     @Test
@@ -56,7 +56,7 @@ class AtualizaAtivoUseCaseImplTest {
         domain.setTipoVariavelEnum(null);
         ativoDomainService.ativoAtual = new AtivoVariavelDomain();
 
-        assertThrows(BadRequestException.class, () -> useCase.atualiza(domain));
+        assertThrows(BadRequestException.class, () -> useCase.atualiza(10L, domain));
     }
 
     private AtivoVariavelDomain ativoVariavelValido() {
@@ -119,6 +119,11 @@ class AtualizaAtivoUseCaseImplTest {
         }
 
         @Override
+        public List<AtivoDomain> getAllByUsuarioId(Long idUsuario) {
+            return List.of();
+        }
+
+        @Override
         public void delete(AtivoDomain domain) {
         }
     }
@@ -133,6 +138,26 @@ class AtualizaAtivoUseCaseImplTest {
 
         @Override
         public List<CarteiraDomain> getAll() {
+            return List.of();
+        }
+
+        @Override
+        public List<CarteiraDomain> getAllByUsuarioId(Long idUsuario) {
+            return List.of();
+        }
+
+        @Override
+        public List<CarteiraDomain> getAllByTelegramUserId(Long telegramUserId) {
+            return List.of();
+        }
+
+        @Override
+        public List<CarteiraDomain> getByNome(String nome, Long userId) {
+            return List.of();
+        }
+
+        @Override
+        public List<CarteiraDomain> getByNomeAndTelegramUserId(String nome, Long telegramUserId) {
             return List.of();
         }
 

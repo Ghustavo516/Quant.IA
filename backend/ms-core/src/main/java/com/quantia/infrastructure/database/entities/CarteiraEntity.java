@@ -20,6 +20,8 @@ public class CarteiraEntity {
 
     private Long idUsuario;
 
+    private Long idTelegramUser;
+
     private String nome;
 
     @CreatedDate

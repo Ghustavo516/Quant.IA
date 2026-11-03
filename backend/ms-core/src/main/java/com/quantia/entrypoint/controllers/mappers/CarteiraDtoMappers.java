@@ -24,6 +24,7 @@ public interface CarteiraDtoMappers {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "idUsuario", ignore = true)
+    @Mapping(target = "idTelegramUser", ignore = true)
     @Mapping(target = "dataCriacao", ignore = true)
     @Mapping(target = "ativos", expression = "java(toAtivoDomainList(request.getAtivos()))")
     CarteiraDomain toCarteiraDomain(CarteiraRequestDto request);

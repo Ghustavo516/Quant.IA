@@ -12,6 +12,7 @@ public class CarteiraDomain {
 
     private Long id;
     private Long idUsuario;
+    private Long idTelegramUser;
     private String nome;
     private LocalDateTime dataCriacao;
     private List<AtivoDomain> ativos;

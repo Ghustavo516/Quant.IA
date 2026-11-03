@@ -34,4 +34,9 @@ public class ConsultaAllCarteirasUseCaseImpl implements ConsultaAllCarteirasUseC
     public List<CarteiraDomain> consultaAllCarteiraByUser(Long userId) {
         return carteiraDomainService.getAllByUsuarioId(userId);
     }
+
+    @Override
+    public List<CarteiraDomain> consultaAllCarteirasByTelegramUser(Long telegramUserId) {
+        return carteiraDomainService.getAllByTelegramUserId(telegramUserId);
+    }
 }

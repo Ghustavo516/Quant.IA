@@ -32,7 +32,7 @@ class CadastroAgregadoAtivoUseCaseImplTest {
         CotacaoDomain cotacao = cotacao();
         ativoDomainService.ativoAtual = new AtivoVariavelDomain();
 
-        useCase.cadastraCotacao(cotacao);
+        useCase.cadastraCotacao(1L, cotacao);
 
         assertSame(cotacao, cotacaoDomainService.domainSalvo);
     }
@@ -42,7 +42,7 @@ class CadastroAgregadoAtivoUseCaseImplTest {
         CadastraCotacaoUseCaseImpl useCase = new CadastraCotacaoUseCaseImpl(new CotacaoFake(), ativoDomainService);
         ativoDomainService.ativoAtual = new AtivoRendaFixaDomain();
 
-        assertThrows(BadRequestException.class, () -> useCase.cadastraCotacao(cotacao()));
+        assertThrows(BadRequestException.class, () -> useCase.cadastraCotacao(1L, cotacao()));
     }
 
     @Test
@@ -51,7 +51,7 @@ class CadastroAgregadoAtivoUseCaseImplTest {
         EventoCorporativoDomain evento = eventoCorporativo();
         ativoDomainService.ativoAtual = new AtivoRendaFixaDomain();
 
-        assertThrows(BadRequestException.class, () -> useCase.cadastraEventoCorporativo(evento));
+        assertThrows(BadRequestException.class, () -> useCase.cadastraEventoCorporativo(1L, evento));
     }
 
     @Test
@@ -60,7 +60,7 @@ class CadastroAgregadoAtivoUseCaseImplTest {
         EvolucaoRendaFixaDomain evolucao = evolucaoRendaFixa();
         ativoDomainService.ativoAtual = new AtivoVariavelDomain();
 
-        assertThrows(BadRequestException.class, () -> useCase.cadastraEvolucaoRendaFixa(evolucao));
+        assertThrows(BadRequestException.class, () -> useCase.cadastraEvolucaoRendaFixa(1L, evolucao));
     }
 
     private CotacaoDomain cotacao() {
@@ -101,6 +101,11 @@ class CadastroAgregadoAtivoUseCaseImplTest {
         }
 
         @Override
+        public List<AtivoDomain> getAllByUsuarioId(Long idUsuario) {
+            return List.of();
+        }
+
+        @Override
         public void delete(AtivoDomain domain) {
         }
     }
@@ -114,7 +119,7 @@ class CadastroAgregadoAtivoUseCaseImplTest {
         }
 
         @Override
-        public List<CotacaoDomain> getAll() {
+        public List<CotacaoDomain> getAllByAtivoId(Long idAtivo) {
             return List.of();
         }
 
@@ -136,7 +141,7 @@ class CadastroAgregadoAtivoUseCaseImplTest {
         }
 
         @Override
-        public List<EventoCorporativoDomain> getAll() {
+        public List<EventoCorporativoDomain> getAllByAtivoId(Long idAtivo) {
             return List.of();
         }
 
@@ -157,7 +162,7 @@ class CadastroAgregadoAtivoUseCaseImplTest {
         }
 
         @Override
-        public List<EvolucaoRendaFixaDomain> getAll() {
+        public List<EvolucaoRendaFixaDomain> getAllByAtivoId(Long idAtivo) {
             return List.of();
         }
 

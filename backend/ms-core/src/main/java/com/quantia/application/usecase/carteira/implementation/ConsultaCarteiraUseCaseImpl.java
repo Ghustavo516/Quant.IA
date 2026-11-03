@@ -40,4 +40,15 @@ public class ConsultaCarteiraUseCaseImpl implements ConsultaCarteiraUseCase {
                 .findFirst()
                 .orElse(null);
     }
+
+    @Override
+    public CarteiraDomain consultaCarteiraByNomeETelegramUser(String nome, Long telegramUserId) {
+        if (nome == null || nome.isBlank()) {
+            throw new ServiceException("Informe um nome de carteira para ser consultada");
+        }
+        return carteiraDomainService.getByNomeAndTelegramUserId(nome, telegramUserId)
+                .stream()
+                .findFirst()
+                .orElse(null);
+    }
 }

@@ -10,4 +10,6 @@ public interface ConsultaCarteiraUseCase {
 
     CarteiraDomain consultaCarteiraByNome(String nome, Long userId);
 
+    CarteiraDomain consultaCarteiraByNomeETelegramUser(String nome, Long telegramUserId);
+
 }

@@ -17,9 +17,16 @@ public interface CarteiraRepository extends JpaRepository<CarteiraEntity, Long> 
     @Query("select c from CarteiraEntity c where c.idUsuario = :idUsuario")
     List<CarteiraEntity> buscarPorUsuario(@Param("idUsuario") Long idUsuario);
 
+    @Query("select c from CarteiraEntity c where c.idTelegramUser = :telegramUserId")
+    List<CarteiraEntity> buscarPorTelegramUser(@Param("telegramUserId") Long telegramUserId);
+
     @Query("select c from CarteiraEntity c where c.nome = :nome and c.idUsuario = :userId" )
     List<CarteiraEntity> buscaPorNome(@Param("nome") String nome,
                                       @Param("userId") Long userId);
 
+    @Query("select c from CarteiraEntity c where c.nome = :nome and c.idTelegramUser = :telegramUserId")
+    List<CarteiraEntity> buscaPorNomeETelegramUser(
+            @Param("nome") String nome,
+            @Param("telegramUserId") Long telegramUserId);
 
 }

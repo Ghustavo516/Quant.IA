@@ -119,6 +119,26 @@ class CadastraAtivoUseCaseImplTest {
         }
 
         @Override
+        public List<CarteiraDomain> getAllByUsuarioId(Long idUsuario) {
+            return List.of();
+        }
+
+        @Override
+        public List<CarteiraDomain> getAllByTelegramUserId(Long telegramUserId) {
+            return List.of();
+        }
+
+        @Override
+        public List<CarteiraDomain> getByNome(String nome, Long userId) {
+            return List.of();
+        }
+
+        @Override
+        public List<CarteiraDomain> getByNomeAndTelegramUserId(String nome, Long telegramUserId) {
+            return List.of();
+        }
+
+        @Override
         public CarteiraDomain save(CarteiraDomain domain) {
             return domain;
         }

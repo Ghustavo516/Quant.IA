@@ -9,4 +9,6 @@ public interface ConsultaAllCarteirasUseCase {
     List<CarteiraDomain> consultaAllCarteriras();
 
     List<CarteiraDomain> consultaAllCarteiraByUser(Long userId);
+
+    List<CarteiraDomain> consultaAllCarteirasByTelegramUser(Long telegramUserId);
 }

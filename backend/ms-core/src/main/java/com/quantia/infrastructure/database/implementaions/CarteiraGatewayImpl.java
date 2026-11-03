@@ -37,8 +37,20 @@ public class CarteiraGatewayImpl implements CarteiraGateway {
     }
 
     @Override
+    public List<CarteiraDomain> getAllCarteirasByTelegramUserId(Long telegramUserId) {
+        return repository.buscarPorTelegramUser(telegramUserId).stream()
+                .map(mapper::toCarteiraDomain).toList();
+    }
+
+    @Override
     public List<CarteiraDomain> getByNome(String nome, Long userId) {
         return repository.buscaPorNome(nome, userId).stream()
+                .map(mapper::toCarteiraDomain).toList();
+    }
+
+    @Override
+    public List<CarteiraDomain> getByNomeAndTelegramUserId(String nome, Long telegramUserId) {
+        return repository.buscaPorNomeETelegramUser(nome, telegramUserId).stream()
                 .map(mapper::toCarteiraDomain).toList();
     }
 

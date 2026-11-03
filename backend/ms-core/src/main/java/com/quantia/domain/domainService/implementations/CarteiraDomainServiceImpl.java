@@ -32,8 +32,18 @@ public class CarteiraDomainServiceImpl implements CarteiraDomainService {
     }
 
     @Override
+    public List<CarteiraDomain> getAllByTelegramUserId(Long telegramUserId) {
+        return gateway.getAllCarteirasByTelegramUserId(telegramUserId);
+    }
+
+    @Override
     public List<CarteiraDomain> getByNome(String nome, Long userId) {
         return gateway.getByNome(nome, userId);
+    }
+
+    @Override
+    public List<CarteiraDomain> getByNomeAndTelegramUserId(String nome, Long telegramUserId) {
+        return gateway.getByNomeAndTelegramUserId(nome, telegramUserId);
     }
 
     @Override
