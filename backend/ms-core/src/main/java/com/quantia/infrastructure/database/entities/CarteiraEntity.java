@@ -20,14 +20,12 @@ public class CarteiraEntity {
 
     private Long idUsuario;
 
-    private Long idTelegramUser;
-
     private String nome;
 
     @CreatedDate
     @Column(updatable = false)
     private LocalDateTime dataCriacao;
 
-    @OneToMany(mappedBy = "carteira", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private List<AtivoEntity> ativos;
+    @OneToMany(mappedBy = "carteira", fetch = FetchType.LAZY)
+    private List<AtivoPosicaoEntity> posicoes;
 }

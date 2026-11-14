@@ -1,6 +1,5 @@
 package com.quantia.infrastructure.config.security;
 
-import com.quantia.entrypoint.controllers.handlers.ApiError;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -10,6 +9,8 @@ import tools.jackson.databind.ObjectMapper;
 
 @Configuration
 public class SecurityExceptionHandlerConfig {
+
+    record ApiError(int status, String error, String message, String path) { }
 
     @Bean
     public AuthenticationEntryPoint authenticationEntryPoint(ObjectMapper objectMapper) {

@@ -29,6 +29,7 @@ public class JwtUtil {
         Date expiry = new Date(System.currentTimeMillis() + EXPIRATION);
         return Jwts.builder()
                 .setSubject(username)
+                .claim("token_type", "access")
                 .claim("userId", userId)
                 .setIssuedAt(now)
                 .setExpiration(expiry)
@@ -82,8 +83,13 @@ public class JwtUtil {
 
     public boolean validateToken(String token) {
         try {
-            Jwts.parserBuilder().setSigningKey(getSigningKey()).build().parseClaimsJws(token);
-            return true;
+            Claims claims = Jwts.parserBuilder().setSigningKey(getSigningKey()).build()
+                    .parseClaimsJws(token).getBody();
+            String userId = extractUserId(claims);
+            return "access".equals(claims.get("token_type"))
+                    && claims.getExpiration() != null
+                    && claims.getSubject() != null && !claims.getSubject().isBlank()
+                    && userId != null && Long.parseLong(userId) > 0;
         } catch (JwtException | IllegalArgumentException e) {
             return false;
         }

@@ -2,7 +2,6 @@ package com.quantia.infrastructure.config.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -36,18 +35,14 @@ public class SecurityConfig {
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.GET, "/ms-quantia/v1/alertas/*").permitAll()
-//                        .requestMatchers(HttpMethod.POST, "/v1/users").permitAll()
                         .requestMatchers("/ping").permitAll()
-                        .requestMatchers(
-                                "/h2-console/**",
-                                "/v3/api-docs/**",
-                                "/v1/carteiras",
-                                "/v1/ativos",
-                                "/**",
-                                "/swagger-ui/**"
-                        ).permitAll()
-                        .anyRequest().authenticated()
+                        .requestMatchers("/v1/mercado/ativos", "/v1/mercado/ativos/**",
+                                "/v1/mercado/cotacoes", "/v1/mercado/cotacoes/**",
+                                "/v1/minhas-carteiras", "/v1/minhas-carteiras/**",
+                                "/v1/meus-alertas", "/v1/meus-alertas/**",
+                                "/v1/meu-usuario",
+                                "/v1/telegram/vinculo", "/v1/telegram/vinculo/**").authenticated()
+                        .anyRequest().denyAll()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(exception -> exception
@@ -59,7 +54,8 @@ public class SecurityConfig {
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration)
+            throws Exception {
         return authenticationConfiguration.getAuthenticationManager();
     }
 }

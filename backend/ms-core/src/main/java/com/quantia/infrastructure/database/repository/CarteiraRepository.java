@@ -1,32 +1,23 @@
 package com.quantia.infrastructure.database.repository;
 
 import com.quantia.infrastructure.database.entities.CarteiraEntity;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface CarteiraRepository extends JpaRepository<CarteiraEntity, Long> {
 
-    @Query("select case when count(c) > 0 then true else false end from CarteiraEntity c "
-            + "where c.id = :idCarteira and c.idUsuario = :idUsuario")
-    boolean pertenceAoUsuario(@Param("idCarteira") Long idCarteira,
-                              @Param("idUsuario") Long idUsuario);
+    Optional<CarteiraEntity> findByIdAndIdUsuario(Long id, Long idUsuario);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select c from CarteiraEntity c where c.id = :id and c.idUsuario = :usuarioId")
+    Optional<CarteiraEntity> buscarParaAlteracao(@Param("id") Long id, @Param("usuarioId") Long usuarioId);
 
     @Query("select c from CarteiraEntity c where c.idUsuario = :idUsuario")
     List<CarteiraEntity> buscarPorUsuario(@Param("idUsuario") Long idUsuario);
-
-    @Query("select c from CarteiraEntity c where c.idTelegramUser = :telegramUserId")
-    List<CarteiraEntity> buscarPorTelegramUser(@Param("telegramUserId") Long telegramUserId);
-
-    @Query("select c from CarteiraEntity c where c.nome = :nome and c.idUsuario = :userId" )
-    List<CarteiraEntity> buscaPorNome(@Param("nome") String nome,
-                                      @Param("userId") Long userId);
-
-    @Query("select c from CarteiraEntity c where c.nome = :nome and c.idTelegramUser = :telegramUserId")
-    List<CarteiraEntity> buscaPorNomeETelegramUser(
-            @Param("nome") String nome,
-            @Param("telegramUserId") Long telegramUserId);
-
 }

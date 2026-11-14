@@ -1,14 +1,15 @@
 package com.quantia.infrastructure.config;
 
-import com.quantia.infrastructure.ai.tools.CarteiraTools;
-import com.quantia.infrastructure.ai.tools.AtivoTools;
+import com.quantia.infrastructure.ai.tools.AlertaUsuarioTools;
+import com.quantia.infrastructure.ai.tools.AtivoMercadoTools;
+import com.quantia.infrastructure.ai.tools.CarteiraUsuarioTools;
+import com.quantia.infrastructure.ai.tools.CotacaoMercadoTools;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.ai.chat.client.ChatClient;
-
 
 /**Responsavel por dar instruções gerais, ferramentas e componentes para a IA*/
 
@@ -16,15 +17,17 @@ import org.springframework.ai.chat.client.ChatClient;
 public class AiConfiguration {
 
     @Bean
-    public ChatMemory chatMemory(){
+    public ChatMemory chatMemory() {
         return MessageWindowChatMemory.builder().build();
     }
 
     @Bean
     public ChatClient chatClient(ChatClient.Builder builder,
                                  ChatMemory chatMemory,
-                                 CarteiraTools carteiraTools,
-                                 AtivoTools ativoTools){
+                                 AtivoMercadoTools ativoMercadoTools,
+                                 CarteiraUsuarioTools carteiraUsuarioTools,
+                                 AlertaUsuarioTools alertaUsuarioTools,
+                                 CotacaoMercadoTools cotacaoMercadoTools) {
         return builder.defaultSystem(
                 """
                           Você é o assistente financeiro do Quantia.
@@ -47,23 +50,10 @@ public class AiConfiguration {
                           Quando faltarem informações, pergunte
                           ao usuário.
 
-                          CONTEXTO DE CARTEIRA E ATIVO:
-                           - Reutilize a carteira mencionada nas mensagens anteriores quando ela for inequívoca.
-                           - Nunca escolha uma carteira automaticamente apenas porque o usuário possui uma única carteira.
-                           - Se nenhuma carteira estiver explícita na mensagem atual ou no contexto da conversa, pergunte qual deve ser usada.
-                           - Se houver mais de uma possibilidade no contexto, pergunte qual deve ser usada.
-                           - Identifique se o ativo é renda variável ou renda fixa pelo nome, ticker e demais dados informados.
-                           - Nunca invente tipo, indexador, taxa ou vencimento. Pergunte quando não for possível inferir com segurança.
+                          Só altere ou exclua dados quando o usuário solicitar expressamente.
 
-                          CONFIRMAÇÃO:
-                           - Ferramentas de escrita apenas preparam uma operação pendente.
-                           - Informe ao usuário o resumo retornado pela ferramenta e aguarde a resposta dele.
-                           - Nunca diga que a operação foi concluída antes do retorno de confirmação do sistema.
-    
-                          Não afirme que uma operação foi concluída
-                          se ela ainda não foi executada.
                 """)
-                .defaultTools(carteiraTools, ativoTools)
+                .defaultTools(ativoMercadoTools, carteiraUsuarioTools, alertaUsuarioTools, cotacaoMercadoTools)
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
                 .build();
     }
