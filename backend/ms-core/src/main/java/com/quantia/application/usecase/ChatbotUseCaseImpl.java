@@ -2,7 +2,7 @@ package com.quantia.application.usecase;
 
 import com.quantia.application.port.input.ChatbotUseCase;
 import com.quantia.application.port.output.AiConversationPort;
-import com.quantia.application.usecase.usuario.TelegramVinculoUseCase;
+import com.quantia.application.usecase.usuario.UsuarioUseCase;
 import org.springframework.stereotype.Service;
 
 /** Responsavel por orquestrar o processamento da conversa */
@@ -11,17 +11,16 @@ import org.springframework.stereotype.Service;
 public class ChatbotUseCaseImpl implements ChatbotUseCase {
 
     private final AiConversationPort aiConversationPort;
-    private final TelegramVinculoUseCase vinculoUseCase;
+    private final UsuarioUseCase usuarioTelegram;
 
-    public ChatbotUseCaseImpl(AiConversationPort aiConversationPort, TelegramVinculoUseCase vinculoUseCase) {
+    public ChatbotUseCaseImpl(AiConversationPort aiConversationPort, UsuarioUseCase usuarioTelegram) {
         this.aiConversationPort = aiConversationPort;
-        this.vinculoUseCase = vinculoUseCase;
+        this.usuarioTelegram = usuarioTelegram;
     }
 
     @Override
     public String execute(Long userId, Long chatId, String message) {
-        return vinculoUseCase.buscarUsuario(userId)
-                .map(usuarioId -> aiConversationPort.conversation(usuarioId, chatId, message))
-                .orElse("Vincule sua conta antes de consultar suas carteiras. Envie /start para receber instruções.");
+        Long usuarioId = usuarioTelegram.obterOuCriar(userId, chatId).getIdUsuario();
+        return aiConversationPort.conversation(usuarioId, chatId, message);
     }
 }

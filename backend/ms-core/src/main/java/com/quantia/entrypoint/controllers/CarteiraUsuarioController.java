@@ -1,114 +1,82 @@
 package com.quantia.entrypoint.controllers;
 
 import com.quantia.application.usecase.carteira.CarteiraUsuarioUseCase;
+import com.quantia.application.usecase.usuario.UsuarioUseCase;
 import com.quantia.domain.enums.TipoOperacaoEnum;
-import com.quantia.domain.enums.TipoVariavelEnum;
-import com.quantia.domain.model.AtivoLancamentoVariavel;
-import com.quantia.domain.model.AtivoPosicaoVariavel;
 import com.quantia.domain.model.CarteiraDomain;
-import com.quantia.infrastructure.config.security.SecurityUtil;
+import com.quantia.entrypoint.controllers.mappers.CarteiraDtoMapper;
+import com.quantia.generated.api.CarteiraApi;
+import com.quantia.generated.model.CarteiraResponseDto;
+import com.quantia.generated.model.CriarCarteiraRequestDto;
+import com.quantia.generated.model.LancamentoRequestDto;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.Date;
 import java.util.List;
 
 @RestController
-@RequestMapping("/v1/minhas-carteiras")
-public class CarteiraUsuarioController {
+public class CarteiraUsuarioController implements CarteiraApi {
 
     private final CarteiraUsuarioUseCase useCase;
-    private final SecurityUtil securityUtil;
+    private final UsuarioUseCase usuarios;
+    private final CarteiraDtoMapper mapper;
 
-    public CarteiraUsuarioController(CarteiraUsuarioUseCase useCase, SecurityUtil securityUtil) {
+    public CarteiraUsuarioController(CarteiraUsuarioUseCase useCase,
+                                     UsuarioUseCase usuarios,
+                                     CarteiraDtoMapper mapper) {
         this.useCase = useCase;
-        this.securityUtil = securityUtil;
+        this.usuarios = usuarios;
+        this.mapper = mapper;
     }
 
-    @GetMapping
-    public List<CarteiraResponse> listar() {
-        return useCase.listar(usuarioAtual()).stream().map(CarteiraResponse::de).toList();
+    @Override
+    public ResponseEntity<List<CarteiraResponseDto>> listarCarteiras(Long telegramId) {
+        Long idUsuario = usuarios.buscarIdPorTelegram(telegramId);
+        List<CarteiraDomain> carteiraList = useCase.listar(idUsuario);
+        List<CarteiraResponseDto> response = mapper.toCarteiras(carteiraList);
+        return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/{id}")
-    public CarteiraResponse buscar(@PathVariable Long id) {
-        return CarteiraResponse.de(useCase.buscar(usuarioAtual(), id));
+    @Override
+    public ResponseEntity<CarteiraResponseDto> buscarCarteira(Long id, Long telegramId) {
+        Long idUsuario = usuarios.buscarIdPorTelegram(telegramId);
+        CarteiraDomain carteira = useCase.buscar(idUsuario, id);
+        CarteiraResponseDto response = mapper.toResponse(carteira);
+        return ResponseEntity.ok(response);
     }
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public CarteiraResponse criar(@RequestBody CriarCarteiraRequest request) {
-        return CarteiraResponse.de(useCase.criar(usuarioAtual(), request.nome()));
+    @Override
+    public ResponseEntity<CarteiraResponseDto> criarCarteira(Long telegramId, CriarCarteiraRequestDto request) {
+        Long idUsuario = usuarios.buscarIdPorTelegram(telegramId);
+        CarteiraDomain carteira = useCase.criar(idUsuario, request.getNome());
+        CarteiraResponseDto response = mapper.toResponse(carteira);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    @PutMapping("/{id}")
-    public CarteiraResponse renomear(@PathVariable Long id, @RequestBody CriarCarteiraRequest request) {
-        return CarteiraResponse.de(useCase.renomear(usuarioAtual(), id, request.nome()));
+    @Override
+    public ResponseEntity<CarteiraResponseDto> renomearCarteira(Long id, Long telegramId, CriarCarteiraRequestDto request) {
+        Long idUsuario = usuarios.buscarIdPorTelegram(telegramId);
+        CarteiraDomain carteira = useCase.renomear(idUsuario, id, request.getNome());
+        CarteiraResponseDto response = mapper.toResponse(carteira);
+        return ResponseEntity.ok(response);
     }
 
-    @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void excluir(@PathVariable Long id) {
-        useCase.excluir(usuarioAtual(), id);
+    @Override
+    public ResponseEntity<Void> excluirCarteira(Long id, Long telegramId) {
+        Long idUsuario = usuarios.buscarIdPorTelegram(telegramId);
+        useCase.excluir(idUsuario, id);
+        return ResponseEntity.noContent().build();
     }
 
-    @PostMapping("/{id}/lancamentos")
-    @ResponseStatus(HttpStatus.CREATED)
-    public void registrarLancamento(@PathVariable Long id, @RequestBody LancamentoRequest request) {
-        useCase.registrarLancamento(usuarioAtual(), id, request.ticket(), request.tipo(),
-                request.quantidade(), request.precoUnitario(), request.data());
-    }
-
-    private Long usuarioAtual() {
-        Long id = securityUtil.getUserId();
-        if (id == null) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuário não identificado");
-        }
-        return id;
-    }
-
-    public record CriarCarteiraRequest(String nome) {
-    }
-
-    public record LancamentoRequest(String ticket, TipoOperacaoEnum tipo, Integer quantidade,
-                                    BigDecimal precoUnitario, LocalDateTime data) {
-    }
-
-    public record CarteiraResponse(Long id, String nome, Date dataCriacao, List<PosicaoResponse> posicoes) {
-        static CarteiraResponse de(CarteiraDomain carteira) {
-            List<PosicaoResponse> posicoes = carteira.getAtivoPosicaoVariavelList() == null ? List.of()
-                    : carteira.getAtivoPosicaoVariavelList().stream().map(PosicaoResponse::de).toList();
-            return new CarteiraResponse(carteira.getId(), carteira.getNome(), carteira.getDataCriacao(), posicoes);
-        }
-    }
-
-    public record PosicaoResponse(Long id, Long ativoId, String ticket, String nome, TipoVariavelEnum tipo,
-                                  List<LancamentoResponse> lancamentos) {
-        static PosicaoResponse de(AtivoPosicaoVariavel posicao) {
-            var ativo = posicao.getAtivoVariavel();
-            List<LancamentoResponse> lancamentos = posicao.getAtivoLancamentoList() == null ? List.of()
-                    : posicao.getAtivoLancamentoList().stream().map(LancamentoResponse::de).toList();
-            return new PosicaoResponse(posicao.getId(), ativo.getId(), ativo.getTicket(), ativo.getNome(),
-                    ativo.getTipo(), lancamentos);
-        }
-    }
-
-    public record LancamentoResponse(Long id, TipoOperacaoEnum tipo, Integer quantidade,
-                                     BigDecimal precoUnitario, Date data) {
-        static LancamentoResponse de(AtivoLancamentoVariavel lancamento) {
-            return new LancamentoResponse(lancamento.getId(), lancamento.getTipoOperacao(),
-                    lancamento.getQuantidade(), lancamento.getPrecoUnitario(), lancamento.getData());
-        }
+    @Override
+    public ResponseEntity<Void> registrarLancamento(Long id, Long telegramId, LancamentoRequestDto request) {
+        Long idUsuario = usuarios.buscarIdPorTelegram(telegramId);
+        TipoOperacaoEnum tipo = mapper.toTipoOperacao(request.getTipo());
+        LocalDateTime data = mapper.toData(request.getData());
+        useCase.registrarLancamento(idUsuario, id, request.getTicket(), tipo,
+                request.getQuantidade(), request.getPrecoUnitario(), data);
+        return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 }

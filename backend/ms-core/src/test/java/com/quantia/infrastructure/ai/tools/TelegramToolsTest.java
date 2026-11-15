@@ -4,7 +4,8 @@ import com.quantia.application.usecase.alerta.AlertaUsuarioUseCase;
 import com.quantia.application.usecase.carteira.CarteiraUsuarioUseCase;
 import com.quantia.domain.enums.TipoCondicaoAlertaEnum;
 import com.quantia.domain.enums.TipoOperacaoEnum;
-import com.quantia.domain.model.Alerta;
+import com.quantia.domain.exception.BadRequestException;
+import com.quantia.domain.model.AlertaDomain;
 import com.quantia.domain.model.CarteiraDomain;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.model.ToolContext;
@@ -27,6 +28,8 @@ class TelegramToolsTest {
         carteira.setNome("Principal");
         when(useCase.criar(42L, "Principal")).thenReturn(carteira);
         when(useCase.renomear(42L, 9L, "Principal")).thenReturn(carteira);
+        when(useCase.criar(42L, "Inválida")).thenThrow(new BadRequestException("Nome inválido"));
+        assertEquals("Nome inválido", tools.criar("Inválida", contexto));
 
         assertTrue(tools.criar("Principal", contexto).contains("9"));
         assertTrue(tools.renomear(9L, "Principal", contexto).contains("Principal"));
@@ -46,10 +49,10 @@ class TelegramToolsTest {
         AlertaUsuarioUseCase useCase = mock(AlertaUsuarioUseCase.class);
         AlertaUsuarioTools tools = new AlertaUsuarioTools(useCase);
         ToolContext contexto = new ToolContext(Map.of("usuarioId", 42L));
-        Alerta alerta = new Alerta();
-        alerta.setId(8L);
+        AlertaDomain alertaDomain = new AlertaDomain();
+        alertaDomain.setId(8L);
         when(useCase.criar(42L, "PETR4", TipoCondicaoAlertaEnum.MAIOR_IGUAL, new BigDecimal("40")))
-                .thenReturn(alerta);
+                .thenReturn(alertaDomain);
 
         assertTrue(tools.criar("PETR4", TipoCondicaoAlertaEnum.MAIOR_IGUAL,
                 new BigDecimal("40"), contexto).contains("8"));

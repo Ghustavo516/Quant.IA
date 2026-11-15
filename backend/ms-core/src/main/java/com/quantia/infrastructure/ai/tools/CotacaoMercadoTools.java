@@ -1,6 +1,6 @@
 package com.quantia.infrastructure.ai.tools;
 
-import com.quantia.application.usecase.cotacao.CotacaoMercadoUseCase;
+import com.quantia.application.usecase.cotacao.CotacaoUseCase;
 import com.quantia.domain.exception.BadRequestException;
 import com.quantia.domain.exception.ResourceNotFoundException;
 import org.springframework.ai.tool.annotation.Tool;
@@ -10,9 +10,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class CotacaoMercadoTools {
 
-    private final CotacaoMercadoUseCase useCase;
+    private final CotacaoUseCase useCase;
 
-    public CotacaoMercadoTools(CotacaoMercadoUseCase useCase) {
+    public CotacaoMercadoTools(CotacaoUseCase useCase) {
         this.useCase = useCase;
     }
 
@@ -26,7 +26,7 @@ public class CotacaoMercadoTools {
             return String.format("%s: R$ %s; data: %s; fonte: %s", cotacao.getAtivo().getTicket(),
                     cotacao.getPreco().toPlainString(), cotacao.getData(), cotacao.getFonte());
         } catch (BadRequestException | ResourceNotFoundException exception) {
-            return exception.getReason();
+            return exception.getMessage();
         }
     }
 }

@@ -1,6 +1,7 @@
 package com.quantia.application.usecase.carteira;
 
 import com.quantia.application.gateway.CarteiraUsuarioGateway;
+import com.quantia.application.usecase.carteira.implementation.CarteiraUsuarioUseCaseImpl;
 import com.quantia.domain.enums.TipoOperacaoEnum;
 import com.quantia.domain.exception.BadRequestException;
 import com.quantia.domain.exception.ResourceNotFoundException;
@@ -18,7 +19,7 @@ import static org.mockito.Mockito.*;
 class CarteiraUsuarioUseCaseTest {
 
     private final CarteiraUsuarioGateway gateway = mock(CarteiraUsuarioGateway.class);
-    private final CarteiraUsuarioUseCase useCase = new CarteiraUsuarioUseCase(gateway);
+    private final CarteiraUsuarioUseCaseImpl useCase = new CarteiraUsuarioUseCaseImpl(gateway);
 
     @Test
     void consultaSempreUsaIdentidadeDoUsuario() {

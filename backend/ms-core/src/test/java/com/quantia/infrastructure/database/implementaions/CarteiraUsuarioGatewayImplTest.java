@@ -28,7 +28,14 @@ class CarteiraUsuarioGatewayImplTest {
     private final LancamentoRendaVariavelRepository lancamentoRepository =
             mock(LancamentoRendaVariavelRepository.class);
     private final CarteiraUsuarioGatewayImpl gateway = new CarteiraUsuarioGatewayImpl(
-            repository, ativoRepository, posicaoRepository, lancamentoRepository);
+            repository, ativoRepository, posicaoRepository, lancamentoRepository,
+            carteiraMapper());
+
+    private static com.quantia.infrastructure.database.mappers.CarteiraEntityMapper carteiraMapper() {
+        return new com.quantia.infrastructure.database.mappers.CarteiraEntityMapperImpl(
+                new com.quantia.infrastructure.database.mappers.AtivoEntityMapperImpl(),
+                new com.quantia.infrastructure.database.mappers.DataEntityMapper());
+    }
 
     @Test
     void consultaCarteiraPeloIdEDonoEMapeiaPosicao() {

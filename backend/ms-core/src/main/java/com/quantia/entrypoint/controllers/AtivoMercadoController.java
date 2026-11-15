@@ -1,43 +1,46 @@
 package com.quantia.entrypoint.controllers;
 
 import com.quantia.application.usecase.ativo.AtivoMercadoUseCase;
-import com.quantia.domain.model.AtivoVariavel;
+import com.quantia.domain.model.AtivoVariavelDomain;
+import com.quantia.entrypoint.controllers.mappers.MercadoDtoMapper;
+import com.quantia.generated.api.AtivoApi;
+import com.quantia.generated.model.AtivoDto;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/v1/mercado/ativos")
-public class AtivoMercadoController {
+public class AtivoMercadoController implements AtivoApi {
 
     private final AtivoMercadoUseCase useCase;
+    private final MercadoDtoMapper mapper;
 
-    public AtivoMercadoController(AtivoMercadoUseCase useCase) {
+    public AtivoMercadoController(AtivoMercadoUseCase useCase, MercadoDtoMapper mapper) {
         this.useCase = useCase;
+        this.mapper = mapper;
     }
 
-    @GetMapping
-    public List<AtivoVariavel> listar() {
-        return useCase.listar();
+    @Override
+    public ResponseEntity<List<AtivoDto>> listarAtivos() {
+        List<AtivoVariavelDomain> ativoList = useCase.listar();
+        List<AtivoDto> response = mapper.toAtivos(ativoList);
+        return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/{ticket}")
-    public AtivoVariavel buscar(@PathVariable String ticket) {
-        return useCase.buscar(ticket);
+    @Override
+    public ResponseEntity<AtivoDto> buscarAtivo(String ticket) {
+        AtivoVariavelDomain ativo = useCase.buscar(ticket);
+        AtivoDto response = mapper.toResponse(ativo);
+        return ResponseEntity.ok(response);
     }
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('ADMIN')")
-    public AtivoVariavel cadastrar(@RequestBody AtivoVariavel ativo) {
-        return useCase.cadastrar(ativo);
+    @Override
+    public ResponseEntity<AtivoDto> cadastrarAtivo(AtivoDto ativo) {
+        AtivoVariavelDomain ativoDomain = mapper.toDomain(ativo);
+        AtivoVariavelDomain ativoCadastrado = useCase.cadastrar(ativoDomain);
+        AtivoDto response = mapper.toResponse(ativoCadastrado);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }

@@ -11,6 +11,7 @@ public class UsuarioDomain {
 
     private Long idUsuario;
     private Long idTelegramUsuario;
+    private Long idConversaTelegram;
     private List<CarteiraDomain> carteiras;
-    private List<Alerta> alertas;
+    private List<AlertaDomain> alertaDomains;
 }

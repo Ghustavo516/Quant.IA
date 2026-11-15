@@ -5,10 +5,10 @@ import com.quantia.domain.enums.StatusAlertaEnum;
 import com.quantia.domain.enums.TipoCondicaoAlertaEnum;
 import com.quantia.domain.exception.BadRequestException;
 import com.quantia.domain.exception.ResourceNotFoundException;
-import com.quantia.domain.model.Alerta;
-import com.quantia.domain.model.AtivoVariavel;
+import com.quantia.domain.model.AlertaDomain;
 import com.quantia.infrastructure.database.entities.AlertaUsuarioEntity;
 import com.quantia.infrastructure.database.entities.AtivoMercadoEntity;
+import com.quantia.infrastructure.database.mappers.AlertaEntityMapper;
 import com.quantia.infrastructure.database.repository.AlertaUsuarioRepository;
 import com.quantia.infrastructure.database.repository.AtivoMercadoRepository;
 import org.springframework.stereotype.Service;
@@ -16,32 +16,34 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class AlertaUsuarioGatewayImpl implements AlertaUsuarioGateway {
 
     private final AlertaUsuarioRepository repository;
     private final AtivoMercadoRepository ativoRepository;
+    private final AlertaEntityMapper mapper;
 
-    public AlertaUsuarioGatewayImpl(AlertaUsuarioRepository repository, AtivoMercadoRepository ativoRepository) {
+    public AlertaUsuarioGatewayImpl(AlertaUsuarioRepository repository, AtivoMercadoRepository ativoRepository, AlertaEntityMapper mapper) {
         this.repository = repository;
         this.ativoRepository = ativoRepository;
+        this.mapper = mapper;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Alerta> listar(Long usuarioId) {
-        return repository.findByIdUsuario(usuarioId).stream().map(this::paraDomain).toList();
+    public List<AlertaDomain> listar(Long usuarioId) {
+        return repository.findByIdUsuario(usuarioId).stream().map(mapper::toDomain).toList();
     }
 
     @Override
     @Transactional
-    public Alerta criar(Long usuarioId, String ticket, TipoCondicaoAlertaEnum condicao, BigDecimal precoAlvo) {
+    public AlertaDomain criar(Long usuarioId, String ticket, TipoCondicaoAlertaEnum condicao, BigDecimal precoAlvo) {
         AtivoMercadoEntity ativo = ativoRepository.findByCodigoIgnoreCase(ticket)
                 .orElseThrow(() -> new ResourceNotFoundException("Ativo não encontrado"));
+
         AlertaUsuarioEntity entity = new AlertaUsuarioEntity();
         entity.setIdUsuario(usuarioId);
         entity.setAtivo(ativo);
@@ -49,12 +51,13 @@ public class AlertaUsuarioGatewayImpl implements AlertaUsuarioGateway {
         entity.setPrecoAlvo(precoAlvo);
         entity.setStatus(StatusAlertaEnum.ATIVO);
         entity.setDataCriacao(LocalDateTime.now());
-        return paraDomain(repository.save(entity));
+        return mapper.toDomain(repository.save(entity));
     }
 
     @Override
     @Transactional
     public void cancelar(Long usuarioId, Long alertaId) {
+
         AlertaUsuarioEntity entity = repository.findByIdAndIdUsuario(alertaId, usuarioId)
                 .orElseThrow(() -> new ResourceNotFoundException("Alerta não encontrado"));
         if (entity.getStatus() != StatusAlertaEnum.ATIVO) {
@@ -64,20 +67,16 @@ public class AlertaUsuarioGatewayImpl implements AlertaUsuarioGateway {
         repository.save(entity);
     }
 
-    private Alerta paraDomain(AlertaUsuarioEntity entity) {
-        AtivoVariavel ativo = new AtivoVariavel();
-        ativo.setId(entity.getAtivo().getId());
-        ativo.setTicket(entity.getAtivo().getCodigo());
-        ativo.setNome(entity.getAtivo().getNome());
-        ativo.setTipo(entity.getAtivo().getTipoVariavelEnum());
-        Alerta alerta = new Alerta();
-        alerta.setId(entity.getId());
-        alerta.setIdUsuario(entity.getIdUsuario());
-        alerta.setAtivo(ativo);
-        alerta.setCondicao(entity.getCondicao());
-        alerta.setPrecoAlvo(entity.getPrecoAlvo());
-        alerta.setStatus(entity.getStatus());
-        alerta.setDataCriacao(Date.from(entity.getDataCriacao().atZone(ZoneId.systemDefault()).toInstant()));
-        return alerta;
+    @Override
+    public Optional<AlertaDomain> buscarParaAlteracao(Long id) {
+        return repository.buscarParaAlteracao(id).map(mapper::toDomain);
+    }
+
+    @Override
+    public void marcarDisparado(Long id) {
+        AlertaUsuarioEntity entity = repository.buscarParaAlteracao(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Alerta não encontrado"));
+        entity.setStatus(StatusAlertaEnum.DISPARADO);
+        repository.save(entity);
     }
 }

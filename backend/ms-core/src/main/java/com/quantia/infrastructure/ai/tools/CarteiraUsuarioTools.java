@@ -57,7 +57,7 @@ public class CarteiraUsuarioTools {
             CarteiraDomain carteira = useCase.criar(usuarioId(context), nome);
             return "Carteira " + carteira.getNome() + " criada com ID " + carteira.getId() + ".";
         } catch (BadRequestException exception) {
-            return exception.getReason();
+            return exception.getMessage();
         }
     }
 
@@ -68,7 +68,7 @@ public class CarteiraUsuarioTools {
             CarteiraDomain carteira = useCase.renomear(usuarioId(context), carteiraId, nome);
             return "Carteira renomeada para " + carteira.getNome() + ".";
         } catch (BadRequestException | ResourceNotFoundException exception) {
-            return exception.getReason();
+            return exception.getMessage();
         }
     }
 
@@ -78,12 +78,13 @@ public class CarteiraUsuarioTools {
             useCase.excluir(usuarioId(context), carteiraId);
             return "Carteira e lançamentos excluídos.";
         } catch (BadRequestException | ResourceNotFoundException exception) {
-            return exception.getReason();
+            return exception.getMessage();
         }
     }
 
     @Tool(name = "registrarLancamentoCarteira", description = """
-        Registra uma compra ou venda na carteira com a data de hoje. Só use quando o usuário informar carteira, ativo, tipo, quantidade e preço.
+        Registra uma compra ou venda na carteira com a data de hoje. 
+        Só use quando o usuário informar carteira, ativo, tipo, quantidade e preço.
         """
     )
     public String registrar(@ToolParam(description = "ID da carteira") Long carteiraId,
@@ -96,7 +97,7 @@ public class CarteiraUsuarioTools {
             useCase.registrarLancamento(usuarioId(context), carteiraId, ticket, tipo, quantidade, precoUnitario, null);
             return "Lançamento registrado na carteira.";
         } catch (BadRequestException | ResourceNotFoundException exception) {
-            return exception.getReason();
+            return exception.getMessage();
         }
     }
 

@@ -1,40 +1,40 @@
 package com.quantia;
 
+import com.quantia.application.port.input.ChatbotUseCase;
+import com.quantia.application.port.output.AiConversationPort;
 import com.quantia.application.usecase.alerta.AlertaUsuarioUseCase;
 import com.quantia.application.usecase.ativo.AtivoMercadoUseCase;
 import com.quantia.application.usecase.carteira.CarteiraUsuarioUseCase;
-import com.quantia.application.usecase.cotacao.CotacaoMercadoUseCase;
-import com.quantia.application.usecase.usuario.TelegramVinculoUseCase;
+import com.quantia.application.usecase.cotacao.CotacaoUseCase;
+import com.quantia.application.usecase.usuario.UsuarioUseCase;
 import com.quantia.domain.enums.StatusAlertaEnum;
 import com.quantia.domain.enums.TipoCondicaoAlertaEnum;
 import com.quantia.domain.enums.TipoOperacaoEnum;
 import com.quantia.domain.enums.TipoVariavelEnum;
 import com.quantia.domain.exception.BadRequestException;
 import com.quantia.domain.exception.ResourceNotFoundException;
-import com.quantia.domain.model.AtivoVariavel;
-import com.quantia.infrastructure.config.security.JwtUtil;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
-import io.jsonwebtoken.security.Keys;
+import com.quantia.domain.model.AtivoVariavelDomain;
+import com.quantia.entrypoint.telegram.handler.StartCommandHandler;
+import com.quantia.infrastructure.ai.tools.CarteiraUsuarioTools;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
-import java.util.Date;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.test.web.servlet.setup.MockMvcBuilders.webAppContextSetup;
 
 @SpringBootTest(properties = {
@@ -42,114 +42,124 @@ import static org.springframework.test.web.servlet.setup.MockMvcBuilders.webAppC
         "spring.datasource.username=sa", "spring.datasource.password=",
         "spring.datasource.driver-class-name=org.h2.Driver",
         "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
-        "spring.jpa.hibernate.ddl-auto=create-drop",
-        "spring.jpa.show-sql=false",
-        "jwt.secret=a-test-secret-with-at-least-32-bytes",
-        "telegram.enabled=false", "springdoc.api-docs.enabled=false", "springdoc.swagger-ui.enabled=false"
+        "spring.jpa.hibernate.ddl-auto=create-drop", "spring.jpa.show-sql=false",
+        "spring.ai.ollama.chat.model=qwen3:1.7b", "telegram.enabled=false"
 })
 @Transactional
 class FluxoCarteiraIntegrationTest {
-
+    @MockitoBean private AiConversationPort ia;
     @Autowired private AtivoMercadoUseCase ativos;
     @Autowired private CarteiraUsuarioUseCase carteiras;
-    @Autowired private TelegramVinculoUseCase vinculo;
+    @Autowired private UsuarioUseCase usuarios;
+    @Autowired private StartCommandHandler inicio;
+    @Autowired private ChatbotUseCase conversa;
+    @Autowired private CarteiraUsuarioTools ferramentas;
     @Autowired private AlertaUsuarioUseCase alertas;
-    @Autowired private CotacaoMercadoUseCase cotacoes;
-    @Autowired private JwtUtil jwt;
+    @Autowired private CotacaoUseCase cotacoes;
     @Autowired private WebApplicationContext context;
     private MockMvc mvc;
 
     @BeforeEach
-    void criarCliente() {
-        mvc = webAppContextSetup(context).apply(springSecurity()).build();
+    void criarCliente() { mvc = webAppContextSetup(context).build(); }
+
+    @Test
+    void primeiraConversaCriaUsuarioEConsultaApenasSuaCarteira() {
+        assertTrue(inicio.execute("", 50L, 51L).contains("investimentos"));
+        Long primeiro = usuarios.buscarIdPorTelegram(50L);
+        assertEquals(primeiro, usuarios.obterOuCriar(50L, 51L).getIdUsuario());
+        Long segundo = usuarios.obterOuCriar(60L, 61L).getIdUsuario();
+        assertNotEquals(primeiro, segundo);
+        carteiras.criar(primeiro, "Minha carteira");
+        carteiras.criar(segundo, "Outra carteira");
+        when(ia.conversation(primeiro, 51L, "minhas carteiras"))
+                .thenAnswer(invocation -> ferramentas.listar(new ToolContext(Map.of("usuarioId", primeiro))));
+        String resposta = conversa.execute(50L, 51L, "minhas carteiras");
+        assertTrue(resposta.contains("Minha carteira"));
+        assertFalse(resposta.contains("Outra carteira"));
     }
 
     @Test
-    void carteiraEPosicoesSaoAcessiveisSomentePeloDono() throws Exception {
-        AtivoVariavel ativo = new AtivoVariavel();
-        ativo.setTicket("PETR4");
-        ativo.setNome("Petrobras");
-        ativo.setTipo(TipoVariavelEnum.ACAO);
+    void carteiraEPosicoesSaoAssociadasAoUsuario() throws Exception {
+        Long dono = usuarios.obterOuCriar(50L, 51L).getIdUsuario();
+        usuarios.obterOuCriar(60L, 61L);
+        AtivoVariavelDomain ativo = new AtivoVariavelDomain();
+        ativo.setTicket("PETR4"); ativo.setNome("Petrobras"); ativo.setTipo(TipoVariavelEnum.ACAO);
         ativos.cadastrar(ativo);
-        var carteira = carteiras.criar(10L, "Principal");
-        carteiras.registrarLancamento(10L, carteira.getId(), "PETR4", TipoOperacaoEnum.ENTRADA,
+        var carteira = carteiras.criar(dono, "Principal");
+        carteiras.registrarLancamento(dono, carteira.getId(), "PETR4", TipoOperacaoEnum.ENTRADA,
                 10, new BigDecimal("30"), LocalDateTime.now());
-        assertEquals(10, carteiras.buscar(10L, carteira.getId()).getAtivoPosicaoVariavelList()
-                .getFirst().getAtivoLancamentoList().getFirst().getQuantidade());
-        assertThrows(ResourceNotFoundException.class, () -> carteiras.buscar(11L, carteira.getId()));
-        assertThrows(BadRequestException.class, () -> carteiras.registrarLancamento(10L, carteira.getId(),
+        mvc.perform(get("/v1/minhas-carteiras/{id}", carteira.getId()).header("X-Telegram-User-Id", "50"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.posicoes[0].ticket").value("PETR4"))
+                .andExpect(jsonPath("$.posicoes[0].lancamentos[0].quantidade").value(10));
+        mvc.perform(get("/v1/minhas-carteiras/{id}", carteira.getId()).header("X-Telegram-User-Id", "60"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("Carteira não encontrada"));
+        mvc.perform(post("/v1/minhas-carteiras").header("X-Telegram-User-Id", "50")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"nome\":\"  \"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("Informe um nome de carteira válido"));
+        mvc.perform(get("/v1/meu-usuario").header("X-Telegram-User-Id", "50"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.idTelegramUsuario").value(50));
+        assertThrows(BadRequestException.class, () -> carteiras.registrarLancamento(dono, carteira.getId(),
                 "PETR4", TipoOperacaoEnum.SAIDA, 11, BigDecimal.TEN, LocalDateTime.now()));
-
-        String dono = "Bearer " + jwt.generateToken("dono", "10");
-        String outro = "Bearer " + jwt.generateToken("outro", "11");
-        mvc.perform(get("/ping")).andExpect(status().isOk());
-        mvc.perform(get("/v1/minhas-carteiras/{id}", carteira.getId())).andExpect(status().isUnauthorized());
-        mvc.perform(get("/v1/minhas-carteiras/{id}", carteira.getId()).header("Authorization", dono))
-                .andExpect(status().isOk());
-        mvc.perform(get("/v1/minhas-carteiras/{id}", carteira.getId()).header("Authorization", outro))
-                .andExpect(status().isNotFound());
-        mvc.perform(get("/v1/meu-usuario").header("Authorization", dono)).andExpect(status().isOk());
-        mvc.perform(post("/v1/mercado/ativos").header("Authorization", dono)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"ticket\":\"ITUB4\",\"nome\":\"Itaú\",\"tipo\":\"ACAO\"}"))
-                .andExpect(status().isForbidden());
     }
 
     @Test
-    void codigoDeTelegramESomenteDeUmUso() {
-        String codigo = vinculo.gerarCodigo(20L);
-        vinculo.vincular(codigo, 30L, 30L);
-        assertEquals(20L, vinculo.buscarUsuario(30L).orElseThrow());
-        assertThrows(BadRequestException.class, () -> vinculo.vincular(codigo, 30L, 30L));
-    }
-
-    @Test
-    void alertasPertencemAoUsuarioECotacoesSaoCompartilhadas() {
-        AtivoVariavel ativo = new AtivoVariavel();
-        ativo.setTicket("VALE3");
-        ativo.setNome("Vale");
-        ativo.setTipo(TipoVariavelEnum.ACAO);
+    void alertasEExcluirCarteiraPreservamDono() {
+        Long dono = usuarios.obterOuCriar(70L, 71L).getIdUsuario();
+        Long outro = usuarios.obterOuCriar(80L, 81L).getIdUsuario();
+        AtivoVariavelDomain ativo = new AtivoVariavelDomain();
+        ativo.setTicket("VALE3"); ativo.setNome("Vale"); ativo.setTipo(TipoVariavelEnum.ACAO);
         ativos.cadastrar(ativo);
+        var carteira = carteiras.criar(dono, "Principal");
+        var alerta = alertas.criar(dono, "VALE3", TipoCondicaoAlertaEnum.MAIOR_IGUAL, new BigDecimal("60"));
         LocalDateTime instante = LocalDateTime.now();
-        var cotacao = cotacoes.registrar("VALE3", new BigDecimal("50.00"), instante, "teste");
-        assertEquals(cotacao.getId(), cotacoes.registrar("VALE3", new BigDecimal("50.00"), instante, "teste").getId());
-        assertThrows(BadRequestException.class,
-                () -> cotacoes.registrar("VALE3", new BigDecimal("0.00001"), instante, "teste"));
-        var alerta = alertas.criar(10L, "VALE3", TipoCondicaoAlertaEnum.MAIOR_IGUAL, new BigDecimal("60"));
-        assertEquals(0, cotacoes.consultarUltima("VALE3").getPreco().compareTo(new BigDecimal("50")));
-        assertEquals(1, alertas.listar(10L).size());
-        assertTrue(alertas.listar(11L).isEmpty());
-        assertThrows(ResourceNotFoundException.class, () -> alertas.cancelar(11L, alerta.getId()));
-        alertas.cancelar(10L, alerta.getId());
-        assertEquals(StatusAlertaEnum.CANCELADO, alertas.listar(10L).getFirst().getStatus());
+        var cotacao = cotacoes.registrar("VALE3", new BigDecimal("50"), instante, "teste");
+        assertEquals(cotacao.getId(), cotacoes.registrar("VALE3", new BigDecimal("50"), instante, "teste").getId());
+        assertTrue(alertas.listar(outro).isEmpty());
+        assertThrows(ResourceNotFoundException.class, () -> alertas.cancelar(outro, alerta.getId()));
+        alertas.cancelar(dono, alerta.getId());
+        assertEquals(StatusAlertaEnum.CANCELADO, alertas.listar(dono).getFirst().getStatus());
+        assertThrows(ResourceNotFoundException.class, () -> carteiras.excluir(outro, carteira.getId()));
+        carteiras.excluir(dono, carteira.getId());
+        assertThrows(ResourceNotFoundException.class, () -> carteiras.buscar(dono, carteira.getId()));
     }
 
     @Test
-    void excluirCarteiraRemovePosicoesEApenasODonoPodeExcluir() {
-        AtivoVariavel ativo = new AtivoVariavel();
+    void contratosGeradosAceitamDatasEEnumsNasRotas() throws Exception {
+        Long dono = usuarios.obterOuCriar(90L, 91L).getIdUsuario();
+        AtivoVariavelDomain ativo = new AtivoVariavelDomain();
         ativo.setTicket("ITUB4");
         ativo.setNome("Itaú");
         ativo.setTipo(TipoVariavelEnum.ACAO);
         ativos.cadastrar(ativo);
-        var carteira = carteiras.criar(10L, "Para excluir");
-        carteiras.registrarLancamento(10L, carteira.getId(), "ITUB4", TipoOperacaoEnum.ENTRADA,
-                5, BigDecimal.TEN, LocalDateTime.now());
-        assertThrows(ResourceNotFoundException.class, () -> carteiras.excluir(11L, carteira.getId()));
-        carteiras.excluir(10L, carteira.getId());
-        assertThrows(ResourceNotFoundException.class, () -> carteiras.buscar(10L, carteira.getId()));
+        var carteira = carteiras.criar(dono, "Principal");
+        String data = LocalDateTime.now().minusMinutes(1).withNano(0).toString();
+
+        mvc.perform(post("/v1/minhas-carteiras/{id}/lancamentos", carteira.getId())
+                        .header("X-Telegram-User-Id", "90").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ticket\":\"ITUB4\",\"tipo\":\"ENTRADA\",\"quantidade\":2,\"precoUnitario\":30,\"data\":\"" + data + "\"}"))
+                .andExpect(status().isCreated());
+        mvc.perform(get("/v1/minhas-carteiras/{id}", carteira.getId()).header("X-Telegram-User-Id", "90"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.posicoes[0].lancamentos[0].tipo").value("ENTRADA"));
+        mvc.perform(post("/v1/meus-alertas").header("X-Telegram-User-Id", "90")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ticket\":\"ITUB4\",\"condicao\":\"MAIOR_IGUAL\",\"precoAlvo\":40}"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.condicao").value("MAIOR_IGUAL"))
+                .andExpect(jsonPath("$.status").value("ATIVO"));
+        mvc.perform(post("/v1/mercado/cotacoes").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ticket\":\"ITUB4\",\"preco\":30,\"fonte\":\"teste\",\"data\":\"" + data + "\"}"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.ativo.ticket").value("ITUB4"));
+        mvc.perform(post("/v1/mercado/cotacoes").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ticket\":\"ITUB4\",\"preco\":30,\"fonte\":\"teste\",\"data\":\"inválida\"}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/ping")).andExpect(status().isOk()).andExpect(content().string("ok"));
     }
 
     @Test
-    void somenteAdministradorPodeCadastrarAtivoCompartilhado() throws Exception {
-        String token = Jwts.builder().setSubject("admin").claim("token_type", "access")
-                .claim("userId", "1").claim("role", "ADMIN")
-                .setExpiration(new Date(System.currentTimeMillis() + 60_000))
-                .signWith(Keys.hmacShaKeyFor("a-test-secret-with-at-least-32-bytes".getBytes(StandardCharsets.UTF_8)),
-                        SignatureAlgorithm.HS256).compact();
-        mvc.perform(post("/v1/mercado/ativos").header("Authorization", "Bearer " + token)
-                        .contentType(MediaType.APPLICATION_JSON)
+    void cadastroDeAtivoContinuaDisponivelPelaApi() throws Exception {
+        mvc.perform(post("/v1/mercado/ativos").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"ticket\":\"BOVA11\",\"nome\":\"ETF\",\"tipo\":\"ETF\"}"))
-                .andExpect(status().isCreated());
-        assertEquals("BOVA11", ativos.buscar("BOVA11").getTicket());
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.ticket").value("BOVA11"));
     }
 }

@@ -1,8 +1,8 @@
 package com.quantia.infrastructure.database.implementaions;
 
 import com.quantia.application.gateway.AtivoMercadoGateway;
-import com.quantia.domain.model.AtivoVariavel;
-import com.quantia.infrastructure.database.entities.AtivoMercadoEntity;
+import com.quantia.domain.model.AtivoVariavelDomain;
+import com.quantia.infrastructure.database.mappers.AtivoEntityMapper;
 import com.quantia.infrastructure.database.repository.AtivoMercadoRepository;
 import org.springframework.stereotype.Service;
 
@@ -13,36 +13,25 @@ import java.util.Optional;
 public class AtivoMercadoGatewayImpl implements AtivoMercadoGateway {
 
     private final AtivoMercadoRepository repository;
+    private final AtivoEntityMapper mapper;
 
-    public AtivoMercadoGatewayImpl(AtivoMercadoRepository repository) {
+    public AtivoMercadoGatewayImpl(AtivoMercadoRepository repository, AtivoEntityMapper mapper) {
         this.repository = repository;
+        this.mapper = mapper;
     }
 
     @Override
-    public List<AtivoVariavel> listar() {
-        return repository.findAll().stream().map(this::paraDomain).toList();
+    public List<AtivoVariavelDomain> listar() {
+        return repository.findAll().stream().map(mapper::toDomain).toList();
     }
 
     @Override
-    public Optional<AtivoVariavel> buscarPorTicket(String ticket) {
-        return repository.findByCodigoIgnoreCase(ticket).map(this::paraDomain);
+    public Optional<AtivoVariavelDomain> buscarPorTicket(String ticket) {
+        return repository.findByCodigoIgnoreCase(ticket).map(mapper::toDomain);
     }
 
     @Override
-    public AtivoVariavel salvar(AtivoVariavel ativo) {
-        AtivoMercadoEntity entity = new AtivoMercadoEntity();
-        entity.setCodigo(ativo.getTicket());
-        entity.setNome(ativo.getNome());
-        entity.setTipoVariavelEnum(ativo.getTipo());
-        return paraDomain(repository.save(entity));
-    }
-
-    private AtivoVariavel paraDomain(AtivoMercadoEntity entity) {
-        AtivoVariavel ativo = new AtivoVariavel();
-        ativo.setId(entity.getId());
-        ativo.setTicket(entity.getCodigo());
-        ativo.setNome(entity.getNome());
-        ativo.setTipo(entity.getTipoVariavelEnum());
-        return ativo;
+    public AtivoVariavelDomain salvar(AtivoVariavelDomain ativo) {
+        return mapper.toDomain(repository.save(mapper.toEntity(ativo)));
     }
 }

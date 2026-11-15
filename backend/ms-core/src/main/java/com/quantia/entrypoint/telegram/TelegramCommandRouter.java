@@ -32,7 +32,7 @@ public class TelegramCommandRouter {
         TelegramCommandHandler handler = handlers.get(command);
 
         if (handler == null) {
-            return "Comando não reconhecido. Utilize /ajuda.";
+            return "Pode conversar comigo por mensagem sobre investimentos ou suas carteiras.";
         }
         return handler.execute(arguments, userId, chatId);
     }

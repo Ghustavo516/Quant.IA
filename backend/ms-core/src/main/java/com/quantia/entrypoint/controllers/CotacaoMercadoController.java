@@ -1,36 +1,40 @@
 package com.quantia.entrypoint.controllers;
 
-import com.quantia.application.usecase.cotacao.CotacaoMercadoUseCase;
-import com.quantia.domain.model.Cotacao;
+import com.quantia.application.usecase.cotacao.CotacaoUseCase;
+import com.quantia.domain.model.CotacaoDomain;
+import com.quantia.entrypoint.controllers.mappers.MercadoDtoMapper;
+import com.quantia.generated.api.CotacaoApi;
+import com.quantia.generated.model.CotacaoDto;
+import com.quantia.generated.model.RegistrarCotacaoRequestDto;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @RestController
-@RequestMapping("/v1/mercado/cotacoes")
-public class CotacaoMercadoController {
+public class CotacaoMercadoController implements CotacaoApi {
 
-    private final CotacaoMercadoUseCase useCase;
+    private final CotacaoUseCase useCase;
+    private final MercadoDtoMapper mapper;
 
-    public CotacaoMercadoController(CotacaoMercadoUseCase useCase) {
+    public CotacaoMercadoController(CotacaoUseCase useCase, MercadoDtoMapper mapper) {
         this.useCase = useCase;
+        this.mapper = mapper;
     }
 
-    @GetMapping("/{ticket}")
-    public Cotacao consultar(@PathVariable String ticket) {
-        return useCase.consultarUltima(ticket);
+    @Override
+    public ResponseEntity<CotacaoDto> consultarCotacao(String ticket) {
+        CotacaoDomain cotacao = useCase.consultarUltima(ticket);
+        CotacaoDto response = mapper.toResponse(cotacao);
+        return ResponseEntity.ok(response);
     }
 
-    @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
-    @ResponseStatus(HttpStatus.CREATED)
-    public Cotacao registrar(@RequestBody RegistrarCotacaoRequest request) {
-        return useCase.registrar(request.ticket(), request.preco(), request.data(), request.fonte());
-    }
-
-    public record RegistrarCotacaoRequest(String ticket, BigDecimal preco, LocalDateTime data, String fonte) {
+    @Override
+    public ResponseEntity<CotacaoDto> registrarCotacao(RegistrarCotacaoRequestDto request) {
+        LocalDateTime data = mapper.toData(request.getData());
+        CotacaoDomain cotacao = useCase.registrar(request.getTicket(), request.getPreco(), data, request.getFonte());
+        CotacaoDto response = mapper.toResponse(cotacao);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }

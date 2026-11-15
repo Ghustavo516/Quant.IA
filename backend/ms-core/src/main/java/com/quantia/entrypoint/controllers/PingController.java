@@ -1,13 +1,14 @@
 package com.quantia.entrypoint.controllers;
 
-import org.springframework.web.bind.annotation.GetMapping;
+import com.quantia.generated.api.PingApi;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-public class PingController {
+public class PingController implements PingApi {
 
-    @GetMapping("/ping")
-    public String ping() {
-        return "ok";
+    @Override
+    public ResponseEntity<String> ping() {
+        return ResponseEntity.ok("ok");
     }
 }

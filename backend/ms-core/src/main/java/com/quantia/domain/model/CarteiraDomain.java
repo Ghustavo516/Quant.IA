@@ -13,5 +13,5 @@ public class CarteiraDomain {
     private Long id;
     private String nome;
     private Date dataCriacao;
-    private List<AtivoPosicaoVariavel> ativoPosicaoVariavelList;
+    private List<AtivoPosicaoVariavelDomain> ativoPosicaoVariavelList;
 }

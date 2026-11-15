@@ -46,7 +46,7 @@ public class AlertaUsuarioTools {
             var alerta = useCase.criar(usuarioId(context), ticket, condicao, precoAlvo);
             return "Alerta criado com ID " + alerta.getId() + ".";
         } catch (BadRequestException | ResourceNotFoundException exception) {
-            return exception.getReason();
+            return exception.getMessage();
         }
     }
 
@@ -59,7 +59,7 @@ public class AlertaUsuarioTools {
             useCase.cancelar(usuarioId(context), alertaId);
             return "Alerta cancelado.";
         } catch (BadRequestException | ResourceNotFoundException exception) {
-            return exception.getReason();
+            return exception.getMessage();
         }
     }
 
