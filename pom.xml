@@ -13,7 +13,5 @@
 
 	<modules>
 		<module>backend/ms-core</module>
-		<module>backend/ms-login</module>
-		<module>backend/ms-usuario</module>
 	</modules>
 </project>
