@@ -2,7 +2,10 @@ package com.quantia.application.usecase.brapi.implementation;
 
 import com.quantia.application.port.output.BrapiPort;
 import com.quantia.application.usecase.brapi.BrapiConsultaAtivoUseCase;
+import com.quantia.domain.model.BrapiDomain;
+import org.springframework.stereotype.Service;
 
+@Service
 public class BrapiConsultaAtivoUseCaseImpl implements BrapiConsultaAtivoUseCase {
 
     private final BrapiPort port;
@@ -12,7 +15,7 @@ public class BrapiConsultaAtivoUseCaseImpl implements BrapiConsultaAtivoUseCase 
     }
 
     @Override
-    public String executar(String ticket) {
+    public BrapiDomain executar(String ticket) {
         return port.consultaByAtivo(ticket);
     }
 }

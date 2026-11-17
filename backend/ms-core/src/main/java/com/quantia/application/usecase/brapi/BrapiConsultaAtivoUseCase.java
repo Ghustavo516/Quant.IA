@@ -1,6 +1,8 @@
 package com.quantia.application.usecase.brapi;
 
+import com.quantia.domain.model.BrapiDomain;
+
 public interface BrapiConsultaAtivoUseCase {
 
-    String executar(String ticket);
+    BrapiDomain executar(String ticket);
 }

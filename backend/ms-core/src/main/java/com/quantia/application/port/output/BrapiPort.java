@@ -1,6 +1,8 @@
 package com.quantia.application.port.output;
 
+import com.quantia.domain.model.BrapiDomain;
+
 public interface BrapiPort {
 
-    String consultaByAtivo(String ativo);
+    BrapiDomain consultaByAtivo(String ativo);
 }
