@@ -4,5 +4,5 @@ public interface TelegramCommandHandler {
 
     String command();
 
-    String execute(String arguments, Long userId);
+    String execute(String arguments, Long userId, Long chatId);
 }

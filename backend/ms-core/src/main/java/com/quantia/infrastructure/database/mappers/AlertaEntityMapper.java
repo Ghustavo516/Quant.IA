@@ -1,27 +1,13 @@
 package com.quantia.infrastructure.database.mappers;
 
 import com.quantia.domain.model.AlertaDomain;
-import com.quantia.infrastructure.database.entities.AlertaEntity;
+import com.quantia.infrastructure.database.entities.AlertaUsuarioEntity;
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
+import org.mapstruct.InjectionStrategy;
 import org.mapstruct.ReportingPolicy;
 
-import java.util.List;
-
-@Mapper(
-        componentModel = "spring",
-        unmappedTargetPolicy = ReportingPolicy.ERROR,
-        uses = {AtivoEntityMapper.class, CarteiraEntityMapper.class, RegraAlertaEntityMapper.class}
-)
+@Mapper(componentModel = "spring", injectionStrategy = InjectionStrategy.CONSTRUCTOR, uses = {AtivoEntityMapper.class, DataEntityMapper.class}, unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface AlertaEntityMapper {
 
-    @Mapping(target = "ativo", source = "ativoDomain")
-    @Mapping(target = "regraAlerta", source = "regraAlertaDomain")
-    AlertaEntity toAlertaEntity(AlertaDomain domain);
-
-    @Mapping(target = "ativoDomain", source = "ativo")
-    @Mapping(target = "regraAlertaDomain", source = "regraAlerta")
-    AlertaDomain toAlertaDomain(AlertaEntity entity);
-
-    List<AlertaDomain> toAlertaDomainList(List<AlertaEntity> alertaEntities);
+    AlertaDomain toDomain(AlertaUsuarioEntity entity);
 }

@@ -11,7 +11,7 @@ public class StatusCommandHandler implements TelegramCommandHandler{
     }
 
     @Override
-    public String execute(String arguments, Long userId) {
+    public String execute(String arguments, Long userId, Long chatId) {
         return "Quantia está funcionando normalmente!";
     }
 }

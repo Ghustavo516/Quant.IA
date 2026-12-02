@@ -1,0 +1,54 @@
+package com.quantia.infrastructure.ai;
+
+import com.quantia.application.usecase.alerta.AlertaNotificacaoUseCase;
+import com.quantia.application.usecase.cotacao.CotacaoUseCase;
+import com.quantia.domain.enums.StatusAlertaEnum;
+import com.quantia.domain.model.CotacaoDomain;
+import com.quantia.infrastructure.database.repository.AlertaUsuarioRepository;
+import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.Date;
+import java.util.List;
+
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+class NotificadorAlertasTest {
+    private final AlertaUsuarioRepository repository = mock(AlertaUsuarioRepository.class);
+    private final AlertaNotificacaoUseCase alertas = mock(AlertaNotificacaoUseCase.class);
+    private final CotacaoUseCase cotacoes = mock(CotacaoUseCase.class);
+    private final NotificadorAlertas notificador = new NotificadorAlertas(repository, alertas, cotacoes, true);
+
+    @Test
+    void coletaUmaVezPorAtivoEVerificaTodosOsAlertas() {
+        when(repository.buscarIdsETicketsPorStatus(StatusAlertaEnum.ATIVO)).thenReturn(List.of(
+                new Object[]{1L, "PETR4"}, new Object[]{2L, "PETR4"}));
+        when(cotacoes.consultaCotacao("PETR4")).thenReturn(
+                new CotacaoDomain("PETR4", new BigDecimal("40"), Date.from(Instant.now()), "BRAPI"));
+
+        notificador.verificar();
+
+        verify(cotacoes, times(1)).consultaCotacao("PETR4");
+        verify(cotacoes, times(1)).registrar(eq("PETR4"), eq(new BigDecimal("40")), any(), eq("BRAPI"));
+        verify(alertas).verificar(eq(1L), any(CotacaoDomain.class));
+        verify(alertas).verificar(eq(2L), any(CotacaoDomain.class));
+    }
+
+    @Test
+    void falhaDaBrapiNaoDisparaAlertaComCotacaoAntigaNemImpedeOutrosAtivos() {
+        when(repository.buscarIdsETicketsPorStatus(StatusAlertaEnum.ATIVO)).thenReturn(List.of(
+                new Object[]{1L, "PETR4"}, new Object[]{2L, "PETR4"}, new Object[]{3L, "VALE3"}));
+        when(cotacoes.consultaCotacao("PETR4")).thenThrow(new IllegalStateException());
+        when(cotacoes.consultaCotacao("VALE3")).thenReturn(
+                new CotacaoDomain("VALE3", new BigDecimal("60"), Date.from(Instant.now()), "BRAPI"));
+
+        notificador.verificar();
+
+        verify(cotacoes, times(1)).consultaCotacao("PETR4");
+        verify(alertas, never()).verificar(eq(1L), any());
+        verify(alertas, never()).verificar(eq(2L), any());
+        verify(alertas).verificar(eq(3L), any(CotacaoDomain.class));
+    }
+}

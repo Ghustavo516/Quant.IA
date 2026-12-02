@@ -21,10 +21,6 @@ public class LancamentoEntity {
     @JoinColumn(name = "carteira_id")
     private CarteiraEntity carteira;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "ativo_id")
-    private AtivoEntity ativo;
-
     private LocalDateTime data;
 
     @Enumerated(EnumType.STRING)

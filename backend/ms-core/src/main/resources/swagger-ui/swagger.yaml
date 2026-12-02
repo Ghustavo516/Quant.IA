@@ -1,28 +1,43 @@
 openapi: 3.0.3
-
 info:
   title: API MS-Quantia
-  description: API para controle de carteiras, ativos, lancamentos, cotacoes, eventos corporativos, evolucao de renda fixa e alertas.
   version: 1.0.0
-
+  description: Carteiras, ativos, cotações e alertas do Quant.IA.
 servers:
   - url: /ms-quantia
-
-tags:
-  - name: Carteira
-  - name: Ativo
-  - name: Cotacao
-  - name: EventoCorporativo
-  - name: EvolucaoRendaFixa
-  - name: Lancamento
-  - name: Alerta
-
 paths:
-  /v1/carteiras:
+  /ping:
+    get:
+      tags: [Ping]
+      operationId: ping
+      summary: Verifica a disponibilidade do serviço
+      responses:
+        '200':
+          description: Serviço disponível
+          content:
+            text/plain:
+              schema: { type: string }
+  /v1/meu-usuario:
+    get:
+      tags: [Usuario]
+      operationId: consultarUsuario
+      summary: Consulta os dados de um usuário do Telegram
+      parameters:
+        - $ref: '#/components/parameters/TelegramId'
+      responses:
+        '200':
+          description: Usuário encontrado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UsuarioResponse' }
+        '404': { description: Usuário não encontrado }
+  /v1/minhas-carteiras:
     get:
       tags: [Carteira]
       operationId: listarCarteiras
-      summary: Lista carteiras
+      summary: Lista as carteiras do usuário
+      parameters:
+        - $ref: '#/components/parameters/TelegramId'
       responses:
         '200':
           description: Carteiras encontradas
@@ -30,502 +45,82 @@ paths:
             application/json:
               schema:
                 type: array
-                items:
-                  $ref: '#/components/schemas/CarteiraResponse'
+                items: { $ref: '#/components/schemas/CarteiraResponse' }
     post:
       tags: [Carteira]
-      operationId: cadastraCarteira
-      summary: Cadastra uma carteira
+      operationId: criarCarteira
+      summary: Cria uma carteira
+      parameters:
+        - $ref: '#/components/parameters/TelegramId'
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              $ref: '#/components/schemas/CarteiraRequest'
+            schema: { $ref: '#/components/schemas/CriarCarteiraRequest' }
       responses:
         '201':
-          description: Carteira cadastrada
+          description: Carteira criada
           content:
             application/json:
-              schema:
-                $ref: '#/components/schemas/CarteiraResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-
-  /v1/carteiras/{idCarteira}:
+              schema: { $ref: '#/components/schemas/CarteiraResponse' }
+  /v1/minhas-carteiras/{id}:
+    parameters:
+      - $ref: '#/components/parameters/CarteiraId'
+      - $ref: '#/components/parameters/TelegramId'
     get:
       tags: [Carteira]
-      operationId: consultarCarteiraPorId
-      summary: Consulta uma carteira por id
-      parameters:
-        - $ref: '#/components/parameters/IdCarteiraPath'
+      operationId: buscarCarteira
+      summary: Consulta uma carteira
       responses:
         '200':
           description: Carteira encontrada
           content:
             application/json:
-              schema:
-                $ref: '#/components/schemas/CarteiraResponse'
-        '404':
-          $ref: '#/components/responses/NotFound'
+              schema: { $ref: '#/components/schemas/CarteiraResponse' }
+        '404': { description: Carteira não encontrada }
+    put:
+      tags: [Carteira]
+      operationId: renomearCarteira
+      summary: Renomeia uma carteira
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CriarCarteiraRequest' }
+      responses:
+        '200':
+          description: Carteira atualizada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CarteiraResponse' }
     delete:
       tags: [Carteira]
-      operationId: encerrarCarteira
-      summary: Encerra uma carteira
-      parameters:
-        - $ref: '#/components/parameters/IdCarteiraPath'
+      operationId: excluirCarteira
+      summary: Exclui uma carteira
       responses:
-        '204':
-          description: Carteira encerrada
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /v1/ativos:
-    get:
-      tags: [Ativo]
-      operationId: listarAtivos
-      summary: Lista ativos
-      responses:
-        '200':
-          description: Ativos encontrados
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/AtivoResponse'
+        '204': { description: Carteira excluída }
+  /v1/minhas-carteiras/{id}/lancamentos:
     post:
-      tags: [Ativo]
-      operationId: cadastrarAtivo
-      summary: Cadastra ativo de renda fixa ou renda variavel
+      tags: [Carteira]
+      operationId: registrarLancamento
+      summary: Registra uma compra ou venda
+      parameters:
+        - $ref: '#/components/parameters/CarteiraId'
+        - $ref: '#/components/parameters/TelegramId'
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              $ref: '#/components/schemas/AtivoRequest'
+            schema: { $ref: '#/components/schemas/LancamentoRequest' }
       responses:
-        '201':
-          description: Ativo cadastrado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AtivoResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-
-  /v1/ativos/{idAtivo}:
-    get:
-      tags: [Ativo]
-      operationId: consultarAtivoPorId
-      summary: Consulta ativo por id
-      parameters:
-        - $ref: '#/components/parameters/IdAtivoPath'
-      responses:
-        '200':
-          description: Ativo encontrado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AtivoResponse'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    put:
-      tags: [Ativo]
-      operationId: atualizarAtivo
-      summary: Atualiza ativo de renda fixa ou renda variavel
-      parameters:
-        - $ref: '#/components/parameters/IdAtivoPath'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AtivoRequest'
-      responses:
-        '200':
-          description: Ativo atualizado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AtivoResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    delete:
-      tags: [Ativo]
-      operationId: removerAtivo
-      summary: Remove ativo
-      parameters:
-        - $ref: '#/components/parameters/IdAtivoPath'
-      responses:
-        '204':
-          description: Ativo removido
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /v1/ativos/{idAtivo}/cotacoes:
-    get:
-      tags: [Cotacao]
-      operationId: listarCotacoesAtivo
-      summary: Lista cotacoes de um ativo variavel
-      parameters:
-        - $ref: '#/components/parameters/IdAtivoPath'
-      responses:
-        '200':
-          description: Cotacoes encontradas
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/CotacaoResponse'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    post:
-      tags: [Cotacao]
-      operationId: cadastrarCotacaoAtivo
-      summary: Cadastra cotacao para ativo variavel
-      parameters:
-        - $ref: '#/components/parameters/IdAtivoPath'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CotacaoRequest'
-      responses:
-        '201':
-          description: Cotacao cadastrada
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CotacaoResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /v1/cotacoes/{idCotacao}:
-    get:
-      tags: [Cotacao]
-      operationId: consultarCotacaoPorId
-      summary: Consulta cotacao por id
-      parameters:
-        - $ref: '#/components/parameters/IdCotacaoPath'
-      responses:
-        '200':
-          description: Cotacao encontrada
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CotacaoResponse'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    delete:
-      tags: [Cotacao]
-      operationId: removerCotacao
-      summary: Remove cotacao
-      parameters:
-        - $ref: '#/components/parameters/IdCotacaoPath'
-      responses:
-        '204':
-          description: Cotacao removida
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /v1/ativos/{idAtivo}/eventos-corporativos:
-    get:
-      tags: [EventoCorporativo]
-      operationId: listarEventosCorporativosAtivo
-      summary: Lista eventos corporativos de ativo variavel
-      parameters:
-        - $ref: '#/components/parameters/IdAtivoPath'
-      responses:
-        '200':
-          description: Eventos encontrados
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/EventoCorporativoResponse'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    post:
-      tags: [EventoCorporativo]
-      operationId: cadastrarEventoCorporativoAtivo
-      summary: Cadastra evento corporativo para ativo variavel
-      parameters:
-        - $ref: '#/components/parameters/IdAtivoPath'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/EventoCorporativoRequest'
-      responses:
-        '201':
-          description: Evento cadastrado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EventoCorporativoResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /v1/eventos-corporativos/{idEventoCorporativo}:
-    get:
-      tags: [EventoCorporativo]
-      operationId: consultarEventoCorporativoPorId
-      summary: Consulta evento corporativo por id
-      parameters:
-        - $ref: '#/components/parameters/IdEventoCorporativoPath'
-      responses:
-        '200':
-          description: Evento encontrado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EventoCorporativoResponse'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    put:
-      tags: [EventoCorporativo]
-      operationId: atualizarEventoCorporativo
-      summary: Atualiza evento corporativo
-      parameters:
-        - $ref: '#/components/parameters/IdEventoCorporativoPath'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/EventoCorporativoRequest'
-      responses:
-        '200':
-          description: Evento atualizado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EventoCorporativoResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    delete:
-      tags: [EventoCorporativo]
-      operationId: removerEventoCorporativo
-      summary: Remove evento corporativo
-      parameters:
-        - $ref: '#/components/parameters/IdEventoCorporativoPath'
-      responses:
-        '204':
-          description: Evento removido
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /v1/ativos/{idAtivo}/evolucoes-renda-fixa:
-    get:
-      tags: [EvolucaoRendaFixa]
-      operationId: listarEvolucoesRendaFixaAtivo
-      summary: Lista evolucoes de um ativo de renda fixa
-      parameters:
-        - $ref: '#/components/parameters/IdAtivoPath'
-      responses:
-        '200':
-          description: Evolucoes encontradas
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/EvolucaoRendaFixaResponse'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    post:
-      tags: [EvolucaoRendaFixa]
-      operationId: cadastrarEvolucaoRendaFixaAtivo
-      summary: Cadastra evolucao para ativo de renda fixa
-      parameters:
-        - $ref: '#/components/parameters/IdAtivoPath'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/EvolucaoRendaFixaRequest'
-      responses:
-        '201':
-          description: Evolucao cadastrada
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EvolucaoRendaFixaResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /v1/evolucoes-renda-fixa/{idEvolucaoRendaFixa}:
-    get:
-      tags: [EvolucaoRendaFixa]
-      operationId: consultarEvolucaoRendaFixaPorId
-      summary: Consulta evolucao de renda fixa por id
-      parameters:
-        - $ref: '#/components/parameters/IdEvolucaoRendaFixaPath'
-      responses:
-        '200':
-          description: Evolucao encontrada
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EvolucaoRendaFixaResponse'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    put:
-      tags: [EvolucaoRendaFixa]
-      operationId: atualizarEvolucaoRendaFixa
-      summary: Atualiza evolucao de renda fixa
-      parameters:
-        - $ref: '#/components/parameters/IdEvolucaoRendaFixaPath'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/EvolucaoRendaFixaRequest'
-      responses:
-        '200':
-          description: Evolucao atualizada
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EvolucaoRendaFixaResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    delete:
-      tags: [EvolucaoRendaFixa]
-      operationId: removerEvolucaoRendaFixa
-      summary: Remove evolucao de renda fixa
-      parameters:
-        - $ref: '#/components/parameters/IdEvolucaoRendaFixaPath'
-      responses:
-        '204':
-          description: Evolucao removida
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /v1/carteiras/{idCarteira}/lancamentos:
-    get:
-      tags: [Lancamento]
-      operationId: listarLancamentosCarteira
-      summary: Lista lancamentos da carteira
-      parameters:
-        - $ref: '#/components/parameters/IdCarteiraPath'
-      responses:
-        '200':
-          description: Lancamentos encontrados
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/LancamentoResponse'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    post:
-      tags: [Lancamento]
-      operationId: cadastrarLancamentoCarteira
-      summary: Cadastra lancamento de renda fixa ou renda variavel
-      parameters:
-        - $ref: '#/components/parameters/IdCarteiraPath'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/LancamentoRequest'
-      responses:
-        '201':
-          description: Lancamento cadastrado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/LancamentoResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /v1/lancamentos/{idLancamento}:
-    get:
-      tags: [Lancamento]
-      operationId: consultarLancamentoPorId
-      summary: Consulta lancamento por id
-      parameters:
-        - $ref: '#/components/parameters/IdLancamentoPath'
-      responses:
-        '200':
-          description: Lancamento encontrado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/LancamentoResponse'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    put:
-      tags: [Lancamento]
-      operationId: atualizarLancamento
-      summary: Atualiza lancamento
-      parameters:
-        - $ref: '#/components/parameters/IdLancamentoPath'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/LancamentoRequest'
-      responses:
-        '200':
-          description: Lancamento atualizado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/LancamentoResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    delete:
-      tags: [Lancamento]
-      operationId: removerLancamento
-      summary: Remove lancamento
-      parameters:
-        - $ref: '#/components/parameters/IdLancamentoPath'
-      responses:
-        '204':
-          description: Lancamento removido
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /v1/carteiras/{idCarteira}/alertas:
+        '201': { description: Lançamento registrado }
+  /v1/meus-alertas:
     get:
       tags: [Alerta]
-      operationId: listarAlertasPorCarteira
-      summary: Lista alertas da carteira
+      operationId: listarAlertas
+      summary: Lista os alertas do usuário
       parameters:
-        - $ref: '#/components/parameters/IdCarteiraPath'
-        - name: status
-          in: query
-          required: false
-          schema:
-            $ref: '#/components/schemas/StatusAlertaEnum'
+        - $ref: '#/components/parameters/TelegramId'
       responses:
         '200':
           description: Alertas encontrados
@@ -533,564 +128,229 @@ paths:
             application/json:
               schema:
                 type: array
-                items:
-                  $ref: '#/components/schemas/AlertaResponse'
-        '404':
-          $ref: '#/components/responses/NotFound'
+                items: { $ref: '#/components/schemas/Alerta' }
     post:
       tags: [Alerta]
       operationId: criarAlerta
-      summary: Cadastra alerta e suas regras
+      summary: Cria um alerta
       parameters:
-        - $ref: '#/components/parameters/IdCarteiraPath'
+        - $ref: '#/components/parameters/TelegramId'
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              $ref: '#/components/schemas/AlertaRequest'
+            schema: { $ref: '#/components/schemas/CriarAlertaRequest' }
       responses:
         '201':
-          description: Alerta cadastrado
+          description: Alerta criado
           content:
             application/json:
-              schema:
-                $ref: '#/components/schemas/AlertaResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /v1/alertas/{idAlerta}:
-    get:
+              schema: { $ref: '#/components/schemas/Alerta' }
+  /v1/meus-alertas/{id}/cancelar:
+    post:
       tags: [Alerta]
-      operationId: consultarAlertaPorId
-      summary: Consulta alerta por id
+      operationId: cancelarAlerta
+      summary: Cancela um alerta
       parameters:
-        - $ref: '#/components/parameters/IdAlertaPath'
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+        - $ref: '#/components/parameters/TelegramId'
+      responses:
+        '204': { description: Alerta cancelado }
+  /v1/mercado/ativos:
+    get:
+      tags: [Ativo]
+      operationId: listarAtivos
+      summary: Lista os ativos cadastrados
       responses:
         '200':
-          description: Alerta encontrado
+          description: Ativos encontrados
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AlertaResponse'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    delete:
-      tags: [Alerta]
-      operationId: removerAlerta
-      summary: Cancela alerta
-      parameters:
-        - $ref: '#/components/parameters/IdAlertaPath'
-      responses:
-        '204':
-          description: Alerta cancelado
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /v1/alertas/{idAlerta}/status:
-    patch:
-      tags: [Alerta]
-      operationId: atualizarStatusAlerta
-      summary: Atualiza status do alerta
-      parameters:
-        - $ref: '#/components/parameters/IdAlertaPath'
+                type: array
+                items: { $ref: '#/components/schemas/Ativo' }
+    post:
+      tags: [Ativo]
+      operationId: cadastrarAtivo
+      summary: Cadastra um ativo
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              $ref: '#/components/schemas/AtualizarStatusAlertaRequest'
+            schema: { $ref: '#/components/schemas/Ativo' }
       responses:
-        '200':
-          description: Status atualizado
+        '201':
+          description: Ativo cadastrado
           content:
             application/json:
-              schema:
-                $ref: '#/components/schemas/AlertaResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
+              schema: { $ref: '#/components/schemas/Ativo' }
+  /v1/mercado/ativos/{ticket}:
+    get:
+      tags: [Ativo]
+      operationId: buscarAtivo
+      summary: Consulta um ativo
+      parameters:
+        - $ref: '#/components/parameters/Ticket'
+      responses:
+        '200':
+          description: Ativo encontrado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ativo' }
+        '404': { description: Ativo não encontrado }
+  /v1/mercado/cotacoes:
+    post:
+      tags: [Cotacao]
+      operationId: registrarCotacao
+      summary: Registra uma cotação
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegistrarCotacaoRequest' }
+      responses:
+        '201':
+          description: Cotação registrada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cotacao' }
+  /v1/mercado/cotacoes/{ticket}:
+    get:
+      tags: [Cotacao]
+      operationId: consultarCotacao
+      summary: Consulta a última cotação de um ativo
+      parameters:
+        - $ref: '#/components/parameters/Ticket'
+      responses:
+        '200':
+          description: Cotação encontrada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cotacao' }
+        '404': { description: Cotação não encontrada }
 components:
   parameters:
-    IdCarteiraPath:
-      name: idCarteira
+    TelegramId:
+      name: X-Telegram-User-Id
+      in: header
+      required: true
+      schema: { type: integer, format: int64 }
+    CarteiraId:
+      name: id
       in: path
       required: true
-      schema:
-        type: integer
-        format: int64
-    IdAtivoPath:
-      name: idAtivo
+      schema: { type: integer, format: int64 }
+    Ticket:
+      name: ticket
       in: path
       required: true
-      schema:
-        type: integer
-        format: int64
-    IdCotacaoPath:
-      name: idCotacao
-      in: path
-      required: true
-      schema:
-        type: integer
-        format: int64
-    IdEventoCorporativoPath:
-      name: idEventoCorporativo
-      in: path
-      required: true
-      schema:
-        type: integer
-        format: int64
-    IdEvolucaoRendaFixaPath:
-      name: idEvolucaoRendaFixa
-      in: path
-      required: true
-      schema:
-        type: integer
-        format: int64
-    IdLancamentoPath:
-      name: idLancamento
-      in: path
-      required: true
-      schema:
-        type: integer
-        format: int64
-    IdAlertaPath:
-      name: idAlerta
-      in: path
-      required: true
-      schema:
-        type: integer
-        format: int64
-
-  responses:
-    BadRequest:
-      description: Requisicao invalida
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/ApiError'
-    NotFound:
-      description: Recurso nao encontrado
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/ApiError'
-
+      schema: { type: string }
   schemas:
-    ApiError:
-      type: object
-      properties:
-        status:
-          type: integer
-          format: int32
-        title:
-          type: string
-        detail:
-          type: string
-        timestamp:
-          type: string
-          format: date-time
-
-    CategoriaEnum:
-      type: string
-      enum: [VARIAVEL, RENDA_FIXA]
-
-    TipoVariavelEnum:
+    TipoVariavel:
       type: string
       enum: [ACAO, FII, ETF, CRIPTO]
-
-    TipoRendaFixaEnum:
-      type: string
-      enum: [TESOURO, CDB, LCI, LCA, DEBENTURE]
-
-    IndexadorEnum:
-      type: string
-      enum: [PREFIXADO, CDI, IPCA, SELIC]
-
-    TipoOperacaoEnum:
+    TipoOperacao:
       type: string
       enum: [ENTRADA, SAIDA]
-
-    FonteEnum:
-      type: string
-      enum: [MANUAL, AUTOMATICO]
-
-    TipoEventoEnum:
-      type: string
-      enum: [DIVIDENDO, JCP, RENDIMENTO, DESDOBRAMENTO]
-
-    StatusAlertaEnum:
-      type: string
-      enum: [ATIVO, EXECUTADO, DISPARADO, CANCELADO, EXPIRADO]
-
-    TipoCondicaoAlertaEnum:
+    TipoCondicaoAlerta:
       type: string
       enum: [MAIOR, MAIOR_IGUAL, MENOR, MENOR_IGUAL, IGUAL]
-
-    CarteiraRequest:
-      type: object
-      required: [nome]
-      properties:
-        nome:
-          type: string
-          minLength: 1
-        ativos:
-          type: array
-          default: []
-          items:
-            $ref: '#/components/schemas/AtivoCarteiraRequest'
-
-    AtivoCarteiraRequest:
-      type: object
-      required: [nome, categoriaEnum]
-      properties:
-        nome:
-          type: string
-          minLength: 1
-        precoAtual:
-          type: number
-        categoriaEnum:
-          $ref: '#/components/schemas/CategoriaEnum'
-        codigo:
-          type: string
-          description: Obrigatorio para ativos de renda variavel.
-        tipoVariavelEnum:
-          $ref: '#/components/schemas/TipoVariavelEnum'
-        setor:
-          type: string
-        tipoRendaFixaEnum:
-          $ref: '#/components/schemas/TipoRendaFixaEnum'
-        indexadorEnum:
-          $ref: '#/components/schemas/IndexadorEnum'
-        taxaContratada:
-          type: number
-        dataVencimento:
-          type: string
-          format: date
-
-    CarteiraResponse:
+    StatusAlerta:
+      type: string
+      enum: [ATIVO, EXECUTADO, DISPARADO, CANCELADO, EXPIRADO]
+    Ativo:
       type: object
       properties:
-        id:
-          type: integer
-          format: int64
-        idUsuario:
-          type: integer
-          format: int64
-        nome:
-          type: string
-        dataCriacao:
-          type: string
-          format: date-time
-        ativos:
-          type: array
-          items:
-            $ref: '#/components/schemas/AtivoResumoResponse'
-
-    AtivoRequest:
-      type: object
-      required: [idCarteira, nome, categoriaEnum]
-      properties:
-        idCarteira:
-          type: integer
-          format: int64
-        nome:
-          type: string
-          minLength: 1
-        precoAtual:
-          type: number
-        categoriaEnum:
-          $ref: '#/components/schemas/CategoriaEnum'
-        codigo:
-          type: string
-          description: Obrigatorio para ativos de renda variavel.
-        tipoVariavelEnum:
-          $ref: '#/components/schemas/TipoVariavelEnum'
-        setor:
-          type: string
-        tipoRendaFixaEnum:
-          $ref: '#/components/schemas/TipoRendaFixaEnum'
-        indexadorEnum:
-          $ref: '#/components/schemas/IndexadorEnum'
-        taxaContratada:
-          type: number
-        dataVencimento:
-          type: string
-          format: date
-
-    AtivoResumoResponse:
+        id: { type: integer, format: int64 }
+        ticket: { type: string }
+        nome: { type: string }
+        tipo: { $ref: '#/components/schemas/TipoVariavel' }
+    CriarCarteiraRequest:
       type: object
       properties:
-        id:
-          type: integer
-          format: int64
-        nome:
-          type: string
-        precoAtual:
-          type: number
-        categoriaEnum:
-          $ref: '#/components/schemas/CategoriaEnum'
-        codigo:
-          type: string
-        tipoVariavelEnum:
-          $ref: '#/components/schemas/TipoVariavelEnum'
-        setor:
-          type: string
-        tipoRendaFixaEnum:
-          $ref: '#/components/schemas/TipoRendaFixaEnum'
-        indexadorEnum:
-          $ref: '#/components/schemas/IndexadorEnum'
-        taxaContratada:
-          type: number
-        dataVencimento:
-          type: string
-          format: date
-
-    AtivoResponse:
-      type: object
-      properties:
-        id:
-          type: integer
-          format: int64
-        idCarteira:
-          type: integer
-          format: int64
-        nome:
-          type: string
-        precoAtual:
-          type: number
-        categoriaEnum:
-          $ref: '#/components/schemas/CategoriaEnum'
-        codigo:
-          type: string
-        tipoVariavelEnum:
-          $ref: '#/components/schemas/TipoVariavelEnum'
-        setor:
-          type: string
-        tipoRendaFixaEnum:
-          $ref: '#/components/schemas/TipoRendaFixaEnum'
-        indexadorEnum:
-          $ref: '#/components/schemas/IndexadorEnum'
-        taxaContratada:
-          type: number
-        dataVencimento:
-          type: string
-          format: date
-        cotacoes:
-          type: array
-          items:
-            $ref: '#/components/schemas/CotacaoResponse'
-        eventosCorporativos:
-          type: array
-          items:
-            $ref: '#/components/schemas/EventoCorporativoResponse'
-        evolucoesRendaFixa:
-          type: array
-          items:
-            $ref: '#/components/schemas/EvolucaoRendaFixaResponse'
-
-    CotacaoRequest:
-      type: object
-      required: [data, preco]
-      properties:
-        data:
-          type: string
-          format: date
-        preco:
-          type: number
-
-    CotacaoResponse:
-      type: object
-      properties:
-        id:
-          type: integer
-          format: int64
-        idAtivo:
-          type: integer
-          format: int64
-        data:
-          type: string
-          format: date
-        preco:
-          type: number
-
-    EventoCorporativoRequest:
-      type: object
-      required: [tipoEventoEnum, data, valor]
-      properties:
-        tipoEventoEnum:
-          $ref: '#/components/schemas/TipoEventoEnum'
-        data:
-          type: string
-          format: date
-        valor:
-          type: number
-
-    EventoCorporativoResponse:
-      type: object
-      properties:
-        id:
-          type: integer
-          format: int64
-        idAtivo:
-          type: integer
-          format: int64
-        tipoEventoEnum:
-          $ref: '#/components/schemas/TipoEventoEnum'
-        data:
-          type: string
-          format: date
-        valor:
-          type: number
-
-    EvolucaoRendaFixaRequest:
-      type: object
-      required: [data, valorAtualizado]
-      properties:
-        data:
-          type: string
-          format: date
-        valorAtualizado:
-          type: number
-
-    EvolucaoRendaFixaResponse:
-      type: object
-      properties:
-        id:
-          type: integer
-          format: int64
-        idAtivo:
-          type: integer
-          format: int64
-        data:
-          type: string
-          format: date
-        valorAtualizado:
-          type: number
-
+        nome: { type: string }
     LancamentoRequest:
       type: object
-      required: [idAtivo, categoriaEnum, data, tipoOperacaoEnum, fonteEnum]
       properties:
-        idAtivo:
-          type: integer
-          format: int64
-        categoriaEnum:
-          $ref: '#/components/schemas/CategoriaEnum'
+        ticket: { type: string }
+        tipo: { $ref: '#/components/schemas/TipoOperacao' }
+        quantidade: { type: integer, format: int32 }
+        precoUnitario: { type: number }
         data:
           type: string
-          format: date-time
-        tipoOperacaoEnum:
-          $ref: '#/components/schemas/TipoOperacaoEnum'
-        fonteEnum:
-          $ref: '#/components/schemas/FonteEnum'
-        quantidade:
-          type: number
-          description: Obrigatorio para lancamentos de renda variavel.
-        precoUnitario:
-          type: number
-          description: Obrigatorio para lancamentos de renda variavel.
-        tipoRendaFixaEnum:
-          $ref: '#/components/schemas/TipoRendaFixaEnum'
-        indexadorEnum:
-          $ref: '#/components/schemas/IndexadorEnum'
-        valorAplicado:
-          type: number
-          description: Obrigatorio para lancamentos de renda fixa.
-
+          description: Data e hora local no formato ISO, por exemplo 2026-11-14T12:30:00.
     LancamentoResponse:
       type: object
       properties:
-        id:
-          type: integer
-          format: int64
-        idCarteira:
-          type: integer
-          format: int64
-        idAtivo:
-          type: integer
-          format: int64
-        categoriaEnum:
-          $ref: '#/components/schemas/CategoriaEnum'
+        id: { type: integer, format: int64 }
+        tipo: { $ref: '#/components/schemas/TipoOperacao' }
+        quantidade: { type: integer, format: int32 }
+        precoUnitario: { type: number }
+        data: { type: string, format: date-time }
+    PosicaoResponse:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        ativoId: { type: integer, format: int64 }
+        ticket: { type: string }
+        nome: { type: string }
+        tipo: { $ref: '#/components/schemas/TipoVariavel' }
+        lancamentos:
+          type: array
+          items: { $ref: '#/components/schemas/LancamentoResponse' }
+    CarteiraResponse:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        nome: { type: string }
+        dataCriacao: { type: string, format: date-time }
+        posicoes:
+          type: array
+          items: { $ref: '#/components/schemas/PosicaoResponse' }
+    CriarAlertaRequest:
+      type: object
+      properties:
+        ticket: { type: string }
+        condicao: { $ref: '#/components/schemas/TipoCondicaoAlerta' }
+        precoAlvo: { type: number }
+    Alerta:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        idUsuario: { type: integer, format: int64 }
+        ativo: { $ref: '#/components/schemas/Ativo' }
+        condicao: { $ref: '#/components/schemas/TipoCondicaoAlerta' }
+        precoAlvo: { type: number }
+        status: { $ref: '#/components/schemas/StatusAlerta' }
+        dataCriacao: { type: string, format: date-time }
+    RegistrarCotacaoRequest:
+      type: object
+      properties:
+        ticket: { type: string }
+        preco: { type: number }
         data:
           type: string
-          format: date-time
-        tipoOperacaoEnum:
-          $ref: '#/components/schemas/TipoOperacaoEnum'
-        fonteEnum:
-          $ref: '#/components/schemas/FonteEnum'
-        quantidade:
-          type: number
-        precoUnitario:
-          type: number
-        tipoRendaFixaEnum:
-          $ref: '#/components/schemas/TipoRendaFixaEnum'
-        indexadorEnum:
-          $ref: '#/components/schemas/IndexadorEnum'
-        valorAplicado:
-          type: number
-
-    RegraAlertaRequest:
-      type: object
-      required: [valorAlvo, tipoCondicaoAlertaEnum]
-      properties:
-        valorAlvo:
-          type: number
-        tipoCondicaoAlertaEnum:
-          $ref: '#/components/schemas/TipoCondicaoAlertaEnum'
-
-    RegraAlertaResponse:
+          description: Data e hora local no formato ISO, por exemplo 2026-11-14T12:30:00.
+        fonte: { type: string }
+    Cotacao:
       type: object
       properties:
-        id:
-          type: integer
-          format: int64
-        valorAlvo:
-          type: number
-        tipoCondicaoAlertaEnum:
-          $ref: '#/components/schemas/TipoCondicaoAlertaEnum'
-
-    AlertaRequest:
+        id: { type: integer, format: int64 }
+        ativo: { $ref: '#/components/schemas/Ativo' }
+        preco: { type: number }
+        data: { type: string, format: date-time }
+        fonte: { type: string }
+    UsuarioResponse:
       type: object
-      required: [idAtivo, regras]
       properties:
-        idAtivo:
-          type: integer
-          format: int64
-        regras:
+        idUsuario: { type: integer, format: int64 }
+        idTelegramUsuario: { type: integer, format: int64 }
+        carteiras:
           type: array
-          minItems: 1
-          items:
-            $ref: '#/components/schemas/RegraAlertaRequest'
-
-    AtualizarStatusAlertaRequest:
-      type: object
-      required: [status]
-      properties:
-        status:
-          $ref: '#/components/schemas/StatusAlertaEnum'
-
-    AlertaResponse:
-      type: object
-      properties:
-        id:
-          type: integer
-          format: int64
-        idAtivo:
-          type: integer
-          format: int64
-        ativo:
-          $ref: '#/components/schemas/AtivoResumoResponse'
-        statusAlertaEnum:
-          $ref: '#/components/schemas/StatusAlertaEnum'
-        dataCriacao:
-          type: string
-          format: date
-        regras:
+          items: { $ref: '#/components/schemas/CarteiraResponse' }
+        alertaDomains:
           type: array
-          items:
-            $ref: '#/components/schemas/RegraAlertaResponse'
+          items: { $ref: '#/components/schemas/Alerta' }

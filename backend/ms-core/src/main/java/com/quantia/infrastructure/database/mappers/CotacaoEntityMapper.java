@@ -1,38 +1,15 @@
 package com.quantia.infrastructure.database.mappers;
 
 import com.quantia.domain.model.CotacaoDomain;
-import com.quantia.domain.model.AtivoVariavelDomain;
-import com.quantia.infrastructure.database.entities.CotacaoEntity;
-import com.quantia.infrastructure.database.entities.AtivoVariavelEntity;
+import com.quantia.infrastructure.database.entities.CotacaoMercadoEntity;
 import org.mapstruct.Mapper;
+import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)
+@Mapper(componentModel = "spring", injectionStrategy = InjectionStrategy.CONSTRUCTOR, uses = {AtivoEntityMapper.class, DataEntityMapper.class}, unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface CotacaoEntityMapper {
 
-    @Mapping(target = "ativoVariavel", source = "ativoVariavelDomain")
-    @Mapping(target = "tipoEventoEnum", ignore = true)
-    CotacaoEntity toCotacaoEntity(CotacaoDomain domain);
-
-    @Mapping(target = "ativoVariavelDomain", source = "ativoVariavel")
-    CotacaoDomain toCotacaoDomain(CotacaoEntity entity);
-
-    default AtivoVariavelEntity map(AtivoVariavelDomain domain) {
-        if (domain == null) {
-            return null;
-        }
-        AtivoVariavelEntity entity = new AtivoVariavelEntity();
-        entity.setId(domain.getId());
-        return entity;
-    }
-
-    default AtivoVariavelDomain map(AtivoVariavelEntity entity) {
-        if (entity == null) {
-            return null;
-        }
-        AtivoVariavelDomain domain = new AtivoVariavelDomain();
-        domain.setId(entity.getId());
-        return domain;
-    }
+    @Mapping(target = "ativo", source = "ativo.codigo")
+    CotacaoDomain toDomain(CotacaoMercadoEntity entity);
 }

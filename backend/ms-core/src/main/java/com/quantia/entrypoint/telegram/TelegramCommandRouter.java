@@ -19,8 +19,8 @@ public class TelegramCommandRouter {
                 Collectors.toUnmodifiableMap(TelegramCommandHandler::command, Function.identity()));
     }
 
-    public String execute(String message, Long userId){
-        if(message == null || message.isBlank()){
+    public String execute(String message, Long userId, Long chatId) {
+        if (message == null || message.isBlank()) {
             return "Mensagem inválida";
         }
 
@@ -31,9 +31,9 @@ public class TelegramCommandRouter {
 
         TelegramCommandHandler handler = handlers.get(command);
 
-        if(handler == null){
-            return "Comando não reconhecido. Utilize /ajuda.";
+        if (handler == null) {
+            return "Pode conversar comigo por mensagem sobre investimentos ou suas carteiras.";
         }
-        return handler.execute(arguments, userId);
+        return handler.execute(arguments, userId, chatId);
     }
 }

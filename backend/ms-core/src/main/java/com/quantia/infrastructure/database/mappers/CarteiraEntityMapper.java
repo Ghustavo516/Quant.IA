@@ -1,30 +1,32 @@
 package com.quantia.infrastructure.database.mappers;
 
+import com.quantia.domain.model.AtivoLancamentoVariavelDomain;
+import com.quantia.domain.model.AtivoPosicaoVariavelDomain;
 import com.quantia.domain.model.CarteiraDomain;
+import com.quantia.infrastructure.database.entities.AtivoPosicaoEntity;
 import com.quantia.infrastructure.database.entities.CarteiraEntity;
+import com.quantia.infrastructure.database.entities.LancamentoVariavelEntity;
 import org.mapstruct.Mapper;
+import org.mapstruct.InjectionStrategy;
+import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
+import java.math.BigDecimal;
 
-import java.util.List;
-
-@Mapper(
-        componentModel = "spring",
-        unmappedTargetPolicy = ReportingPolicy.ERROR,
-        uses = AtivoEntityMapper.class
-)
+@Mapper(componentModel = "spring", injectionStrategy = InjectionStrategy.CONSTRUCTOR, uses = {AtivoEntityMapper.class, DataEntityMapper.class}, unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface CarteiraEntityMapper {
 
-    CarteiraEntity toCarteiraEntity(CarteiraDomain domain);
+    @Mapping(target = "ativoPosicaoVariavelList", ignore = true)
+    CarteiraDomain toDomain(CarteiraEntity entity);
 
-    default CarteiraEntity toCarteiraEntityWithRelationships(CarteiraDomain domain) {
-        CarteiraEntity entity = toCarteiraEntity(domain);
-        if (entity != null && entity.getAtivos() != null) {
-            entity.getAtivos().forEach(ativo -> ativo.setCarteira(entity));
-        }
-        return entity;
+    @Mapping(target = "ativoVariavel", source = "ativoMercado")
+    @Mapping(target = "ativoLancamentoList", ignore = true)
+    AtivoPosicaoVariavelDomain toDomain(AtivoPosicaoEntity entity);
+
+    @Mapping(target = "ativoPosicao", ignore = true)
+    @Mapping(target = "tipoOperacao", source = "tipoOperacaoEnum")
+    AtivoLancamentoVariavelDomain toDomain(LancamentoVariavelEntity entity);
+
+    default Integer toQuantidade(BigDecimal quantidade) {
+        return quantidade == null ? null : quantidade.intValueExact();
     }
-
-    CarteiraDomain toCarteiraDomain(CarteiraEntity entity);
-
-    List<CarteiraDomain> listToCarteiraDomain(List<CarteiraEntity> carteiraEntityList);
 }

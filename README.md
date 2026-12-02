@@ -1,9 +1,6 @@
 # Quant.IA
 
-Monorepo com dois servicos Spring Boot:
-
-- `engine`: servico principal de dominio e processamento
-- `login`: servico de autenticacao
+Chatbot de investimentos em Spring Boot, com carteiras, cotações e alertas via Telegram, Brapi e Ollama. O serviço disponível neste repositório é `backend/ms-core`.
 
 ## Build
 
@@ -16,6 +13,7 @@ mvn test
 Para executar um modulo especifico:
 
 ```bash
-mvn -pl engine spring-boot:run
-mvn -pl login spring-boot:run
+mvn -pl backend/ms-core spring-boot:run
 ```
+
+Configuração e endpoints do core: [README do ms-core](backend/ms-core/README.md).

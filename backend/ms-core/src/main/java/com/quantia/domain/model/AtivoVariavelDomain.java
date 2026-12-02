@@ -1,25 +1,12 @@
 package com.quantia.domain.model;
 
-import com.quantia.domain.enums.CategoriaEnum;
 import com.quantia.domain.enums.TipoVariavelEnum;
-import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
-import java.util.List;
 
-@EqualsAndHashCode(callSuper = true)
 @Getter
 @Setter
 public class AtivoVariavelDomain extends AtivoDomain {
 
-    private String codigo;
-    private TipoVariavelEnum tipoVariavelEnum;
-    private String setor;
-    private List<CotacaoDomain> cotacoes;
-    private List<EventoCorporativoDomain> eventosCorporativos;
-    private List<LancamentoVariavelDomain> lancamentos;
-
-    public AtivoVariavelDomain() {
-        setCategoriaEnum(CategoriaEnum.VARIAVEL);
-    }
+    private TipoVariavelEnum tipo;
 }

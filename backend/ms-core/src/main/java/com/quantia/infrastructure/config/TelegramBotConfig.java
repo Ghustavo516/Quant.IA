@@ -4,21 +4,22 @@ import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.model.BotCommand;
 import com.pengrad.telegrambot.request.SetMyCommands;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
+@ConditionalOnProperty(name = "telegram.enabled", havingValue = "true")
 public class TelegramBotConfig {
 
     @Bean
-    public TelegramBot telegramBot(@Value("${telegram.secret}") String token){
+    public TelegramBot telegramBot(@Value("${telegram.secret}") String token) {
 
         TelegramBot bot = new TelegramBot(token);
 
         var response = bot.execute(new SetMyCommands(
-                new BotCommand("start", "Iniciar o bot"),
-                new BotCommand("status", "Consultar status"),
-                new BotCommand("ajuda", "Exibir comandos disponíveis")
+                new BotCommand("start", "Conversar com a Quant.IA"),
+                new BotCommand("status", "Consultar status")
         ));
 
         if (!response.isOk()) {
