@@ -4,5 +4,5 @@ import com.quantia.domain.model.BrapiDomain;
 
 public interface BrapiConsultaAtivoUseCase {
 
-    BrapiDomain executar(String ticket);
+    BrapiDomain consulta(String ticket);
 }

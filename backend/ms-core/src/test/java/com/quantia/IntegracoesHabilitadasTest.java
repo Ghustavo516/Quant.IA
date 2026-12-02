@@ -12,6 +12,8 @@ import com.quantia.domain.enums.TipoCondicaoAlertaEnum;
 import com.quantia.domain.enums.TipoVariavelEnum;
 import com.quantia.domain.model.AtivoVariavelDomain;
 import com.quantia.infrastructure.ai.NotificadorAlertas;
+import com.quantia.application.port.output.BrapiPort;
+import com.quantia.domain.model.BrapiDomain;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -20,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Date;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -38,6 +41,7 @@ import static org.mockito.Mockito.*;
 class IntegracoesHabilitadasTest {
 
     @MockitoBean private TelegramBot bot;
+    @MockitoBean private BrapiPort brapi;
     @Autowired private NotificadorAlertas notificador;
     @Autowired private UsuarioUseCase vinculo;
     @Autowired private AtivoMercadoUseCase ativos;
@@ -63,12 +67,18 @@ class IntegracoesHabilitadasTest {
         ativos.cadastrar(ativo);
         Long usuarioId = vinculo.obterOuCriar(20L, 30L).getIdUsuario();
         alertas.criar(usuarioId, "PETR4", TipoCondicaoAlertaEnum.MAIOR_IGUAL, new BigDecimal("40"));
-        cotacoes.registrar("PETR4", new BigDecimal("40"), LocalDateTime.now(), "teste");
+        cotacoes.registrar("PETR4", new BigDecimal("10"), LocalDateTime.now(), "teste");
+        BrapiDomain respostaBrapi = mock(BrapiDomain.class);
+        when(respostaBrapi.getAtivo()).thenReturn("PETR4");
+        when(respostaBrapi.getValorAtual()).thenReturn(new BigDecimal("40"));
+        when(respostaBrapi.getData()).thenReturn(new Date());
+        when(brapi.consultaByAtivo("PETR4")).thenReturn(respostaBrapi);
 
         notificador.verificar();
         notificador.verificar();
 
         assertEquals(StatusAlertaEnum.DISPARADO, alertas.listar(usuarioId).getFirst().getStatus());
         verify(bot, times(1)).execute(any(SendMessage.class));
+        verify(brapi, times(1)).consultaByAtivo("PETR4");
     }
 }

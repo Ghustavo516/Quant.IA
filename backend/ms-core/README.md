@@ -4,7 +4,19 @@ O core mantém ativos de mercado, carteiras, posições, lançamentos, cotaçõe
 
 ## Configuração
 
-Use Java 21 e Maven. Configure `DB_HOST` como URL JDBC do MySQL, `DB_USERNAME`, `DB_PASSWORD`, `TELEGRAM_ENABLED`, `TELEGRAM_TOKEN`, `OLLAMA_URL` e `LLM_MODEL`.
+Use Java 21 e Maven. Configure `DB_HOST` como URL JDBC do MySQL, `DB_USERNAME`, `DB_PASSWORD`, `TELEGRAM_ENABLED`, `TELEGRAM_TOKEN`, `BRAPI_TOKEN`, `OLLAMA_URL` e `LLM_MODEL`. Consulte `.env.example` na raiz. O token Brapi pode ser necessário conforme o ativo e o plano; sem ele a API pode recusar consultas.
+
+## Docker Compose
+
+Na raiz do repositório, copie `.env.example` para `.env` se ainda não existir e preencha as senhas do banco, o token da Brapi e o token do bot. Configure `TELEGRAM_ENABLED=true` para receber mensagens e alertas. Depois execute:
+
+```bash
+docker-compose --env-file .env -f docker/docker-compose.yml up -d --build
+docker-compose --env-file .env -f docker/docker-compose.yml exec ollama ollama pull qwen3:4b
+docker-compose --env-file .env -f docker/docker-compose.yml logs -f core
+```
+
+Se alterar `LLM_MODEL`, baixe o mesmo modelo no Ollama. O primeiro download pode demorar. A aplicação, o MySQL e o Ollama ficam disponíveis apenas no localhost; os dados do banco e do modelo ficam em volumes do Docker. Para parar sem apagar os dados, use `docker-compose --env-file .env -f docker/docker-compose.yml down`.
 
 Com o banco disponível:
 
@@ -19,7 +31,7 @@ O endereço padrão é `http://localhost:8080/ms-quantia`.
 
 ## API
 
-O contrato dos endpoints atuais está em `src/main/resources/swagger-ui/quantia-api.yaml`. O Maven gera as interfaces e os DTOs na fase `generate-sources`, dentro de `target/generated-sources/swagger`; não edite os arquivos gerados. A documentação interativa fica em `http://localhost:8080/ms-quantia/swagger-ui.html` e o OpenAPI gerado em `/ms-quantia/v3/api-docs`. O arquivo original `src/main/resources/swagger-ui/swagger.yaml` foi preservado como referência histórica de rotas anteriores.
+O contrato dos endpoints atuais está em `src/main/resources/swagger-ui/api-atual.yaml`. O Maven gera as interfaces e os DTOs na fase `generate-sources`, dentro de `target/generated-sources/swagger`; não edite os arquivos gerados. A documentação interativa fica em `http://localhost:8080/ms-quantia/swagger-ui.html` e o OpenAPI gerado em `/ms-quantia/v3/api-docs`. O arquivo original `src/main/resources/swagger-ui/swagger.yaml` foi preservado como referência histórica de rotas anteriores.
 
 As rotas de usuário, carteiras e alertas exigem o cabeçalho `X-Telegram-User-Id` com o identificador de um usuário que já iniciou uma conversa privada. As APIs não têm autenticação ou controle de acesso.
 
@@ -59,6 +71,6 @@ Para verificar a integração com um Ollama local já iniciado, execute `QUANTIA
 
 ## Cotações e alertas
 
-As cotações são registradas pela API. Ainda não há coleta automática de um provedor externo.
+Ao consultar um preço pelo chat, o serviço busca a cotação na Brapi. Com o Telegram habilitado, a cada 60 segundos ele consulta uma vez cada ativo com alertas ativos, salva o preço e avalia os alertas correspondentes. Uma falha na consulta impede a avaliação daquele ativo na rodada. Por padrão, cotações com mais de 15 minutos não disparam alertas; `quantia.alertas.intervalo-ms` e `quantia.alertas.maximo-minutos-cotacao` ajustam esses limites. A coleta é por polling, não um fluxo contínuo: o preço e a disponibilidade dependem da Brapi e podem ter atraso. Os alertas disparam uma vez; em caso de falha logo após o envio ao Telegram, uma tentativa posterior pode repetir a mensagem. Para usar exclusivamente cotações cadastradas manualmente, configure `quantia.alertas.coletar-brapi=false`.
 
-Com o Telegram habilitado, os alertas são verificados a cada 60 segundos e disparam uma vez quando a condição é atendida. Por padrão, cotações com mais de 15 minutos não disparam alertas. O preço e a disponibilidade dependem do provedor e podem ter atraso. Em caso de falha logo após o envio ao Telegram, uma tentativa posterior pode repetir a mensagem.
+Antes de criar alertas ou registrar operações para um ativo, cadastre-o informando ticket, nome e tipo pela API ou pelo chat. Na API, `GET /v1/mercado/cotacoes/{ticket}` retorna a última cotação salva; `POST /v1/mercado/cotacoes` registra uma cotação manual.

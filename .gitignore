@@ -41,6 +41,7 @@ generated/
 # Arquivos de ambiente
 .env
 .env.*
+!.env.example
 
 # Caches
 .cache/

@@ -15,7 +15,7 @@ public class BrapiConsultaAtivoUseCaseImpl implements BrapiConsultaAtivoUseCase 
     }
 
     @Override
-    public BrapiDomain executar(String ticket) {
+    public BrapiDomain consulta(String ticket) {
         return port.consultaByAtivo(ticket);
     }
 }

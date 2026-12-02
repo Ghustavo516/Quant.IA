@@ -20,7 +20,11 @@ public class BrapiClient implements BrapiPort {
 
         this.mapper = mapper;
         this.restClient = builder.baseUrl(url)
-                .defaultHeaders(headers -> headers.setBearerAuth(token))
+                .defaultHeaders(headers -> {
+                    if (token != null && !token.isBlank()) {
+                        headers.setBearerAuth(token);
+                    }
+                })
                 .build();
     }
 

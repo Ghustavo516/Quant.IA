@@ -4,10 +4,12 @@ import com.quantia.domain.model.CotacaoDomain;
 import com.quantia.infrastructure.database.entities.CotacaoMercadoEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.InjectionStrategy;
+import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
 
 @Mapper(componentModel = "spring", injectionStrategy = InjectionStrategy.CONSTRUCTOR, uses = {AtivoEntityMapper.class, DataEntityMapper.class}, unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface CotacaoEntityMapper {
 
+    @Mapping(target = "ativo", source = "ativo.codigo")
     CotacaoDomain toDomain(CotacaoMercadoEntity entity);
 }

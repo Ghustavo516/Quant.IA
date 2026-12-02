@@ -64,8 +64,7 @@ public class AlertaUsuarioTools {
     }
 
     private Long usuarioId(ToolContext context) {
-        if (context == null || context.getContext() == null
-                || !(context.getContext().get("usuarioId") instanceof Number id) || id.longValue() <= 0) {
+        if (context == null || context.getContext() == null || !(context.getContext().get("usuarioId") instanceof Number id) || id.longValue() <= 0) {
             throw new IllegalStateException("Usuário não identificado");
         }
         return id.longValue();

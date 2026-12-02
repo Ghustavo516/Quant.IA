@@ -7,6 +7,7 @@ import com.quantia.application.gateway.AlertaUsuarioGateway;
 import com.quantia.application.gateway.CotacaoMercadoGateway;
 import com.quantia.application.gateway.UsuarioGateway;
 import com.quantia.domain.model.AlertaDomain;
+import com.quantia.domain.model.CotacaoDomain;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
@@ -39,12 +40,27 @@ public class AlertaNotificacaoUseCaseImpl implements AlertaNotificacaoUseCase {
     @Transactional
     @Override
     public void verificar(Long alertaId) {
+        verificarInterno(alertaId, null);
+    }
+
+    @Transactional
+    @Override
+    public void verificar(Long alertaId, CotacaoDomain cotacao) {
+        if (cotacao == null) {
+            throw new IllegalArgumentException("Cotação não informada");
+        }
+        verificarInterno(alertaId, cotacao);
+    }
+
+    private void verificarInterno(Long alertaId, CotacaoDomain cotacaoInformada) {
         AlertaDomain alerta = alertas.buscarParaAlteracao(alertaId).orElse(null);
         if (alerta == null || alerta.getStatus() != StatusAlertaEnum.ATIVO) {
             return;
         }
-        var cotacao = cotacoes.consultarUltimaPorAtivo(alerta.getAtivo().getId()).orElse(null);
-        if (cotacao == null || cotacao.getData().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime().isBefore(LocalDateTime.now().minusMinutes(maximoMinutosCotacao))
+        var cotacao = cotacaoInformada != null ? cotacaoInformada : cotacoes.consultarUltimaPorAtivo(alerta.getAtivo().getId()).orElse(null);
+        if (cotacao == null || cotacao.getData() == null || cotacao.getPreco() == null
+                || (cotacaoInformada != null && !alerta.getAtivo().getTicket().equalsIgnoreCase(cotacao.getAtivo()))
+                || cotacao.getData().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime().isBefore(LocalDateTime.now().minusMinutes(maximoMinutosCotacao))
                 || cotacao.getData().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime().isAfter(LocalDateTime.now().plusMinutes(1))
                 || !atingiu(alerta, cotacao.getPreco())) {
             return;

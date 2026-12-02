@@ -16,14 +16,11 @@ public class CotacaoMercadoTools {
         this.useCase = useCase;
     }
 
-    @Tool(
-            name = "consultarCotacao",
-            description = "Consulta o último preço registrado e a data da cotação de um ativo."
-    )
+    @Tool(name = "consultarCotacao", description = "Consulta a cotação disponível na Brapi e seu horário de mercado; ela pode estar atrasada.")
     public String consultar(@ToolParam(description = "Ticket do ativo") String ticket) {
         try {
-            var cotacao = useCase.consultarUltima(ticket);
-            return String.format("%s: R$ %s; data: %s; fonte: %s", cotacao.getAtivo().getTicket(),
+            var cotacao = useCase.consultaCotacao(ticket);
+            return String.format("%s: R$ %s; data: %s; fonte: %s", cotacao.getAtivo(),
                     cotacao.getPreco().toPlainString(), cotacao.getData(), cotacao.getFonte());
         } catch (BadRequestException | ResourceNotFoundException exception) {
             return exception.getMessage();
