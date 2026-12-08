@@ -40,14 +40,16 @@ public class AiConfiguration {
     public ChatClient chatClient(ChatClient.Builder builder, ChatMemory chatMemory,
                                  AtivoMercadoTools ativos, CarteiraUsuarioTools carteiras,
                                  AlertaUsuarioTools alertas, CotacaoMercadoTools cotacoes) {
+
         List<String> prioridade = List.of("listarMinhasCarteiras", "listarMeusAlertas",
                 "consultarMinhaCarteira", "consultarAtivoMercado", "consultarCotacao");
+
         ToolCallback[] ferramentas = Arrays.stream(ToolCallbacks.from(ativos, carteiras, alertas, cotacoes))
                 .sorted(Comparator.comparingInt(ferramenta -> {
                     int indice = prioridade.indexOf(ferramenta.getToolDefinition().name());
                     return indice >= 0 ? indice : prioridade.size();
-                }))
-                .toArray(ToolCallback[]::new);
+                })).toArray(ToolCallback[]::new);
+
         return builder.clone().defaultSystem(INSTRUCOES)
                 .defaultTools((Object[]) ferramentas)
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())

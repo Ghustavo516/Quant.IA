@@ -6,10 +6,15 @@ import com.quantia.domain.model.UsuarioDomain;
 import com.quantia.entrypoint.controllers.mappers.UsuarioDtoMapper;
 import com.quantia.generated.api.UsuarioApi;
 import com.quantia.generated.model.UsuarioResponseDto;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@ConditionalOnProperty(
+    name="quantia.api.enabled",
+    havingValue = "true"
+)
 public class UsuarioController implements UsuarioApi {
 
     private final ConsultaUsuarioUseCase useCase;
