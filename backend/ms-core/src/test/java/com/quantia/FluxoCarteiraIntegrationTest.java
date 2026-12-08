@@ -40,7 +40,7 @@ import static org.springframework.test.web.servlet.setup.MockMvcBuilders.webAppC
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:quantia;MODE=MySQL;DB_CLOSE_DELAY=-1",
         "spring.datasource.username=sa", "spring.datasource.password=",
-        "spring.datasource.driver-class-name=org.h2.Driver",
+        "spring.datasource.driver-class-name=org.h2.Driver", "quantia.api.enabled=true",
         "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
         "spring.jpa.hibernate.ddl-auto=create-drop", "spring.jpa.show-sql=false",
         "spring.ai.ollama.chat.model=qwen3:1.7b", "telegram.enabled=false"
@@ -161,5 +161,51 @@ class FluxoCarteiraIntegrationTest {
         mvc.perform(post("/v1/mercado/ativos").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"ticket\":\"BOVA11\",\"nome\":\"ETF\",\"tipo\":\"ETF\"}"))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.ticket").value("BOVA11"));
+    }
+
+    @Test
+    void naoPermiteVendaAntesDaCompra() {
+        Long dono = usuarios.obterOuCriar(110L, 111L).getIdUsuario();
+        AtivoVariavelDomain ativo = new AtivoVariavelDomain();
+        ativo.setTicket("PETR4"); ativo.setNome("Petrobras"); ativo.setTipo(TipoVariavelEnum.ACAO);
+        ativos.cadastrar(ativo);
+        Long carteiraId = carteiras.criar(dono, "Principal").getId();
+        LocalDateTime compra = LocalDateTime.of(2026, 1, 10, 12, 0);
+        carteiras.registrarLancamento(dono, carteiraId, "PETR4", TipoOperacaoEnum.ENTRADA, 10, BigDecimal.TEN, compra);
+
+        assertThrows(BadRequestException.class, () -> carteiras.registrarLancamento(dono, carteiraId,
+                "PETR4", TipoOperacaoEnum.SAIDA, 10, BigDecimal.TEN, compra.minusDays(5)));
+    }
+
+    @Test
+    void naoPermiteVendaRetroativaQueInvalidaVendaPosterior() {
+        Long dono = usuarios.obterOuCriar(120L, 121L).getIdUsuario();
+        AtivoVariavelDomain ativo = new AtivoVariavelDomain();
+        ativo.setTicket("VALE3"); ativo.setNome("Vale"); ativo.setTipo(TipoVariavelEnum.ACAO);
+        ativos.cadastrar(ativo);
+        Long carteiraId = carteiras.criar(dono, "Principal").getId();
+        LocalDateTime compra = LocalDateTime.of(2026, 1, 1, 12, 0);
+        carteiras.registrarLancamento(dono, carteiraId, "VALE3", TipoOperacaoEnum.ENTRADA, 10, BigDecimal.TEN, compra);
+        carteiras.registrarLancamento(dono, carteiraId, "VALE3", TipoOperacaoEnum.SAIDA, 8, BigDecimal.TEN, compra.plusDays(9));
+
+        assertThrows(BadRequestException.class, () -> carteiras.registrarLancamento(dono, carteiraId,
+                "VALE3", TipoOperacaoEnum.SAIDA, 3, BigDecimal.TEN, compra.plusDays(4)));
+    }
+
+    @Test
+    void aceitaVendaRetroativaQuandoTodoOHistoricoContinuaValido() {
+        Long dono = usuarios.obterOuCriar(130L, 131L).getIdUsuario();
+        AtivoVariavelDomain ativo = new AtivoVariavelDomain();
+        ativo.setTicket("ITUB4"); ativo.setNome("Itaú"); ativo.setTipo(TipoVariavelEnum.ACAO);
+        ativos.cadastrar(ativo);
+        Long carteiraId = carteiras.criar(dono, "Principal").getId();
+        LocalDateTime compra = LocalDateTime.of(2026, 1, 1, 12, 0);
+        carteiras.registrarLancamento(dono, carteiraId, "ITUB4", TipoOperacaoEnum.ENTRADA, 10, BigDecimal.TEN, compra);
+        carteiras.registrarLancamento(dono, carteiraId, "ITUB4", TipoOperacaoEnum.SAIDA, 8, BigDecimal.TEN, compra.plusDays(9));
+        // Para datas e horários iguais, a operação já registrada vem primeiro.
+        carteiras.registrarLancamento(dono, carteiraId, "ITUB4", TipoOperacaoEnum.SAIDA, 2, BigDecimal.TEN, compra);
+
+        assertEquals(3, carteiras.buscar(dono, carteiraId).getAtivoPosicaoVariavelList()
+                .getFirst().getAtivoLancamentoList().size());
     }
 }

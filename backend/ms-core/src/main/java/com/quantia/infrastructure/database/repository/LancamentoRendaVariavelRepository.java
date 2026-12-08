@@ -8,4 +8,6 @@ import java.util.List;
 public interface LancamentoRendaVariavelRepository extends JpaRepository<LancamentoVariavelEntity, Long> {
 
     List<LancamentoVariavelEntity> findByPosicaoId(Long posicaoId);
+
+    List<LancamentoVariavelEntity> findByPosicaoIdOrderByDataAscIdAsc(Long posicaoId);
 }

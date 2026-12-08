@@ -22,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 
@@ -79,6 +80,7 @@ public class CarteiraUsuarioGatewayImpl implements CarteiraUsuarioGateway {
     public void excluir(Long usuarioId, Long carteiraId) {
         CarteiraEntity carteira = repository.buscarParaAlteracao(carteiraId, usuarioId)
                 .orElseThrow(() -> new ResourceNotFoundException("Carteira não encontrada"));
+
         List<AtivoPosicaoEntity> posicoes = posicaoRepository.findByCarteiraId(carteiraId);
         for (AtivoPosicaoEntity posicao : posicoes) {
             lancamentoRepository.deleteAll(lancamentoRepository.findByPosicaoId(posicao.getId()));
@@ -108,14 +110,9 @@ public class CarteiraUsuarioGatewayImpl implements CarteiraUsuarioGateway {
             posicao.setAtivoMercado(ativo);
             posicao = posicaoRepository.save(posicao);
         }
+        LocalDateTime dataLancamento = data.truncatedTo(ChronoUnit.MICROS);
         if (tipo == TipoOperacaoEnum.SAIDA) {
-            BigDecimal saldo = lancamentoRepository.findByPosicaoId(posicao.getId()).stream()
-                    .map(lancamento -> lancamento.getTipoOperacaoEnum() == TipoOperacaoEnum.ENTRADA
-                            ? lancamento.getQuantidade() : lancamento.getQuantidade().negate())
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-            if (saldo.compareTo(BigDecimal.valueOf(quantidade)) < 0) {
-                throw new BadRequestException("Quantidade de venda maior que a posição");
-            }
+            validarSaldoHistorico(posicao.getId(), quantidade, dataLancamento);
         }
         LancamentoVariavelEntity lancamento = new LancamentoVariavelEntity();
         lancamento.setCarteira(carteira);
@@ -124,8 +121,37 @@ public class CarteiraUsuarioGatewayImpl implements CarteiraUsuarioGateway {
         lancamento.setFonteEnum(FonteEnum.MANUAL);
         lancamento.setQuantidade(BigDecimal.valueOf(quantidade));
         lancamento.setPrecoUnitario(precoUnitario);
-        lancamento.setData(data);
+        lancamento.setData(dataLancamento);
         lancamentoRepository.save(lancamento);
+    }
+
+    private void validarSaldoHistorico(Long posicaoId, int quantidade, LocalDateTime data) {
+        BigDecimal saldo = BigDecimal.ZERO;
+        BigDecimal venda = BigDecimal.valueOf(quantidade);
+        boolean vendaAplicada = false;
+        for (LancamentoVariavelEntity existente : lancamentoRepository.findByPosicaoIdOrderByDataAscIdAsc(posicaoId)) {
+            if (existente.getData() == null) {
+                throw new BadRequestException("Não é possível validar o saldo: há lançamentos sem data");
+            }
+            // No mesmo instante, os lançamentos já registrados precedem o novo.
+            if (!vendaAplicada && existente.getData().isAfter(data)) {
+                saldo = saldo.subtract(venda);
+                vendaAplicada = true;
+                validarSaldoNaoNegativo(saldo);
+            }
+            saldo = existente.getTipoOperacaoEnum() == TipoOperacaoEnum.ENTRADA
+                    ? saldo.add(existente.getQuantidade()) : saldo.subtract(existente.getQuantidade());
+            validarSaldoNaoNegativo(saldo);
+        }
+        if (!vendaAplicada) {
+            validarSaldoNaoNegativo(saldo.subtract(venda));
+        }
+    }
+
+    private void validarSaldoNaoNegativo(BigDecimal saldo) {
+        if (saldo.signum() < 0) {
+            throw new BadRequestException("Quantidade de venda maior que a posição na data informada ou em data posterior");
+        }
     }
 
     private CarteiraDomain paraDomain(CarteiraEntity entity) {

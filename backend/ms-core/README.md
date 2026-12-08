@@ -53,7 +53,7 @@ As rotas de usuário, carteiras e alertas exigem o cabeçalho `X-Telegram-User-I
 | `POST /v1/meus-alertas` | Criar alertaDomain |
 | `POST /v1/meus-alertas/{id}/cancelar` | Cancelar alertaDomain |
 
-Exemplo de lançamento: `{"ticket":"PETR4","tipo":"ENTRADA","quantidade":10,"precoUnitario":35.50}`. Use `SAIDA` para venda; a venda não pode superar o saldo atual. O preço do lançamento aceita até duas casas decimais. A data é opcional e, quando omitida, usa o horário do servidor.
+Exemplo de lançamento: `{"ticket":"PETR4","tipo":"ENTRADA","quantidade":10,"precoUnitario":35.50}`. Use `SAIDA` para venda. O saldo é verificado em ordem cronológica: uma venda não pode deixar a posição negativa na data informada nem em lançamentos posteriores. No mesmo instante, os lançamentos já registrados são considerados primeiro. O preço do lançamento aceita até duas casas decimais. A data é opcional e, quando omitida, usa o horário do servidor.
 
 Exemplo de alertaDomain: `{"ticket":"PETR4","condicao":"MAIOR_IGUAL","precoAlvo":40.00}`. As condições disponíveis são `MAIOR`, `MAIOR_IGUAL`, `MENOR`, `MENOR_IGUAL` e `IGUAL`.
 
