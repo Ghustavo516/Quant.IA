@@ -79,6 +79,10 @@ O Telegram é o canal de conversa com a inteligência financeira do Quant.IA. Co
 
 **Limitação conhecida:** em testes com o modelo local, o chatbot informou que havia registrado uma venda sem que o lançamento fosse salvo. Verifique os lançamentos diretamente no banco ou pela API local, quando habilitada. O fluxo de operações pela conversa ainda precisa ser corrigido e validado antes de ser considerado confiável.
 
+Para reduzir o processamento, o histórico enviado ao modelo usa uma janela de 12 mensagens por padrão. Configure `IA_MAX_MENSAGENS` no `.env` para alterá-la: valores menores reduzem o contexto disponível, e valores maiores exigem mais processamento. As respostas das ferramentas são devolvidas diretamente, evitando uma nova chamada ao modelo. O bot também responde a saudações simples e ao comando `/ajuda` sem consultar a IA.
+
+Quando reconhece um pedido de alteração ou uma consulta às próprias carteiras ou alertas, o core verifica se houve execução de uma ferramenta de alteração ou de consulta, respectivamente. Essa identificação é baseada em palavras e não cobre todas as formas de expressão, portanto não elimina o risco de respostas incorretas nem garante que a ferramenta escolhida corresponda ao pedido.
+
 Ao iniciar uma conversa privada ou enviar a primeira mensagem, o core cria ou localiza automaticamente o usuário pelo identificador do Telegram. A IA recebe o identificador interno desse usuário para consultar e alterar suas carteiras e alertas; não é necessário cadastro no site nem código de vínculo.
 
 As APIs HTTP para testes continuam disponíveis. O cabeçalho que informa o usuário é apenas um identificador: qualquer cliente com acesso à API pode informá-lo. O acesso ao próprio Telegram usa o token configurado no core.
@@ -88,5 +92,7 @@ Para verificar a integração com um Ollama local já iniciado, execute `QUANTIA
 ## Cotações e alertas
 
 Ao consultar um preço pelo chat, o serviço busca a cotação na Brapi. Com o Telegram habilitado, a cada 60 segundos ele consulta uma vez cada ativo com alertas ativos, salva o preço e avalia os alertas correspondentes. Uma falha na consulta impede a avaliação daquele ativo na rodada. Por padrão, cotações com mais de 15 minutos não disparam alertas; `quantia.alertas.intervalo-ms` e `quantia.alertas.maximo-minutos-cotacao` ajustam esses limites. A coleta é por polling, não um fluxo contínuo: o preço e a disponibilidade dependem da Brapi e podem ter atraso. Os alertas disparam uma vez; em caso de falha logo após o envio ao Telegram, uma tentativa posterior pode repetir a mensagem. Para usar exclusivamente cotações cadastradas manualmente, configure `quantia.alertas.coletar-brapi=false`.
+
+Se o nome ou ticker informado não corresponder a uma cotação, o bot pesquisa alternativas na Brapi e pede o ticker para confirmação. A busca pode sugerir nomes parecidos, mas não identifica automaticamente a empresa desejada.
 
 Antes de criar alertas ou registrar operações para um ativo, cadastre-o informando ticket, nome e tipo pela API ou pelo chat. Na API, `GET /v1/mercado/cotacoes/{ticket}` retorna a última cotação salva; `POST /v1/mercado/cotacoes` registra uma cotação manual.
