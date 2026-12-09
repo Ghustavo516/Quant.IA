@@ -95,12 +95,14 @@ public class CarteiraUsuarioGatewayImpl implements CarteiraUsuarioGateway {
     @Transactional
     public void registrarLancamento(Long usuarioId, Long carteiraId, String ticket, TipoOperacaoEnum tipo,
                                     int quantidade, BigDecimal precoUnitario, LocalDateTime data) {
+
         CarteiraEntity carteira = repository.buscarParaAlteracao(carteiraId, usuarioId)
                 .orElseThrow(() -> new ResourceNotFoundException("Carteira não encontrada"));
         AtivoMercadoEntity ativo = ativoRepository.findByCodigoIgnoreCase(ticket)
                 .orElseThrow(() -> new ResourceNotFoundException("Ativo não encontrado"));
         AtivoPosicaoEntity posicao = posicaoRepository.findByCarteiraIdAndAtivoMercadoId(carteiraId, ativo.getId())
                 .orElse(null);
+
         if (posicao == null && tipo == TipoOperacaoEnum.SAIDA) {
             throw new BadRequestException("Quantidade de venda maior que a posição");
         }
@@ -109,11 +111,13 @@ public class CarteiraUsuarioGatewayImpl implements CarteiraUsuarioGateway {
             posicao.setCarteira(carteira);
             posicao.setAtivoMercado(ativo);
             posicao = posicaoRepository.save(posicao);
+
         }
         LocalDateTime dataLancamento = data.truncatedTo(ChronoUnit.MICROS);
         if (tipo == TipoOperacaoEnum.SAIDA) {
             validarSaldoHistorico(posicao.getId(), quantidade, dataLancamento);
         }
+
         LancamentoVariavelEntity lancamento = new LancamentoVariavelEntity();
         lancamento.setCarteira(carteira);
         lancamento.setPosicao(posicao);

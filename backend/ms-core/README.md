@@ -10,13 +10,27 @@ Use Java 21 e Maven. Configure `DB_HOST` como URL JDBC do MySQL, `DB_USERNAME`, 
 
 Na raiz do repositório, copie `.env.example` para `.env` se ainda não existir e preencha as senhas do banco, o token da Brapi e o token do bot. Configure `TELEGRAM_ENABLED=true` para receber mensagens e alertas. Depois execute:
 
+### Opção 1: CPU
+
 ```bash
 docker-compose --env-file .env -f docker/docker-compose.yml up -d --build
-docker-compose --env-file .env -f docker/docker-compose.yml exec ollama ollama pull qwen3:4b
+docker-compose --env-file .env -f docker/docker-compose.yml exec ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
 docker-compose --env-file .env -f docker/docker-compose.yml logs -f core
 ```
 
 Se alterar `LLM_MODEL`, baixe o mesmo modelo no Ollama. O primeiro download pode demorar. A aplicação, o MySQL e o Ollama ficam disponíveis apenas no localhost; os dados do banco e do modelo ficam em volumes do Docker. Para parar sem apagar os dados, use `docker-compose --env-file .env -f docker/docker-compose.yml down`.
+
+### Opção 2: GPU NVIDIA
+
+Instale um driver compatível e o NVIDIA Container Toolkit, configure o Docker conforme a [documentação do Ollama](https://docs.ollama.com/docker) e inicie com os dois arquivos. O segundo adiciona acesso à GPU à configuração base:
+
+```bash
+docker-compose --env-file .env -f docker/docker-compose.yml -f docker/docker-compose.gpu.yml up -d --build
+docker-compose --env-file .env -f docker/docker-compose.yml -f docker/docker-compose.gpu.yml exec ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
+docker-compose --env-file .env -f docker/docker-compose.yml -f docker/docker-compose.gpu.yml exec ollama ollama ps
+```
+
+Após enviar uma mensagem ao bot, confira a coluna `PROCESSOR` do `ollama ps`. A distribuição entre CPU e GPU depende da memória disponível e do modelo escolhido. Na opção com GPU, o modelo permanece carregado por 15 minutos após o uso para evitar recarregamentos frequentes; ajuste `OLLAMA_KEEP_ALIVE` no `.env` se necessário. A primeira resposta após o carregamento pode demorar mais.
 
 Com o banco disponível:
 
@@ -62,6 +76,8 @@ Exemplo de cotação manual: `{"ticket":"PETR4","preco":40.10,"fonte":"manual"}`
 ## Telegram e IA
 
 O Telegram é o canal de conversa com a inteligência financeira do Quant.IA. Configure `TELEGRAM_ENABLED=true`, `TELEGRAM_TOKEN`, `OLLAMA_URL` e `LLM_MODEL` com um modelo instalado no Ollama.
+
+**Limitação conhecida:** em testes com o modelo local, o chatbot informou que havia registrado uma venda sem que o lançamento fosse salvo. Verifique os lançamentos diretamente no banco ou pela API local, quando habilitada. O fluxo de operações pela conversa ainda precisa ser corrigido e validado antes de ser considerado confiável.
 
 Ao iniciar uma conversa privada ou enviar a primeira mensagem, o core cria ou localiza automaticamente o usuário pelo identificador do Telegram. A IA recebe o identificador interno desse usuário para consultar e alterar suas carteiras e alertas; não é necessário cadastro no site nem código de vínculo.
 
