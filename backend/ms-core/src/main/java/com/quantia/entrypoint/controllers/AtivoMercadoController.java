@@ -5,6 +5,7 @@ import com.quantia.domain.model.AtivoVariavelDomain;
 import com.quantia.entrypoint.controllers.mappers.MercadoDtoMapper;
 import com.quantia.generated.api.AtivoApi;
 import com.quantia.generated.model.AtivoDto;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -12,6 +13,10 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
+@ConditionalOnProperty(
+    name="quantia.api.enabled",
+    havingValue = "true"
+)
 public class AtivoMercadoController implements AtivoApi {
 
     private final AtivoMercadoUseCase useCase;

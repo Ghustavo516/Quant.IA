@@ -9,6 +9,7 @@ import com.quantia.generated.api.CarteiraApi;
 import com.quantia.generated.model.CarteiraResponseDto;
 import com.quantia.generated.model.CriarCarteiraRequestDto;
 import com.quantia.generated.model.LancamentoRequestDto;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -17,6 +18,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
+@ConditionalOnProperty(
+    name="quantia.api.enabled",
+    havingValue = "true"
+)
 public class CarteiraUsuarioController implements CarteiraApi {
 
     private final CarteiraUsuarioUseCase useCase;

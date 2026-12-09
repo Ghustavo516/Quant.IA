@@ -8,6 +8,7 @@ import com.quantia.entrypoint.controllers.mappers.MercadoDtoMapper;
 import com.quantia.generated.api.AlertaApi;
 import com.quantia.generated.model.AlertaDto;
 import com.quantia.generated.model.CriarAlertaRequestDto;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -15,6 +16,10 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
+@ConditionalOnProperty(
+    name="quantia.api.enabled",
+    havingValue = "true"
+)
 public class AlertaUsuarioController implements AlertaApi {
 
     private final AlertaUsuarioUseCase useCase;

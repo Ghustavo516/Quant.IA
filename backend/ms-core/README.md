@@ -10,13 +10,27 @@ Use Java 21 e Maven. Configure `DB_HOST` como URL JDBC do MySQL, `DB_USERNAME`, 
 
 Na raiz do repositório, copie `.env.example` para `.env` se ainda não existir e preencha as senhas do banco, o token da Brapi e o token do bot. Configure `TELEGRAM_ENABLED=true` para receber mensagens e alertas. Depois execute:
 
+### Opção 1: CPU
+
 ```bash
 docker-compose --env-file .env -f docker/docker-compose.yml up -d --build
-docker-compose --env-file .env -f docker/docker-compose.yml exec ollama ollama pull qwen3:4b
+docker-compose --env-file .env -f docker/docker-compose.yml exec ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
 docker-compose --env-file .env -f docker/docker-compose.yml logs -f core
 ```
 
 Se alterar `LLM_MODEL`, baixe o mesmo modelo no Ollama. O primeiro download pode demorar. A aplicação, o MySQL e o Ollama ficam disponíveis apenas no localhost; os dados do banco e do modelo ficam em volumes do Docker. Para parar sem apagar os dados, use `docker-compose --env-file .env -f docker/docker-compose.yml down`.
+
+### Opção 2: GPU NVIDIA
+
+Instale um driver compatível e o NVIDIA Container Toolkit, configure o Docker conforme a [documentação do Ollama](https://docs.ollama.com/docker) e inicie com os dois arquivos. O segundo adiciona acesso à GPU à configuração base:
+
+```bash
+docker-compose --env-file .env -f docker/docker-compose.yml -f docker/docker-compose.gpu.yml up -d --build
+docker-compose --env-file .env -f docker/docker-compose.yml -f docker/docker-compose.gpu.yml exec ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
+docker-compose --env-file .env -f docker/docker-compose.yml -f docker/docker-compose.gpu.yml exec ollama ollama ps
+```
+
+Após enviar uma mensagem ao bot, confira a coluna `PROCESSOR` do `ollama ps`. A distribuição entre CPU e GPU depende da memória disponível e do modelo escolhido. Na opção com GPU, o modelo permanece carregado por 15 minutos após o uso para evitar recarregamentos frequentes; ajuste `OLLAMA_KEEP_ALIVE` no `.env` se necessário. A primeira resposta após o carregamento pode demorar mais.
 
 Com o banco disponível:
 
@@ -53,7 +67,7 @@ As rotas de usuário, carteiras e alertas exigem o cabeçalho `X-Telegram-User-I
 | `POST /v1/meus-alertas` | Criar alertaDomain |
 | `POST /v1/meus-alertas/{id}/cancelar` | Cancelar alertaDomain |
 
-Exemplo de lançamento: `{"ticket":"PETR4","tipo":"ENTRADA","quantidade":10,"precoUnitario":35.50}`. Use `SAIDA` para venda; a venda não pode superar o saldo atual. O preço do lançamento aceita até duas casas decimais. A data é opcional e, quando omitida, usa o horário do servidor.
+Exemplo de lançamento: `{"ticket":"PETR4","tipo":"ENTRADA","quantidade":10,"precoUnitario":35.50}`. Use `SAIDA` para venda. O saldo é verificado em ordem cronológica: uma venda não pode deixar a posição negativa na data informada nem em lançamentos posteriores. No mesmo instante, os lançamentos já registrados são considerados primeiro. O preço do lançamento aceita até duas casas decimais. A data é opcional e, quando omitida, usa o horário do servidor.
 
 Exemplo de alertaDomain: `{"ticket":"PETR4","condicao":"MAIOR_IGUAL","precoAlvo":40.00}`. As condições disponíveis são `MAIOR`, `MAIOR_IGUAL`, `MENOR`, `MENOR_IGUAL` e `IGUAL`.
 
@@ -62,6 +76,12 @@ Exemplo de cotação manual: `{"ticket":"PETR4","preco":40.10,"fonte":"manual"}`
 ## Telegram e IA
 
 O Telegram é o canal de conversa com a inteligência financeira do Quant.IA. Configure `TELEGRAM_ENABLED=true`, `TELEGRAM_TOKEN`, `OLLAMA_URL` e `LLM_MODEL` com um modelo instalado no Ollama.
+
+**Limitação conhecida:** em testes com o modelo local, o chatbot informou que havia registrado uma venda sem que o lançamento fosse salvo. Verifique os lançamentos diretamente no banco ou pela API local, quando habilitada. O fluxo de operações pela conversa ainda precisa ser corrigido e validado antes de ser considerado confiável.
+
+Para reduzir o processamento, o histórico enviado ao modelo usa uma janela de 12 mensagens por padrão. Configure `IA_MAX_MENSAGENS` no `.env` para alterá-la: valores menores reduzem o contexto disponível, e valores maiores exigem mais processamento. As respostas das ferramentas são devolvidas diretamente, evitando uma nova chamada ao modelo. O bot também responde a saudações simples e ao comando `/ajuda` sem consultar a IA.
+
+Quando reconhece um pedido de alteração ou uma consulta às próprias carteiras ou alertas, o core verifica se houve execução de uma ferramenta de alteração ou de consulta, respectivamente. Essa identificação é baseada em palavras e não cobre todas as formas de expressão, portanto não elimina o risco de respostas incorretas nem garante que a ferramenta escolhida corresponda ao pedido.
 
 Ao iniciar uma conversa privada ou enviar a primeira mensagem, o core cria ou localiza automaticamente o usuário pelo identificador do Telegram. A IA recebe o identificador interno desse usuário para consultar e alterar suas carteiras e alertas; não é necessário cadastro no site nem código de vínculo.
 
@@ -72,5 +92,7 @@ Para verificar a integração com um Ollama local já iniciado, execute `QUANTIA
 ## Cotações e alertas
 
 Ao consultar um preço pelo chat, o serviço busca a cotação na Brapi. Com o Telegram habilitado, a cada 60 segundos ele consulta uma vez cada ativo com alertas ativos, salva o preço e avalia os alertas correspondentes. Uma falha na consulta impede a avaliação daquele ativo na rodada. Por padrão, cotações com mais de 15 minutos não disparam alertas; `quantia.alertas.intervalo-ms` e `quantia.alertas.maximo-minutos-cotacao` ajustam esses limites. A coleta é por polling, não um fluxo contínuo: o preço e a disponibilidade dependem da Brapi e podem ter atraso. Os alertas disparam uma vez; em caso de falha logo após o envio ao Telegram, uma tentativa posterior pode repetir a mensagem. Para usar exclusivamente cotações cadastradas manualmente, configure `quantia.alertas.coletar-brapi=false`.
+
+Se o nome ou ticker informado não corresponder a uma cotação, o bot pesquisa alternativas na Brapi e pede o ticker para confirmação. A busca pode sugerir nomes parecidos, mas não identifica automaticamente a empresa desejada.
 
 Antes de criar alertas ou registrar operações para um ativo, cadastre-o informando ticket, nome e tipo pela API ou pelo chat. Na API, `GET /v1/mercado/cotacoes/{ticket}` retorna a última cotação salva; `POST /v1/mercado/cotacoes` registra uma cotação manual.

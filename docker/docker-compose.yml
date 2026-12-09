@@ -43,7 +43,9 @@ services:
       TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:-}
       BRAPI_TOKEN: ${BRAPI_TOKEN:-}
       OLLAMA_URL: http://ollama:11434
-      LLM_MODEL: ${LLM_MODEL:-qwen3:4b}
+      LLM_MODEL: ${LLM_MODEL:-qwen3:4b-instruct-2507-q4_K_M}
+      IA_MAX_MENSAGENS: ${IA_MAX_MENSAGENS:-12}
+      QUANTIA_API_ENABLED: ${QUANTIA_API_ENABLED:-false}
     ports:
       - "127.0.0.1:8080:8080"
 

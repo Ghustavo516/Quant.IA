@@ -22,17 +22,17 @@ public class CarteiraUsuarioTools {
         this.useCase = useCase;
     }
 
-    @Tool(name = "listarMinhasCarteiras", description = "Lista as carteiras do usuário atual.")
+    @Tool(name = "listarMinhasCarteiras", returnDirect = true, resultConverter = RespostaTextoConverter.class, description = "Lista as carteiras do usuário atual.")
     public String listar(ToolContext context) {
         var carteiras = useCase.listar(usuarioId(context));
         if (carteiras.isEmpty()) {
             return "Você ainda não possui carteiras.";
         }
-        return carteiras.stream().map(carteira -> carteira.getId() + ": " + carteira.getNome())
+        return "Suas carteiras:\n" + carteiras.stream().map(carteira -> carteira.getId() + ": " + carteira.getNome())
                 .collect(Collectors.joining("\n"));
     }
 
-    @Tool(name = "consultarMinhaCarteira", description = "Consulta as posições de uma carteira pelo ID.")
+    @Tool(name = "consultarMinhaCarteira", returnDirect = true, resultConverter = RespostaTextoConverter.class, description = "Consulta as posições de uma carteira pelo ID.")
     public String consultar(@ToolParam(description = "ID da carteira") Long carteiraId, ToolContext context) {
         try {
             CarteiraDomain carteira = useCase.buscar(usuarioId(context), carteiraId);
@@ -51,7 +51,7 @@ public class CarteiraUsuarioTools {
         }
     }
 
-    @Tool(name = "criarCarteira", description = "Cria uma carteira somente quando o usuário solicitar e informar o nome.")
+    @Tool(name = "criarCarteira", returnDirect = true, resultConverter = RespostaTextoConverter.class, description = "Cria uma carteira somente quando o usuário solicitar e informar o nome.")
     public String criar(@ToolParam(description = "Nome da carteira") String nome, ToolContext context) {
         try {
             CarteiraDomain carteira = useCase.criar(usuarioId(context), nome);
@@ -61,7 +61,7 @@ public class CarteiraUsuarioTools {
         }
     }
 
-    @Tool(name = "renomearMinhaCarteira", description = "Altera o nome de uma carteira do usuário quando ele informar o ID e o novo nome.")
+    @Tool(name = "renomearMinhaCarteira", returnDirect = true, resultConverter = RespostaTextoConverter.class, description = "Altera o nome de uma carteira do usuário quando ele informar o ID e o novo nome.")
     public String renomear(@ToolParam(description = "ID da carteira") Long carteiraId,
                             @ToolParam(description = "Novo nome") String nome, ToolContext context) {
         try {
@@ -72,7 +72,7 @@ public class CarteiraUsuarioTools {
         }
     }
 
-    @Tool(name = "excluirMinhaCarteira", description = "Exclui a carteira e seus lançamentos somente quando o usuário solicitar expressamente e informar o ID.")
+    @Tool(name = "excluirMinhaCarteira", returnDirect = true, resultConverter = RespostaTextoConverter.class, description = "Exclui a carteira e seus lançamentos somente quando o usuário solicitar expressamente e informar o ID.")
     public String excluir(@ToolParam(description = "ID da carteira") Long carteiraId, ToolContext context) {
         try {
             useCase.excluir(usuarioId(context), carteiraId);
@@ -82,7 +82,7 @@ public class CarteiraUsuarioTools {
         }
     }
 
-    @Tool(name = "registrarLancamentoCarteira", description = """
+    @Tool(name = "registrarLancamentoCarteira", returnDirect = true, resultConverter = RespostaTextoConverter.class, description = """
         Registra uma compra ou venda na carteira com a data de hoje. 
         Só use quando o usuário informar carteira, ativo, tipo, quantidade e preço.
         """

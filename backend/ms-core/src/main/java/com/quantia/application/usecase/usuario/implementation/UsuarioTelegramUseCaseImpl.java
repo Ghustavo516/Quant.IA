@@ -12,6 +12,7 @@ import java.util.Optional;
 
 @Service
 public class UsuarioTelegramUseCaseImpl implements UsuarioUseCase {
+
     private final UsuarioGateway gateway;
 
     public UsuarioTelegramUseCaseImpl(UsuarioGateway gateway) {

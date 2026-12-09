@@ -21,7 +21,9 @@ public class AlertaUsuarioTools {
         this.useCase = useCase;
     }
 
-    @Tool(name = "listarMeusAlertas", description = "Lista os alertas de preço do usuário atual.")
+    @Tool(name = "listarMeusAlertas",
+            returnDirect = true, resultConverter = RespostaTextoConverter.class,
+            description = "Lista os alertas de preço do usuário atual.")
     public String listar(ToolContext context) {
         var alertas = useCase.listar(usuarioId(context));
         if (alertas.isEmpty()) {
@@ -33,10 +35,9 @@ public class AlertaUsuarioTools {
                 .collect(Collectors.joining("\n"));
     }
 
-    @Tool(
-            name = "criarAlertaPreco",
-            description = "Cria um alerta quando o usuário solicitar e informar ativo, condição e preço alvo."
-    )
+    @Tool(name = "criarAlertaPreco",
+            returnDirect = true, resultConverter = RespostaTextoConverter.class,
+            description = "Cria um alerta quando o usuário solicitar e informar ativo, condição e preço alvo.")
     public String criar(@ToolParam(description = "Ticket do ativo") String ticket,
                         @ToolParam(description = "Condição: MAIOR, MAIOR_IGUAL, MENOR, MENOR_IGUAL ou IGUAL")
                         TipoCondicaoAlertaEnum condicao,
@@ -50,10 +51,9 @@ public class AlertaUsuarioTools {
         }
     }
 
-    @Tool(
-            name = "cancelarMeuAlerta",
-            description = "Cancela um alerta do usuário quando ele informar o ID e solicitar o cancelamento."
-    )
+    @Tool(name = "cancelarMeuAlerta",
+            returnDirect = true, resultConverter = RespostaTextoConverter.class,
+            description = "Cancela um alerta do usuário quando ele informar o ID e solicitar o cancelamento.")
     public String cancelar(@ToolParam(description = "ID do alerta") Long alertaId, ToolContext context) {
         try {
             useCase.cancelar(usuarioId(context), alertaId);

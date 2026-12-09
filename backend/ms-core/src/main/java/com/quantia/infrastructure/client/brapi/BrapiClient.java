@@ -2,10 +2,14 @@ package com.quantia.infrastructure.client.brapi;
 
 import com.quantia.application.port.output.BrapiPort;
 import com.quantia.domain.model.BrapiDomain;
+import com.quantia.domain.model.AtivoEncontradoDomain;
 import com.quantia.infrastructure.client.brapi.dto.BrapiResponseDto;
+import com.quantia.infrastructure.client.brapi.dto.BrapiBuscaResponseDto;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+
+import java.util.List;
 
 @Component
 public class BrapiClient implements BrapiPort {
@@ -36,5 +40,21 @@ public class BrapiClient implements BrapiPort {
                 .body(BrapiResponseDto.class);
 
         return mapper.toDomain(response);
+    }
+
+    @Override
+    public List<AtivoEncontradoDomain> buscarAtivos(String termo) {
+        BrapiBuscaResponseDto response = restClient.get()
+                .uri(builder -> builder.path("/api/quote/list")
+                        .queryParam("search", termo).queryParam("limit", 50).build())
+                .retrieve()
+                .body(BrapiBuscaResponseDto.class);
+        if (response == null || response.stocks() == null) {
+            return List.of();
+        }
+        return response.stocks().stream()
+                .filter(ativo -> ativo.stock() != null && ativo.name() != null)
+                .map(ativo -> new AtivoEncontradoDomain(ativo.stock(), ativo.name()))
+                .toList();
     }
 }

@@ -19,6 +19,7 @@ public class StartCommandHandler implements TelegramCommandHandler {
     public String execute(String arguments, Long userId, Long chatId) {
         usuarios.obterOuCriar(userId, chatId);
         return "Olá! Sou a inteligência financeira do Quant.IA. "
-                + "Pode conversar comigo sobre investimentos, criar sua carteira e registrar seus ativos.";
+                + "Pode conversar comigo sobre investimentos, criar sua carteira e registrar seus ativos. "
+                + "Envie /ajuda para ver exemplos do que posso fazer.";
     }
 }
