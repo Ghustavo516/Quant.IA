@@ -30,6 +30,12 @@ public class CarteiraUsuarioUseCaseImpl implements CarteiraUsuarioUseCase {
     }
 
     @Override
+    public List<CarteiraDomain> listarResumo(Long usuarioId) {
+        validarUsuario(usuarioId);
+        return gateway.listarResumo(usuarioId);
+    }
+
+    @Override
     public CarteiraDomain buscar(Long usuarioId, Long carteiraId) {
         validarUsuario(usuarioId);
         if (carteiraId == null || carteiraId <= 0) {

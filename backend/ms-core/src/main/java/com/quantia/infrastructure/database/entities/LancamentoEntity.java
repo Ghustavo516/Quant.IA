@@ -3,11 +3,13 @@ package com.quantia.infrastructure.database.entities;
 import com.quantia.domain.enums.FonteEnum;
 import com.quantia.domain.enums.TipoOperacaoEnum;
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 
-@Data
+@Getter
+@Setter
 @Entity
 @Table(name = "lancamento")
 @Inheritance(strategy = InheritanceType.JOINED)

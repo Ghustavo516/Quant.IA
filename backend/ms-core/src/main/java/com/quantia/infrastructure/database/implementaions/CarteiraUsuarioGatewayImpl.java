@@ -24,7 +24,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class CarteiraUsuarioGatewayImpl implements CarteiraUsuarioGateway {
@@ -49,6 +51,16 @@ public class CarteiraUsuarioGatewayImpl implements CarteiraUsuarioGateway {
     @Transactional(readOnly = true)
     public List<CarteiraDomain> listar(Long usuarioId) {
         return repository.buscarPorUsuario(usuarioId).stream().map(this::paraDomain).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CarteiraDomain> listarResumo(Long usuarioId) {
+        return repository.buscarPorUsuario(usuarioId).stream().map(entity -> {
+            CarteiraDomain resumo = mapper.toDomain(entity);
+            resumo.setAtivoPosicaoVariavelList(List.of());
+            return resumo;
+        }).toList();
     }
 
     @Override
@@ -160,17 +172,25 @@ public class CarteiraUsuarioGatewayImpl implements CarteiraUsuarioGateway {
 
     private CarteiraDomain paraDomain(CarteiraEntity entity) {
         CarteiraDomain carteira = mapper.toDomain(entity);
-        carteira.setAtivoPosicaoVariavelList(entity.getId() == null ? List.of()
-                : posicaoRepository.findByCarteiraId(entity.getId()).stream().map(this::paraPosicao).toList());
-        return carteira;
-    }
+        List<AtivoPosicaoEntity> posicoes = entity.getId() == null ? List.of()
+                : posicaoRepository.findByCarteiraId(entity.getId());
+        if (posicoes.isEmpty()) {
+            carteira.setAtivoPosicaoVariavelList(List.of());
+            return carteira;
+        }
 
-    private AtivoPosicaoVariavelDomain paraPosicao(AtivoPosicaoEntity entity) {
-        AtivoPosicaoVariavelDomain posicao = mapper.toDomain(entity);
-        posicao.setAtivoLancamentoList(entity.getId() == null ? List.of()
-                : lancamentoRepository.findByPosicaoId(entity.getId()).stream()
-                .map(lancamento -> paraLancamento(lancamento, posicao)).toList());
-        return posicao;
+        List<Long> idsPosicoes = posicoes.stream().map(AtivoPosicaoEntity::getId).toList();
+        Map<Long, List<LancamentoVariavelEntity>> lancamentos = lancamentoRepository
+                .findByPosicaoIdInOrderByDataAscIdAsc(idsPosicoes).stream()
+                .collect(Collectors.groupingBy(lancamento -> lancamento.getPosicao().getId()));
+
+        carteira.setAtivoPosicaoVariavelList(posicoes.stream().map(posicaoEntity -> {
+            AtivoPosicaoVariavelDomain posicao = mapper.toDomain(posicaoEntity);
+            posicao.setAtivoLancamentoList(lancamentos.getOrDefault(posicaoEntity.getId(), List.of()).stream()
+                    .map(lancamento -> paraLancamento(lancamento, posicao)).toList());
+            return posicao;
+        }).toList());
+        return carteira;
     }
 
     private AtivoLancamentoVariavelDomain paraLancamento(LancamentoVariavelEntity entity, AtivoPosicaoVariavelDomain posicao) {

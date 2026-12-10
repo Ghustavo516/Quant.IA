@@ -1,10 +1,11 @@
 package com.quantia.infrastructure.ai;
 
 import com.quantia.application.port.output.AiConversationPort;
+import com.quantia.infrastructure.ai.tools.CarteiraUsuarioTools;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.UserMessage;
-import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.stereotype.Component;
 
 import java.text.Normalizer;
@@ -22,29 +23,68 @@ public class SpringAiConversationAdapter implements AiConversationPort {
     private static final Set<String> FERRAMENTAS_DE_ALTERACAO = Set.of(
             "criarCarteira", "renomearMinhaCarteira", "excluirMinhaCarteira", "registrarLancamentoCarteira",
             "criarAlertaPreco", "cancelarMeuAlerta", "cadastrarAtivoMercado");
+
+    private static final Pattern PEDIDO_DE_ALTERACAO = Pattern.compile(
+            "\\b(crie|criar|cadastre|cadastrar|registre|registrar|lance|lancar|adicione|adicionar|inclua|" +
+                    "incluir|renomeie|renomear|altere|alterar|mude|mudar|exclua|excluir|apague|apagar|remova|" +
+                    "remover|cancele|cancelar|compre|comprar|vender)\\b|\\bvenda\\s+\\d+\\b");
+
     private static final Set<String> FERRAMENTAS_DE_CARTEIRA = Set.of("listarMinhasCarteiras", "consultarMinhaCarteira");
     private static final Set<String> FERRAMENTAS_DE_ALERTA = Set.of("listarMeusAlertas");
     private static final Set<String> FERRAMENTAS_DE_COTACAO = Set.of("consultarCotacao");
-    private static final Pattern PEDIDO_DE_ALTERACAO = Pattern.compile(
-            "\\b(crie|criar|cadastre|cadastrar|registre|registrar|lance|lancar|adicione|adicionar|inclua|incluir|renomeie|renomear|altere|alterar|mude|mudar|exclua|excluir|apague|apagar|remova|remover|cancele|cancelar|compre|comprar|vender)\\b|\\bvenda\\s+\\d+\\b");
+
+    private final CarteiraUsuarioTools carteiras;
+    private final ConsultasDiretas consultasDiretas;
     private final ChatClient chatClient;
     private final ChatMemory chatMemory;
     private final FerramentasDoChat ferramentas;
 
-    public SpringAiConversationAdapter(ChatClient chatClient, ChatMemory chatMemory, FerramentasDoChat ferramentas) {
+    public SpringAiConversationAdapter(ChatClient chatClient, ChatMemory chatMemory, FerramentasDoChat ferramentas,
+                                       CarteiraUsuarioTools carteiras, ConsultasDiretas consultasDiretas) {
         this.chatClient = chatClient;
         this.chatMemory = chatMemory;
         this.ferramentas = ferramentas;
+        this.carteiras = carteiras;
+        this.consultasDiretas = consultasDiretas;
     }
 
     @Override
     public String conversation(Long usuarioId, Long chatId, String message) {
+
         if (usuarioId == null || usuarioId <= 0) {
             throw new IllegalArgumentException("Usuário não identificado");
         }
         String conversationId = "telegram:" + chatId + ":usuario:" + usuarioId;
+        var historico = chatMemory.get(conversationId);
+        boolean aguardandoNome = !historico.isEmpty() && historico.getLast() instanceof AssistantMessage ultima
+                && CarteiraUsuarioTools.PEDIR_NOME.equals(ultima.getText());
+        var criacao = carteiras.responderCriacao(usuarioId, message, aguardandoNome);
+        if (criacao.isPresent()) {
+            consultasDiretas.encerrarCotacao(conversationId);
+            chatMemory.add(conversationId, List.of(new UserMessage(message), new AssistantMessage(criacao.get())));
+            return criacao.get();
+        }
+        var consulta = consultasDiretas.executar(usuarioId, message, conversationId);
+        if (consulta.isPresent()) {
+            chatMemory.add(conversationId, List.of(new UserMessage(message), new AssistantMessage(consulta.get())));
+            return consulta.get();
+        }
+        var alteracao = carteiras.executarAlteracao(usuarioId, message);
+        if (alteracao.isPresent()) {
+            chatMemory.add(conversationId, List.of(new UserMessage(message), new AssistantMessage(alteracao.get())));
+            return alteracao.get();
+        }
+        var lancamento = carteiras.executarLancamento(usuarioId, message);
+        if (lancamento.isPresent()) {
+            chatMemory.add(conversationId, List.of(new UserMessage(message), new AssistantMessage(lancamento.get())));
+            return lancamento.get();
+        }
         RegistroFerramentas registro = new RegistroFerramentas();
         String resposta = consultarModelo(usuarioId, conversationId, message, registro);
+        if (CarteiraUsuarioTools.PEDIR_NOME.equals(resposta)) {
+            chatMemory.add(conversationId, new AssistantMessage(resposta));
+            return resposta;
+        }
         if (solicitaAlteracao(message) && !registro.algumaExecutada(FERRAMENTAS_DE_ALTERACAO)) {
             // O modelo pode ter inventado uma confirmação; não conserve essa resposta no histórico.
             String pergunta = ultimaPergunta(resposta);
@@ -77,11 +117,16 @@ public class SpringAiConversationAdapter implements AiConversationPort {
     }
 
     private String consultarModelo(Long usuarioId, String conversationId, String message, RegistroFerramentas registro) {
+        var historico = chatMemory.get(conversationId);
+        boolean aguardandoNome = !historico.isEmpty()
+                && historico.getLast() instanceof AssistantMessage ultima
+                && CarteiraUsuarioTools.PEDIR_NOME.equals(ultima.getText());
+
         var response = chatClient.prompt().user(message)
                 .advisors(advisor -> advisor.param(ChatMemory.CONVERSATION_ID, conversationId))
                 .toolCallbacks(ferramentas.selecionar(message))
                 .toolContext(Map.of("usuarioId", usuarioId, "conversationId", conversationId,
-                        "registroFerramentas", registro, "mensagemUsuario", message))
+                        "registroFerramentas", registro, "mensagemUsuario", message, "aguardandoNomeCarteira", aguardandoNome))
                 .call().chatResponse();
         if (response == null) {
             return "Não foi possível obter uma resposta agora. Tente novamente.";
@@ -101,7 +146,8 @@ public class SpringAiConversationAdapter implements AiConversationPort {
         String normalizada = Normalizer.normalize(message, Normalizer.Form.NFD)
                 .replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT).strip();
         if (normalizada.matches("^(como|o que|por que|qual|quais|quando|onde|posso|e possivel)\\b.*")
-                || normalizada.matches(".*\\b(nao|nunca)\\s+(crie|cadastre|registre|lance|adicione|inclua|renomeie|altere|mude|exclua|apague|remova|cancele|compre|venda)\\b.*")) {
+                || normalizada.matches(".*\\b(nao|nunca)\\s+(crie|cadastre|registre|lance|adicione|inclua|" +
+                "renomeie|altere|mude|exclua|apague|remova|cancele|compre|venda)\\b.*")) {
             return false;
         }
         return PEDIDO_DE_ALTERACAO.matcher(normalizada).find();

@@ -9,5 +9,8 @@ public interface LancamentoRendaVariavelRepository extends JpaRepository<Lancame
 
     List<LancamentoVariavelEntity> findByPosicaoId(Long posicaoId);
 
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = "posicao")
+    List<LancamentoVariavelEntity> findByPosicaoIdInOrderByDataAscIdAsc(List<Long> posicoes);
+
     List<LancamentoVariavelEntity> findByPosicaoIdOrderByDataAscIdAsc(Long posicaoId);
 }

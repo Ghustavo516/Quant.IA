@@ -3,6 +3,8 @@ package com.quantia.entrypoint.telegram.handler;
 import com.quantia.application.usecase.usuario.UsuarioUseCase;
 import org.springframework.stereotype.Component;
 
+/** Handlers as funcionalidadse exibidas no bot ao utilizar carcter / */
+
 @Component
 public class StartCommandHandler implements TelegramCommandHandler {
 

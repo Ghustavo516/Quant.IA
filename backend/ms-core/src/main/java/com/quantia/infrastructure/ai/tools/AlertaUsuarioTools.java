@@ -12,6 +12,9 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.util.stream.Collectors;
 
+/**
+ * Classe responsavel por orquestrar a solicitação no contexto de Alertas durante a conversa no chat e direcionar a ação da aplicação
+ * */
 @Component
 public class AlertaUsuarioTools {
 

@@ -1,21 +1,24 @@
 package com.quantia.infrastructure.config;
 
+import com.quantia.infrastructure.ai.FerramentaMonitorada;
+import com.quantia.infrastructure.ai.FerramentasDoChat;
+import com.quantia.infrastructure.ai.MemoriaTemporaria;
 import com.quantia.infrastructure.ai.tools.AlertaUsuarioTools;
 import com.quantia.infrastructure.ai.tools.AtivoMercadoTools;
 import com.quantia.infrastructure.ai.tools.CarteiraUsuarioTools;
 import com.quantia.infrastructure.ai.tools.CotacaoMercadoTools;
-import com.quantia.infrastructure.ai.FerramentaMonitorada;
-import com.quantia.infrastructure.ai.FerramentasDoChat;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
+import org.springframework.ai.support.ToolCallbacks;
+import org.springframework.ai.tool.ToolCallback;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.ai.support.ToolCallbacks;
-import org.springframework.ai.tool.ToolCallback;
 
+import java.time.Clock;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
@@ -26,8 +29,12 @@ import java.util.List;
 public class AiConfiguration {
 
     @Bean
-    public ChatMemory chatMemory(@Value("${quantia.ia.memoria.max-mensagens:12}") int maxMensagens) {
-        return MessageWindowChatMemory.builder().maxMessages(maxMensagens).build();
+    public ChatMemory chatMemory(@Value("${quantia.ia.memoria.max-mensagens:12}") int maxMensagens,
+                                 @Value("${quantia.ia.memoria.max-conversas:200}") int maxConversas,
+                                 @Value("${quantia.ia.memoria.ttl-minutos:30}") long ttlMinutos) {
+        return MessageWindowChatMemory.builder().maxMessages(maxMensagens)
+                .chatMemoryRepository(new MemoriaTemporaria(maxConversas,
+                        Duration.ofMinutes(ttlMinutos), Clock.systemUTC())).build();
     }
 
     private static final String INSTRUCOES = """

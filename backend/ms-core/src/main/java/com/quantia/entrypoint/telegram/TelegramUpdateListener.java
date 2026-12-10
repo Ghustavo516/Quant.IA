@@ -1,9 +1,12 @@
 package com.quantia.entrypoint.telegram;
 
 import com.pengrad.telegrambot.TelegramBot;
+import com.pengrad.telegrambot.TelegramException;
 import com.pengrad.telegrambot.UpdatesListener;
 import com.pengrad.telegrambot.model.Chat;
 import com.pengrad.telegrambot.model.Update;
+import com.pengrad.telegrambot.request.GetUpdates;
+import com.pengrad.telegrambot.response.BaseResponse;
 import com.quantia.application.port.input.ChatbotUseCase;
 import com.quantia.application.port.output.MessageSenderPort;
 import jakarta.annotation.PostConstruct;
@@ -13,12 +16,19 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+
 /**Responsavel por receber as mensagens do telegram*/
 @Component
 @ConditionalOnProperty(name = "telegram.enabled", havingValue = "true")
 public class TelegramUpdateListener {
 
     private static final Logger log = LoggerFactory.getLogger(TelegramUpdateListener.class);
+
+    private final CountDownLatch encerramento = new CountDownLatch(1);
+    private long esperaReconexao = 1;
 
     private final TelegramBot telegramBot;
     private final TelegramCommandRouter router;
@@ -35,19 +45,67 @@ public class TelegramUpdateListener {
 
     @PostConstruct
     public void start() {
-        telegramBot.setUpdatesListener(updates -> {
-            for (Update update : updates) {
+        GetUpdates request = new GetUpdates().timeout(30).limit(50).allowedUpdates("message");
+        telegramBot.setUpdatesListener(this::processUpdates, this::tratarFalha, request);
+    }
+
+    void tratarFalha(TelegramException exception) {
+        BaseResponse response = exception.response();
+        if (response != null && (response.errorCode() == 401 || response.errorCode() == 404)) {
+            log.error("Telegram recusou o acesso ao bot. Verifique o token configurado e reinicie o core.");
+            stop();
+            return;
+        }
+        if (response != null && response.errorCode() == 409) {
+            log.error("Conflito no recebimento do Telegram. Mantenha apenas uma instância do bot e verifique se existe webhook ativo.");
+            stop();
+            return;
+        }
+
+        long espera = calcularEspera(exception);
+        if (response != null) {
+            log.warn("Telegram retornou HTTP {}. Nova tentativa em {} segundo(s).", response.errorCode(), espera);
+        } else {
+            log.warn("Falha de conexão com o Telegram. Nova tentativa em {} segundo(s).", espera);
+        }
+        aguardar(espera);
+    }
+
+    long calcularEspera(TelegramException exception) {
+        esperaReconexao = Math.min(30, esperaReconexao * 2);
+        BaseResponse response = exception.response();
+        if (response != null && response.parameters() != null && response.parameters().retryAfter() != null
+                && response.parameters().retryAfter() > 0) {
+            return response.parameters().retryAfter();
+        }
+        return esperaReconexao;
+    }
+
+    void aguardar(long segundos) {
+        try {
+            encerramento.await(segundos, TimeUnit.SECONDS);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            stop();
+        }
+    }
+
+    int processUpdates(List<Update> updates) {
+        esperaReconexao = 1;
+        for (Update update : updates) {
+            try {
                 processUpdate(update);
+            } catch (RuntimeException exception) {
+                // Não repetir operações financeiras de um lote por falha no envio da resposta.
+                log.warn("Falha ao processar ou responder uma atualização: {}", exception.getClass().getSimpleName());
             }
-            return UpdatesListener.CONFIRMED_UPDATES_ALL;
-        }, exception -> {
-            System.err.println("Erro ao receber mensagens do Telegram: " + exception.getMessage());
-        });
+        }
+        return UpdatesListener.CONFIRMED_UPDATES_ALL;
     }
 
     void processUpdate(Update update) {
-        if (update.message() == null || update.message().text() == null || update.message().from() == null
-                || update.message().chat() == null) {
+        if (update == null || update.message() == null || update.message().text() == null
+                || update.message().from() == null || update.message().chat() == null) {
             return;
         }
 
@@ -78,6 +136,7 @@ public class TelegramUpdateListener {
 
     @PreDestroy
     public void stop() {
+        encerramento.countDown();
         telegramBot.removeGetUpdatesListener();
     }
 }

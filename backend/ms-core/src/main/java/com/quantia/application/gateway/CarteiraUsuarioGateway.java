@@ -12,6 +12,8 @@ public interface CarteiraUsuarioGateway {
 
     List<CarteiraDomain> listar(Long usuarioId);
 
+    List<CarteiraDomain> listarResumo(Long usuarioId);
+
     Optional<CarteiraDomain> buscar(Long usuarioId, Long carteiraId);
 
     CarteiraDomain criar(Long usuarioId, String nome);

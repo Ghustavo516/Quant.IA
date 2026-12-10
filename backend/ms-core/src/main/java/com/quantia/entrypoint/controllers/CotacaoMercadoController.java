@@ -14,10 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.LocalDateTime;
 
 @RestController
-@ConditionalOnProperty(
-    name="quantia.api.enabled",
-    havingValue = "true"
-)
+@ConditionalOnProperty(name="quantia.api.enabled", havingValue = "true")
 public class CotacaoMercadoController implements CotacaoApi {
 
     private final CotacaoUseCase useCase;

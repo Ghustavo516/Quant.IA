@@ -11,10 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@ConditionalOnProperty(
-    name="quantia.api.enabled",
-    havingValue = "true"
-)
+@ConditionalOnProperty(name="quantia.api.enabled", havingValue = "true")
 public class UsuarioController implements UsuarioApi {
 
     private final ConsultaUsuarioUseCase useCase;

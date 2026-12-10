@@ -16,10 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@ConditionalOnProperty(
-    name="quantia.api.enabled",
-    havingValue = "true"
-)
+@ConditionalOnProperty(name="quantia.api.enabled", havingValue = "true")
 public class AlertaUsuarioController implements AlertaApi {
 
     private final AlertaUsuarioUseCase useCase;

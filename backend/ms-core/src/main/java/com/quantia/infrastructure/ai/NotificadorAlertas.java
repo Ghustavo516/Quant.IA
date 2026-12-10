@@ -3,20 +3,20 @@ package com.quantia.infrastructure.ai;
 import com.quantia.application.usecase.alerta.AlertaNotificacaoUseCase;
 import com.quantia.application.usecase.cotacao.CotacaoUseCase;
 import com.quantia.domain.enums.StatusAlertaEnum;
+import com.quantia.domain.model.CotacaoDomain;
 import com.quantia.infrastructure.database.repository.AlertaUsuarioRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-import org.springframework.beans.factory.annotation.Value;
 
 import java.time.ZoneId;
-import java.util.HashSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import com.quantia.domain.model.CotacaoDomain;
 
 @Component
 @ConditionalOnProperty(name = "telegram.enabled", havingValue = "true")

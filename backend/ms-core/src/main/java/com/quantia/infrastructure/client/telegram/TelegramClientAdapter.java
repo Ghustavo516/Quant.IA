@@ -19,11 +19,15 @@ public class TelegramClientAdapter implements MessageSenderPort {
 
     @Override
     public void sendMessage(Long chatId, String message) {
-        SendResponse response = telegramBot.execute(new SendMessage(chatId, message));
-
-        if (!response.isOk()) {
-            throw new IllegalStateException("Erro ao enviar mensagem para Telegram: "
-                    + response.description());
+        if (message == null || message.isBlank()) return;
+        for (int inicio = 0; inicio < message.length();) {
+            int fim = Math.min(inicio + 3500, message.length());
+            if (fim < message.length() && Character.isHighSurrogate(message.charAt(fim - 1))) fim--;
+            SendResponse response = telegramBot.execute(new SendMessage(chatId, message.substring(inicio, fim)));
+            if (response == null || !response.isOk()) {
+                throw new IllegalStateException("Não foi possível entregar a mensagem ao Telegram");
+            }
+            inicio = fim;
         }
     }
 }

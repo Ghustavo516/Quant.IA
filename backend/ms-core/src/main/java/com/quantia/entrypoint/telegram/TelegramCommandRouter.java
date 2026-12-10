@@ -4,6 +4,7 @@ import com.quantia.entrypoint.telegram.handler.TelegramCommandHandler;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -26,7 +27,7 @@ public class TelegramCommandRouter {
 
         String[] parts = message.trim().split("\\s+", 2);
 
-        String command = parts[0].toLowerCase();
+        String command = parts[0].split("@", 2)[0].toLowerCase(Locale.ROOT);
         String arguments = parts.length > 1 ? parts[1] : "";
 
         TelegramCommandHandler handler = handlers.get(command);

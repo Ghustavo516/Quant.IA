@@ -13,10 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@ConditionalOnProperty(
-    name="quantia.api.enabled",
-    havingValue = "true"
-)
+@ConditionalOnProperty(name="quantia.api.enabled", havingValue = "true")
 public class AtivoMercadoController implements AtivoApi {
 
     private final AtivoMercadoUseCase useCase;

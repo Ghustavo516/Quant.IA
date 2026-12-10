@@ -1,13 +1,13 @@
 package com.quantia.infrastructure.ai.tools;
 
-import com.quantia.application.usecase.cotacao.CotacaoUseCase;
 import com.quantia.application.usecase.brapi.BrapiConsultaAtivoUseCase;
+import com.quantia.application.usecase.cotacao.CotacaoUseCase;
 import com.quantia.domain.exception.BadRequestException;
 import com.quantia.domain.exception.ResourceNotFoundException;
 import com.quantia.domain.model.AtivoEncontradoDomain;
+import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
-import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientException;
@@ -16,10 +16,13 @@ import java.text.Normalizer;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.stream.Collectors;
+import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Component
 public class CotacaoMercadoTools {
@@ -28,44 +31,168 @@ public class CotacaoMercadoTools {
             .withZone(ZoneId.of("America/Sao_Paulo"));
     private static final Pattern TICKER = Pattern.compile("(?i)^[a-z]{4}[0-9]{1,2}f?$");
     private static final Pattern NOME_EMPRESA = Pattern.compile(
-            "(?iu)\\b(?:a[cç][aã]o|a[cç][oõ]es|empresa)\\s+(?:da|de|do)\\s+([\\p{L}0-9.-]+(?:\\s+(?!(?:hoje|agora|atualmente)\\b)[\\p{L}0-9.-]+){0,3})");
+            "(?iu)\\b(?:a[cç][aã]o|a[cç][oõ]es|empresa)\\s+(?:da|de|do)\\s+([\\p{L}0-9.-]+(?:\\s+(?!(?:hoje|" +
+                    "agora|atualmente)\\b)[\\p{L}0-9.-]+){0,3})");
+    private static final Pattern PRECO_POR_NOME = Pattern.compile(
+            "(?iu)^(?:qual (?:[eé] )?(?:o |a )?|consulte (?:o |a )?)?(?:pre[cç]o|valor|cota[cç][aã]o)\\s+(?:de|" +
+                    "da|do)\\s+(.+?)(?:\\s+(?:hoje|agora|atualmente))?[.!?]*$");
+
     private final CotacaoUseCase useCase;
     private final BrapiConsultaAtivoUseCase brapi;
+
+    private final LinkedHashMap<String, Sessao> sessoes = new LinkedHashMap<>(16, .75f, true);
 
     public CotacaoMercadoTools(CotacaoUseCase useCase, BrapiConsultaAtivoUseCase brapi) {
         this.useCase = useCase;
         this.brapi = brapi;
     }
 
-    @Tool(name = "consultarCotacao", returnDirect = true, resultConverter = RespostaTextoConverter.class, description = "Consulta uma cotação na Brapi. Aceita nome ou ticker informado pelo usuário e pode sugerir ativos para confirmação. A cotação pode estar atrasada.")
+    private String chave(ToolContext contexto) {
+        if (contexto == null) {
+            return null;
+        }
+        Object id = contexto.getContext().get("conversationId");
+        if (id != null) {
+            return id.toString();
+        }
+        Object usuario = contexto.getContext().get("usuarioId");
+        return usuario == null ? null : "usuario:" + usuario;
+    }
+
+    private synchronized Sessao sessao(ToolContext contexto) {
+        sessoes.values().removeIf(sessao -> System.currentTimeMillis() - sessao.acesso() >= 1_800_000);
+        return sessoes.get(chave(contexto));
+    }
+
+    private synchronized void lembrar(ToolContext contexto, List<AtivoEncontradoDomain> opcoes, String escolhido) {
+        String chave = chave(contexto);
+        if (chave == null) {
+            return;
+        }
+        sessao(contexto);
+        sessoes.put(chave, new Sessao(List.copyOf(opcoes), escolhido, System.currentTimeMillis()));
+        while (sessoes.size() > 200) {
+            sessoes.remove(sessoes.keySet().iterator().next());
+        }
+    }
+
+    public synchronized void limpar(ToolContext contexto) {
+        sessoes.remove(chave(contexto));
+    }
+
+    public Optional<String> continuar(String mensagem, ToolContext contexto) {
+        Sessao sessao = sessao(contexto);
+        if (sessao == null || mensagem == null) {
+            return Optional.empty();
+        }
+        String texto = normalizar(mensagem).replaceAll("[?!.]+$", "").strip().replaceAll("\\s+", " ");
+        if (texto.matches("(?:CANCELAR|CANCELE|CANCELA|ESQUECE|ESQUECA|DEIXA PRA LA)")) {
+            limpar(contexto);
+            return Optional.of("Consulta de cotação cancelada. Como posso ajudar agora?");
+        }
+        if (texto.matches("(?:A |ACAO )?(?:PREFERENCIAL|PN|ORDINARIA|ON)")) {
+            boolean ordinaria = texto.endsWith("ORDINARIA") || texto.endsWith("ON");
+            var classe = sessao.opcoes().stream()
+                    .filter(ativo -> ativo.ticket().matches(ordinaria ? "[A-Z]{4}3" : "[A-Z]{4}[456]")).toList();
+            if (classe.size() == 1) {
+                return Optional.of(consultar(classe.getFirst().ticket(), contexto));
+            }
+            if (!classe.isEmpty()) {
+                lembrar(contexto, classe, null);
+            }
+            return Optional.of(formatarOpcoes("essa classe de ação", classe.isEmpty() ? sessao.opcoes() : classe));
+        }
+        if (perguntaDeAcompanhamento(texto)) {
+            if (sessao.escolhido() != null) {
+                return Optional.of(consultar(sessao.escolhido(), contexto));
+            }
+            return Optional.of(formatarOpcoes("a empresa escolhida", sessao.opcoes()));
+        }
+        String escolha = texto.replaceFirst("^(?:FALO (?:DA|DO) |(?:A |O )?TICKER (?:E )?)", "");
+        var exatos = sessao.opcoes().stream()
+                    .filter(ativo -> ativo.ticket().equalsIgnoreCase(escolha)).toList();
+        if (exatos.size() == 1) {
+            return Optional.of(consultar(exatos.getFirst().ticket(), contexto));
+        }
+        if (escolha.length() < 3 || !escolha.matches("[A-Z0-9. -]+")
+                || escolha.matches(".*\\b(CRIE|CRIAR|CADASTRE|ADICIONE|EXCLUA|NAO|CANCELE|CARTEIRA|ALERTA|COMPRE|VENDA)\\b.*")) {
+            return Optional.empty();
+        }
+        var palavras = palavrasEmpresa(escolha);
+        if (palavras.isEmpty()) {
+            return Optional.empty();
+        }
+        var filtrados = sessao.opcoes().stream().filter(ativo -> palavras.stream().allMatch(palavra -> normalizar(ativo.nome()).contains(palavra))).toList();
+        if (filtrados.isEmpty()) {
+            return Optional.empty();
+        }
+        if (filtrados.size() == 1) {
+            lembrar(contexto, filtrados, null);
+            return Optional.of(consultar(filtrados.getFirst().ticket(), contexto));
+        }
+        lembrar(contexto, filtrados, null);
+        return Optional.of(formatarOpcoes(mensagem, filtrados));
+    }
+
+    public static boolean perguntaDeAcompanhamento(String mensagem) {
+        if (mensagem == null) {
+            return false;
+        }
+        String texto = Normalizer.normalize(mensagem, Normalizer.Form.NFD).replaceAll("\\p{M}+", "")
+                .toUpperCase(Locale.ROOT).strip().replaceAll("[?!.]+$", "").strip().replaceAll("\\s+", " ");
+        return texto.matches("(?:E )?(?:(?:QUAL (?:E )?)?(?:O |A )?(?:PRECO|VALOR|COTACAO)|QUANTO (?:CUSTA|VALE|ESTA|TA)(?: " +
+                "CUSTANDO)?)(?: (?:DELA|DELE|DESSA ACAO))?(?: (?:AGORA|HOJE))?");
+    }
+
+    private List<String> palavrasEmpresa(String termo) {
+        return Arrays.stream(normalizar(termo).split("[^A-Z0-9]+"))
+                .filter(palavra -> !palavra.isBlank()
+                        && !Set.of("BANCO", "BCO", "DO", "DA", "DE", "SA", "S", "A").contains(palavra)).toList();
+    }
+
+    @Tool(name = "consultarCotacao",
+            returnDirect = true, resultConverter = RespostaTextoConverter.class,
+            description = "Consulta uma cotação na Brapi. Aceita nome ou ticker informado pelo usuário e pode sugerir " +
+            "ativos para confirmação. A cotação pode estar atrasada.")
     public String consultarComContexto(@ToolParam(description = "Nome ou ticker exatamente como informado pelo usuário; não invente nem corrija o código") String ticket,
                                        ToolContext contexto) {
+        limpar(contexto);
         String mensagem = contexto != null && contexto.getContext().get("mensagemUsuario") instanceof String texto ? texto : "";
         if (ticket != null && TICKER.matcher(ticket.strip()).matches()
                 && !contemTicker(mensagem, ticket.strip())) {
-            var nome = NOME_EMPRESA.matcher(mensagem);
-            if (!nome.find()) {
+            var nome = nomeNaPergunta(mensagem);
+            if (nome.isEmpty()) {
                 return "Para confirmar a cotação, informe o nome da empresa ou o ticker exato, como PETR4.";
             }
-            return consultar(nome.group(1).strip());
+            return sugerirComSeguranca(nome.get(), contexto);
         }
-        return consultar(ticket);
+        var nome = nomeNaPergunta(mensagem);
+        if (nome.isPresent() && !TICKER.matcher(nome.get()).matches()) {
+            return sugerirComSeguranca(nome.get(), contexto);
+        }
+        return consultar(ticket, contexto);
     }
 
     public String consultar(String ticket) {
+        return consultar(ticket, null);
+    }
+
+    private String consultar(String ticket, ToolContext contexto) {
         try {
             if (ticket == null || ticket.isBlank() || ticket.strip().length() > 32) {
                 return "Informe o nome da empresa ou um ticker válido para consultar a cotação.";
             }
             if (ticket.strip().contains(" ")) {
-                return sugerirAtivos(ticket);
+                return sugerirAtivos(ticket, contexto);
             }
             var cotacao = useCase.consultaCotacao(ticket);
+            var anterior = sessao(contexto);
+            lembrar(contexto, anterior == null ? List.of() : anterior.opcoes(), cotacao.getAtivo());
             return String.format("%s: R$ %s\nHorário da cotação: %s (Brasília)\nFonte: %s. O preço pode estar atrasado.",
                     cotacao.getAtivo(), cotacao.getPreco().toPlainString().replace('.', ','),
                     DATA_BRASIL.format(cotacao.getData().toInstant()), cotacao.getFonte());
         } catch (HttpClientErrorException.NotFound | ResourceNotFoundException exception) {
-            return sugerirComSeguranca(ticket);
+            return sugerirComSeguranca(ticket, contexto);
         } catch (BadRequestException exception) {
             return exception.getMessage();
         } catch (HttpClientErrorException exception) {
@@ -83,21 +210,26 @@ public class CotacaoMercadoTools {
                 .matcher(mensagem).find();
     }
 
-    private String sugerirComSeguranca(String termo) {
+    private String sugerirComSeguranca(String termo, ToolContext contexto) {
         try {
-            return sugerirAtivos(termo);
+            return sugerirAtivos(termo, contexto);
         } catch (RestClientException exception) {
             return "Não encontrei essa cotação e não consegui pesquisar o nome agora. Informe o ticker, como PETR4.";
         }
     }
 
-    private String sugerirAtivos(String termo) {
+    private String sugerirAtivos(String termo, ToolContext contexto) {
         String busca = termo.strip();
         String normalizado = normalizar(busca);
         if (normalizado.length() < 3) {
             return "Informe um nome de empresa ou ticker com pelo menos três caracteres.";
         }
         List<AtivoEncontradoDomain> encontrados = brapi.buscarAtivos(busca);
+        var palavras = palavrasEmpresa(busca);
+        if (encontrados.isEmpty() && !palavras.isEmpty() && !normalizado.equals(String.join(" ", palavras))) {
+            encontrados = brapi.buscarAtivos(palavras.getFirst()).stream()
+                    .filter(ativo -> palavras.stream().allMatch(palavra -> normalizar(ativo.nome()).contains(palavra))).toList();
+        }
         if (encontrados.isEmpty() && normalizado.length() >= 5) {
             encontrados = brapi.buscarAtivos(normalizado.substring(0, 4)).stream()
                     .filter(ativo -> semelhante(normalizado, ativo))
@@ -106,7 +238,15 @@ public class CotacaoMercadoTools {
         if (encontrados.isEmpty()) {
             return "Não encontrei um ativo para '" + busca + "'. Confira o nome ou informe o ticker, como PETR4.";
         }
-        String opcoes = encontrados.stream().limit(5)
+        var tickers = encontrados.stream().map(AtivoEncontradoDomain::ticket).collect(Collectors.toSet());
+        encontrados = encontrados.stream().filter(ativo -> !ativo.ticket().endsWith("F")
+                        || !tickers.contains(ativo.ticket().substring(0, ativo.ticket().length() - 1))).limit(5).toList();
+        lembrar(contexto, encontrados, null);
+        return formatarOpcoes(busca, encontrados);
+    }
+
+    private String formatarOpcoes(String busca, List<AtivoEncontradoDomain> encontrados) {
+        String opcoes = encontrados.stream()
                 .map(ativo -> ativo.ticket() + " — " + ativo.nome())
                 .collect(Collectors.joining("\n"));
         return "Encontrei estas opções para '" + busca + "':\n" + opcoes
@@ -137,5 +277,32 @@ public class CotacaoMercadoTools {
             anterior = atual;
         }
         return anterior[segunda.length()];
+    }
+
+    public static Optional<String> nomeNaPergunta(String mensagem) {
+        if (mensagem == null) {
+            return Optional.empty();
+        }
+        var original = NOME_EMPRESA.matcher(mensagem);
+        String nome;
+        if (original.find()) {
+            nome = original.group(1).strip();
+        }
+        else {
+            var preco = PRECO_POR_NOME.matcher(mensagem.strip());
+            if (!preco.matches()) {
+                return Optional.empty();
+            }
+            nome = preco.group(1).strip();
+        }
+        nome = nome.replaceAll("[.!?]+$", "").strip();
+        if (nome.length() > 32 || !nome.matches("[\\p{L}0-9.\\- ]+")
+                || nome.toLowerCase(Locale.ROOT).matches(".*\\b(minha|meu|minhas|meus|carteira|carteiras|e)\\b.*")) {
+            return Optional.empty();
+        }
+        return Optional.of(nome);
+    }
+
+    private record Sessao(List<AtivoEncontradoDomain> opcoes, String escolhido, long acesso) {
     }
 }
