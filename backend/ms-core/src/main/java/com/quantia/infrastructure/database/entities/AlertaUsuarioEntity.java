@@ -2,7 +2,18 @@ package com.quantia.infrastructure.database.entities;
 
 import com.quantia.domain.enums.StatusAlertaEnum;
 import com.quantia.domain.enums.TipoCondicaoAlertaEnum;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -12,14 +23,15 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Entity
-@Table(name = "alerta_usuario")
+@Table(name = "alerta_usuario", indexes = {@Index(name = "ix_alerta_status_ativo", columnList = "status,ativo_mercado_id"),
+        @Index(name = "ix_alerta_usuario", columnList = "id_usuario")})
 public class AlertaUsuarioEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @Column(name = "id_usuario", nullable = false)
     private Long idUsuario;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

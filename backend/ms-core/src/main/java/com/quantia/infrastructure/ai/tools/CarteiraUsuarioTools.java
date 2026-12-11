@@ -5,16 +5,31 @@ import com.quantia.domain.enums.TipoOperacaoEnum;
 import com.quantia.domain.exception.BadRequestException;
 import com.quantia.domain.exception.ResourceNotFoundException;
 import com.quantia.domain.model.CarteiraDomain;
+import com.quantia.infrastructure.ai.EstadoConversa;
+import com.quantia.infrastructure.ai.ResultadoFerramenta;
+import com.quantia.infrastructure.tasks.OperacoesIdempotentes;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.text.Normalizer;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -24,6 +39,7 @@ public class CarteiraUsuarioTools {
     public static final String PEDIR_NOME = "Qual nome você quer dar à carteira?";
 
     private static final Pattern EXCLUIR = Pattern.compile("^exclua (?:a |minha )?carteira (?:de )?id ([1-9][0-9]{0,17})[.!]?$", Pattern.CASE_INSENSITIVE);
+
     private static final Pattern RENOMEAR = Pattern.compile("^renomeie (?:a |minha )?carteira (?:de )?id ([1-9][0-9]{0,17}) para ([\\p{L}0-9 _-]{1,80})[.!]?$", Pattern.CASE_INSENSITIVE);
 
     private static final Pattern PEDIDO_LANCAMENTO = Pattern.compile(
@@ -38,12 +54,50 @@ public class CarteiraUsuarioTools {
 
     private final CarteiraUsuarioUseCase useCase;
 
+    @Autowired(required = false)
+    private OperacoesIdempotentes operacoes;
+
+    private String executar(String chave, Supplier<String> acao) {
+        return operacoes == null ? acao.get() : operacoes.executar(chave, acao);
+    }
+
+    private String chave(Object... valores) {
+        return Arrays.stream(valores).map(String::valueOf)
+                .map(v -> v.length() + ":" + v).collect(Collectors.joining("|"));
+    }
+
+    private void selecionarCarteira(ToolContext contexto, CarteiraDomain carteira) {
+        var estado = ResultadoFerramenta.estado(contexto);
+        if (estado != null) {
+            estado.carteira(carteira.getId(), carteira.getNome());
+        }
+    }
+
+    private Long resolverCarteira(Long id, String nome, ToolContext contexto) {
+        if (id != null) {
+            return id;
+        }
+        if (nome != null && !nome.isBlank()) {
+            var encontradas = useCase.listarResumo(usuarioId(contexto)).stream()
+                    .filter(c -> normalizarNome(c.getNome()).equals(normalizarNome(nome))).toList();
+            if (encontradas.size() != 1) {
+                throw new BadRequestException(encontradas.isEmpty()
+                        ? "Não encontrei essa carteira. Qual carteira você quer usar?"
+                        : "Há mais de uma carteira com esse nome. Informe o ID desejado.");
+            }
+            selecionarCarteira(contexto, encontradas.getFirst());
+            return encontradas.getFirst().getId();
+        }
+        var estado = ResultadoFerramenta.estado(contexto);
+        return estado == null ? null : estado.carteiraId();
+    }
+
     public CarteiraUsuarioTools(CarteiraUsuarioUseCase useCase) {
         this.useCase = useCase;
     }
 
     @Tool(name = "listarMinhasCarteiras",
-            returnDirect = true, resultConverter = RespostaTextoConverter.class,
+            returnDirect = false, resultConverter = RespostaTextoConverter.class,
             description = "Lista as carteiras do usuário atual.")
     public String listar(ToolContext context) {
         var carteiras = useCase.listarResumo(usuarioId(context));
@@ -55,24 +109,36 @@ public class CarteiraUsuarioTools {
     }
 
     @Tool(name = "consultarMinhaCarteira",
-            returnDirect = true, resultConverter = RespostaTextoConverter.class,
+            returnDirect = false, resultConverter = RespostaTextoConverter.class,
             description = "Consulta as posições de uma carteira pelo ID.")
-    public String consultar(@ToolParam(description = "ID da carteira") Long carteiraId, ToolContext context) {
+    public String consultar(@ToolParam(required = false, description = "ID da carteira, se conhecido") Long carteiraId,
+                            @ToolParam(required = false, description = "Nome da carteira informado pelo usuário") String nomeCarteira,
+                            ToolContext context) {
         try {
-            CarteiraDomain carteira = useCase.buscar(usuarioId(context), carteiraId);
-            if (carteira.getAtivoPosicaoVariavelList() == null || carteira.getAtivoPosicaoVariavelList().isEmpty()) {
-                return "A carteira " + carteira.getNome() + " ainda não tem posições.";
+            carteiraId = resolverCarteira(carteiraId, nomeCarteira, context);
+            if (carteiraId == null) {
+                return ResultadoFerramenta.faltantes(context, "consultarMinhaCarteira", "Qual carteira você quer consultar?", "carteira");
             }
-            String posicoes = carteira.getAtivoPosicaoVariavelList().stream().map(posicao -> {
-                long quantidade = posicao.getAtivoLancamentoList().stream()
-                        .mapToLong(lancamento -> lancamento.getTipoOperacao() == TipoOperacaoEnum.ENTRADA
-                                ? lancamento.getQuantidade().longValue() : -lancamento.getQuantidade().longValue()).sum();
-                return posicao.getAtivoVariavel().getTicket() + ": " + quantidade + " unidade(s)";
-            }).collect(Collectors.joining("\n"));
-            return "Carteira " + carteira.getNome() + ":\n" + posicoes;
+            var carteira = useCase.consultarPosicoes(usuarioId(context), carteiraId);
+            var estado = ResultadoFerramenta.estado(context);
+            if (estado != null) {
+                estado.carteira(carteira.id(), carteira.nome());
+            }
+            if (carteira.posicoes().isEmpty()) {
+                return "A carteira " + carteira.nome() + " ainda não tem posições.";
+            }
+            String posicoes = carteira.posicoes().stream()
+                    .map(posicao -> posicao.ticket() + ": " + posicao.quantidade().stripTrailingZeros().toPlainString()
+                            + " unidade(s)")
+                    .collect(Collectors.joining("\n"));
+            return "Carteira " + carteira.nome() + ":\n" + posicoes;
         } catch (BadRequestException | ResourceNotFoundException exception) {
             return "Carteira não encontrada.";
         }
+    }
+
+    public String consultar(Long carteiraId, ToolContext context) {
+        return consultar(carteiraId, null, context);
     }
 
     @Tool(name = "criarCarteira",
@@ -80,13 +146,25 @@ public class CarteiraUsuarioTools {
             description = "Cria uma carteira somente quando o usuário solicitar e informar o nome.")
     public String criar(@ToolParam(description = "Nome da carteira") String nome, ToolContext context) {
         if (!nomeInformado(nome, context)) {
-            return PEDIR_NOME;
+            var estado = ResultadoFerramenta.estado(context);
+            if (estado != null) {
+                estado.aguardarNome();
+            }
+            return ResultadoFerramenta.faltantes(context, "criarCarteira", PEDIR_NOME, "nome");
         }
         try {
-            CarteiraDomain carteira = useCase.criar(usuarioId(context), nome);
-            return "Carteira " + carteira.getNome() + " criada com ID " + carteira.getId() + ".";
+            String resposta = executar(chave("criarCarteira", nome), () -> {
+                CarteiraDomain carteira = useCase.criar(usuarioId(context), nome);
+                selecionarCarteira(context, carteira);
+                return "Carteira " + carteira.getNome() + " criada com ID " + carteira.getId() + ".";
+            });
+            var estado = ResultadoFerramenta.estado(context);
+            if (estado != null) {
+                estado.concluir();
+            }
+            return ResultadoFerramenta.sucesso(context, "criarCarteira", resposta);
         } catch (BadRequestException exception) {
-            return exception.getMessage();
+            return ResultadoFerramenta.erro(context, "criarCarteira", exception.getMessage());
         }
     }
 
@@ -94,47 +172,159 @@ public class CarteiraUsuarioTools {
             returnDirect = true, resultConverter = RespostaTextoConverter.class,
             description = "Altera o nome de uma carteira do usuário quando ele informar o ID e o novo nome.")
     public String renomear(@ToolParam(description = "ID da carteira") Long carteiraId,
-                            @ToolParam(description = "Novo nome") String nome, ToolContext context) {
+                           @ToolParam(description = "Novo nome") String nome, ToolContext context) {
         try {
-            CarteiraDomain carteira = useCase.renomear(usuarioId(context), carteiraId, nome);
-            return "Carteira renomeada para " + carteira.getNome() + ".";
+            String resposta = executar(chave("renomearMinhaCarteira", carteiraId, nome), () -> {
+                CarteiraDomain carteira = useCase.renomear(usuarioId(context), carteiraId, nome);
+                selecionarCarteira(context, carteira);
+                return "Carteira renomeada para " + carteira.getNome() + ".";
+            });
+            return ResultadoFerramenta.sucesso(context, "renomearMinhaCarteira", resposta);
         } catch (BadRequestException | ResourceNotFoundException exception) {
-            return exception.getMessage();
+            return ResultadoFerramenta.erro(context, "renomearMinhaCarteira", exception.getMessage());
         }
     }
 
     @Tool(name = "excluirMinhaCarteira",
             returnDirect = true, resultConverter = RespostaTextoConverter.class,
             description = "Exclui a carteira e seus lançamentos somente quando o usuário solicitar expressamente e " +
-            "informar o ID.")
+                    "informar o ID.")
     public String excluir(@ToolParam(description = "ID da carteira") Long carteiraId, ToolContext context) {
         try {
-            useCase.excluir(usuarioId(context), carteiraId);
-            return "Carteira e lançamentos excluídos.";
+            String resposta = executar(chave("excluirMinhaCarteira", carteiraId), () -> {
+                useCase.excluir(usuarioId(context), carteiraId);
+                return "Carteira e lançamentos excluídos.";
+            });
+            var estado = ResultadoFerramenta.estado(context);
+            if (estado != null && carteiraId.equals(estado.carteiraId())) {
+                estado.carteira(null, null);
+            }
+            return ResultadoFerramenta.sucesso(context, "excluirMinhaCarteira", resposta);
         } catch (BadRequestException | ResourceNotFoundException exception) {
-            return exception.getMessage();
+            return ResultadoFerramenta.erro(context, "excluirMinhaCarteira", exception.getMessage());
         }
     }
 
     @Tool(name = "registrarLancamentoCarteira",
             returnDirect = true, resultConverter = RespostaTextoConverter.class,
-            description = """
-        Registra uma compra ou venda na carteira com a data de hoje. 
-        Só use quando o usuário informar carteira, ativo, tipo, quantidade e preço.
-        """
-    )
-    public String registrar(@ToolParam(description = "ID da carteira") Long carteiraId,
-                            @ToolParam(description = "Ticket do ativo") String ticket,
-                            @ToolParam(description = "ENTRADA para compra ou SAIDA para venda") TipoOperacaoEnum tipo,
-                            @ToolParam(description = "Quantidade de unidades") Integer quantidade,
-                            @ToolParam(description = "Preço por unidade em reais") BigDecimal precoUnitario,
+            description = "Registra compra/venda solicitada pelo usuário. Aceita dados parciais e guarda a tarefa para perguntar pelos campos faltantes. Não invente campos. Aceita carteira pelo nome ou ID e data informada pelo usuário.")
+    public String registrar(@ToolParam(required = false, description = "ID da carteira conhecida") Long carteiraId,
+                            @ToolParam(required = false, description = "Nome da carteira informado pelo usuário") String nomeCarteira,
+                            @ToolParam(required = false, description = "Ticker explícito ou já selecionado") String ticket,
+                            @ToolParam(required = false, description = "ENTRADA para compra ou SAIDA para venda") TipoOperacaoEnum tipo,
+                            @ToolParam(required = false, description = "Quantidade informada, nunca estime") Integer quantidade,
+                            @ToolParam(required = false, description = "Preço unitário informado pelo usuário") BigDecimal precoUnitario,
+                            @ToolParam(required = false, description = "Data informada: hoje, ontem, anteontem, yyyy-MM-dd ou yyyy-MM-ddTHH:mm:ss. Omita se não informada.") String data,
                             ToolContext context) {
+        var estado = ResultadoFerramenta.estado(context);
         try {
-            useCase.registrarLancamento(usuarioId(context), carteiraId, ticket, tipo, quantidade, precoUnitario, null);
-            return "Lançamento registrado na carteira.";
+            Long id = resolverCarteira(carteiraId, nomeCarteira, context);
+            LocalDateTime dataInformada = interpretarData(data, context);
+            if (estado != null) {
+                if (id != null) {
+                    estado.carteira(id, nomeCarteira);
+                }
+                estado.ticket(ticket);
+                estado.lancamento(tipo, quantidade, precoUnitario, dataInformada);
+                ticket = estado.ticket();
+                tipo = estado.tipo();
+                quantidade = estado.quantidade();
+                precoUnitario = estado.preco();
+                dataInformada = estado.data();
+            }
+            var faltantes = new ArrayList<String>();
+            if (id == null) {
+                faltantes.add("carteira");
+            }
+            if (ticket == null || ticket.isBlank()) {
+                faltantes.add("ticker");
+            }
+            if (tipo == null) {
+                faltantes.add("compra ou venda");
+            }
+            if (quantidade == null) {
+                faltantes.add("quantidade");
+            }
+            if (precoUnitario == null) {
+                faltantes.add("preço por unidade");
+            }
+            if (!faltantes.isEmpty()) {
+                return ResultadoFerramenta.faltantes(context, "registrarLancamentoCarteira",
+                        "Para registrar a operação, informe: " + String.join(", ", faltantes) + ".", faltantes.toArray(String[]::new));
+            }
+            final String tickerFinal = ticket;
+            final var tipoFinal = tipo;
+            final Integer quantidadeFinal = quantidade;
+            final BigDecimal precoFinal = precoUnitario;
+            final LocalDateTime dataFinal = dataInformada;
+            String resposta = executar(chave("registrarLancamentoCarteira", id, ticket, tipo, quantidade, precoUnitario, dataInformada), () -> {
+                useCase.registrarLancamento(usuarioId(context), id, tickerFinal, tipoFinal, quantidadeFinal, precoFinal, dataFinal);
+                return "Lançamento registrado na carteira.";
+            });
+            if (estado != null) {
+                estado.concluir();
+            }
+            return ResultadoFerramenta.sucesso(context, "registrarLancamentoCarteira", resposta);
         } catch (BadRequestException | ResourceNotFoundException exception) {
-            return exception.getMessage();
+            return ResultadoFerramenta.erro(context, "registrarLancamentoCarteira", exception.getMessage());
         }
+    }
+
+    public String registrar(Long carteiraId, String ticket, TipoOperacaoEnum tipo, Integer quantidade,
+                            BigDecimal precoUnitario, ToolContext context) {
+        return registrar(carteiraId, null, ticket, tipo, quantidade, precoUnitario, null, context);
+    }
+
+    private LocalDateTime interpretarData(String valor, ToolContext contexto) {
+        // Datas relativas explícitas na mensagem têm precedência sobre conversões propostas pelo modelo.
+        String mensagem = contexto != null && contexto.getContext().get("mensagemUsuario") instanceof String texto
+                ? normalizarNome(texto) : "";
+        var relativa = Pattern.compile("\\b(anteontem|ontem|hoje)\\b").matcher(mensagem);
+        if (relativa.find()) {
+            String referencia = relativa.group(1);
+            if (relativa.find()) {
+                throw new BadRequestException("Você mencionou mais de uma data. Qual foi a data desta operação?");
+            }
+            return dataRelativa(referencia);
+        }
+        if (valor == null || valor.isBlank()) {
+            return null;
+        }
+        String limpa = valor.strip().replaceAll("^[\"'“]|[\"'”]$", "")
+                .replaceAll("[.!?]+$", "").strip();
+        String normalizada = normalizarNome(limpa);
+        if (normalizada.matches("(?:null|undefined|nao informad[oa]|nao especificad[oa]|nenhuma?)")) {
+            return null;
+        }
+        if (normalizada.matches("(?:hoje|ontem|anteontem)")) {
+            return dataRelativa(normalizada);
+        }
+        try {
+            if (limpa.matches("[0-9]{2}/[0-9]{2}/[0-9]{4}")) {
+                return LocalDate.parse(limpa, DateTimeFormatter.ofPattern("dd/MM/uuuu")
+                        .withResolverStyle(ResolverStyle.STRICT)).atStartOfDay();
+            }
+            if (limpa.length() == 10) {
+                return LocalDate.parse(limpa).atStartOfDay();
+            }
+            String iso = limpa.replaceFirst("^([0-9]{4}-[0-9]{2}-[0-9]{2}) ", "$1T");
+            try {
+                return OffsetDateTime.parse(iso).atZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime();
+            } catch (DateTimeParseException semOffset) {
+                return LocalDateTime.parse(iso);
+            }
+        } catch (DateTimeParseException exception) {
+            throw new BadRequestException("Qual foi a data da operação? Informe no formato dia/mês/ano ou uma data ISO.");
+        }
+    }
+
+    private LocalDateTime dataRelativa(String referencia) {
+        return switch (referencia) {
+            case "hoje" -> LocalDateTime.now();
+            case "ontem" -> LocalDate.now().minusDays(1).atStartOfDay();
+            case "anteontem" -> LocalDate.now().minusDays(2).atStartOfDay();
+            default -> throw new IllegalArgumentException("Referência de data inválida");
+        };
     }
 
     private Long usuarioId(ToolContext context) {
@@ -146,17 +336,25 @@ public class CarteiraUsuarioTools {
     }
 
     public Optional<String> responderCriacao(Long usuarioId, String mensagem, boolean aguardando) {
+        return responderCriacao(usuarioId, mensagem, aguardando, null);
+    }
+
+    public Optional<String> responderCriacao(Long usuarioId, String mensagem, boolean aguardando, EstadoConversa estado) {
         if (mensagem == null) {
             return Optional.empty();
         }
         String texto = normalizarNome(mensagem).replaceAll("[.!?]+$", "").strip();
-        if (aguardando && texto.matches("(?:cancelar|cancele|cancela|desisti|nao|deixa pra la)")) {
+        if (aguardando && texto.matches("(?:cancelar|cancele|cancela|desisti|nao|deixa pra la|mudei de ideia|esquece|esqueca)")) {
             return Optional.of("Tudo bem, não criei nenhuma carteira. Como posso ajudar agora?");
         }
         var nome = extrairNome(mensagem, aguardando);
         if (nome.isPresent()) {
-            return Optional.of(criar(nome.get(), new ToolContext(Map.of(
-                "usuarioId", usuarioId, "mensagemUsuario", mensagem, "aguardandoNomeCarteira", aguardando))));
+            var valores = new HashMap<String, Object>(Map.of("usuarioId", usuarioId,
+                    "mensagemUsuario", mensagem, "aguardandoNomeCarteira", aguardando));
+            if (estado != null) {
+                valores.put("estadoConversa", estado);
+            }
+            return Optional.of(criar(nome.get(), new ToolContext(valores)));
         }
         if (texto.matches("^(?:eu )?(?:quero |gostaria de |preciso |pode )?(?:criar|crie|cadastrar|cadastre|abrir|abra|" +
                 "montar|monte) (?:uma |a |minha )?carteira$")) {
@@ -185,6 +383,10 @@ public class CarteiraUsuarioTools {
     }
 
     public Optional<String> executarLancamento(Long usuarioId, String mensagem) {
+        return executarLancamento(usuarioId, mensagem, null);
+    }
+
+    public Optional<String> executarLancamento(Long usuarioId, String mensagem, EstadoConversa estado) {
         if (mensagem == null) {
             return Optional.empty();
         }
@@ -194,9 +396,13 @@ public class CarteiraUsuarioTools {
         }
         try {
             var tipo = match.group(1).equalsIgnoreCase("compra") ? TipoOperacaoEnum.ENTRADA : TipoOperacaoEnum.SAIDA;
-            useCase.registrarLancamento(usuarioId, Long.valueOf(match.group(5)), match.group(3), tipo,
-                    Integer.valueOf(match.group(2)), new BigDecimal(match.group(4).replace(',', '.')), null);
-            return Optional.of("Lançamento registrado na carteira.");
+            var valores = new HashMap<String, Object>(Map.of("usuarioId", usuarioId));
+            if (estado != null) {
+                valores.put("estadoConversa", estado);
+            }
+            return Optional.of(registrar(Long.valueOf(match.group(5)), match.group(3), tipo,
+                    Integer.valueOf(match.group(2)), new BigDecimal(match.group(4).replace(',', '.')),
+                    new ToolContext(valores)));
         } catch (BadRequestException | ResourceNotFoundException exception) {
             return Optional.of(exception.getMessage());
         } catch (NumberFormatException exception) {
@@ -208,11 +414,28 @@ public class CarteiraUsuarioTools {
         return Normalizer.normalize(valor, Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT).strip();
     }
 
+    public boolean interrompeCriacao(String mensagem) {
+        if (mensagem == null) {
+            return false;
+        }
+        String texto = normalizarNome(mensagem).replaceAll("[.!?]+$", "").strip();
+        if (texto.matches("^(?:nome\\s*:|o nome\\s*:|pode ser |quero chamar de |vamos chamar de |o nome (?:vai ser|e) ).*")) {
+            return false;
+        }
+        return texto.matches(".*\\b(carteiras?|alertas?|investimentos?|cotacao|preco|valor|ticker|acao|acoes)\\b.*")
+                || texto.matches("^(quero ver|quero saber|me mostre|me diga|qual|quanto|como|liste|mostre|consulte|registre|compre|venda|renomeie|exclua)\\b.*")
+                || texto.matches("(?i)[a-z]{4}[0-9]{1,2}f?")
+                || texto.matches("(?:bom dia|boa tarde|boa noite|mudei de ideia|esquece|esqueca)");
+    }
+
     private Optional<String> extrairNome(String mensagem, boolean aguardando) {
         if (mensagem == null) {
             return Optional.empty();
         }
         String nome = mensagem.strip();
+        if (aguardando && interrompeCriacao(mensagem)) {
+            return Optional.empty();
+        }
         if (!aguardando) {
             var pedido = PEDIDO_CRIACAO.matcher(nome);
             if (!pedido.matches()) {
@@ -228,8 +451,8 @@ public class CarteiraUsuarioTools {
         String normal = normalizarNome(nome);
         if (normal.matches("^(nao|sim|ok|pode|oi|ola|tanto faz|qualquer nome|cancelar|cancele|cancela|desisti|deixa pra la)$")
                 || normal.matches(".*\\b(crie|criar|cadastre|cadastrar|qual|quanto|como|consulte|consultar|mostre|liste|adicione|" +
-                        "coloque|cancele|cancelar|exclua|excluir|compre|comprar|venda|vender|registre|registrar|" +
-                        "renomeie|altere|nao)\\b.*")
+                "coloque|cancele|cancelar|exclua|excluir|compre|comprar|venda|vender|registre|registrar|" +
+                "renomeie|altere|nao)\\b.*")
                 || normal.matches("^(?:me (?:diga|mostre|informe)|(?:o |a )?(?:preco|valor|cotacao))\\b.*")
                 || nome.length() > 255 || !nome.matches("[\\p{L}\\p{N} _.-]+")) {
             return Optional.empty();

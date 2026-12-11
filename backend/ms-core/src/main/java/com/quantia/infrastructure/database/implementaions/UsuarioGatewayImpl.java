@@ -12,6 +12,7 @@ import java.util.Optional;
 public class UsuarioGatewayImpl implements UsuarioGateway {
 
     private final UsuarioTelegramRepository repository;
+
     private final UsuarioEntityMapper mapper;
 
     public UsuarioGatewayImpl(UsuarioTelegramRepository repository, UsuarioEntityMapper mapper) {

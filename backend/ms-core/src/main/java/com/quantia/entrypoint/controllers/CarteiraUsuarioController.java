@@ -9,6 +9,7 @@ import com.quantia.generated.api.CarteiraApi;
 import com.quantia.generated.model.CarteiraResponseDto;
 import com.quantia.generated.model.CriarCarteiraRequestDto;
 import com.quantia.generated.model.LancamentoRequestDto;
+import com.quantia.generated.model.LancamentoResponseDto;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,11 +19,13 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
-@ConditionalOnProperty(name="quantia.api.enabled", havingValue = "true")
+@ConditionalOnProperty(name = "quantia.api.enabled", havingValue = "true")
 public class CarteiraUsuarioController implements CarteiraApi {
 
     private final CarteiraUsuarioUseCase useCase;
+
     private final UsuarioUseCase usuarios;
+
     private final CarteiraDtoMapper mapper;
 
     public CarteiraUsuarioController(CarteiraUsuarioUseCase useCase,
@@ -70,6 +73,14 @@ public class CarteiraUsuarioController implements CarteiraApi {
         Long idUsuario = usuarios.buscarIdPorTelegram(telegramId);
         useCase.excluir(idUsuario, id);
         return ResponseEntity.noContent().build();
+    }
+
+    @Override
+    public ResponseEntity<List<LancamentoResponseDto>> listarLancamentos(Long id, Long telegramId, String ticket,
+                                                                         Integer pagina, Integer tamanho) {
+        Long usuarioId = usuarios.buscarIdPorTelegram(telegramId);
+        var lancamentos = useCase.listarLancamentos(usuarioId, id, ticket, pagina, tamanho);
+        return ResponseEntity.ok(mapper.toLancamentos(lancamentos));
     }
 
     @Override

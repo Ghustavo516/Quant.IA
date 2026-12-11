@@ -6,7 +6,9 @@ import com.quantia.application.usecase.carteira.CarteiraUsuarioUseCase;
 import com.quantia.domain.enums.TipoOperacaoEnum;
 import com.quantia.domain.exception.BadRequestException;
 import com.quantia.domain.exception.ResourceNotFoundException;
+import com.quantia.domain.model.AtivoLancamentoVariavelDomain;
 import com.quantia.domain.model.CarteiraDomain;
+import com.quantia.domain.model.CarteiraPosicoesDomain;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -43,6 +45,26 @@ public class CarteiraUsuarioUseCaseImpl implements CarteiraUsuarioUseCase {
         }
         return gateway.buscar(usuarioId, carteiraId)
                 .orElseThrow(() -> new ResourceNotFoundException("Carteira não encontrada"));
+    }
+
+    @Override
+    public CarteiraPosicoesDomain consultarPosicoes(Long usuarioId, Long carteiraId) {
+        validarUsuario(usuarioId);
+        validarCarteira(carteiraId);
+        return gateway.consultarPosicoes(usuarioId, carteiraId)
+                .orElseThrow(() -> new ResourceNotFoundException("Carteira não encontrada"));
+    }
+
+    @Override
+    public List<AtivoLancamentoVariavelDomain> listarLancamentos(
+            Long usuarioId, Long carteiraId, String ticket, int pagina, int tamanho) {
+        validarUsuario(usuarioId);
+        validarCarteira(carteiraId);
+        if (ticket == null || !ticket.trim().matches("[a-zA-Z0-9.\\-]{1,32}")
+                || pagina < 0 || tamanho < 1 || tamanho > 100) {
+            throw new BadRequestException("Informe ativo e paginação válidos (até 100 lançamentos por página)");
+        }
+        return gateway.listarLancamentos(usuarioId, carteiraId, ticket.trim().toUpperCase(Locale.ROOT), pagina, tamanho);
     }
 
     @Override

@@ -5,6 +5,7 @@ import com.quantia.application.usecase.cotacao.CotacaoUseCase;
 import com.quantia.domain.exception.BadRequestException;
 import com.quantia.domain.exception.ResourceNotFoundException;
 import com.quantia.domain.model.AtivoEncontradoDomain;
+import com.quantia.infrastructure.ai.ResultadoFerramenta;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
@@ -29,15 +30,19 @@ public class CotacaoMercadoTools {
 
     private static final DateTimeFormatter DATA_BRASIL = DateTimeFormatter.ofPattern("dd/MM/yyyy 'às' HH:mm")
             .withZone(ZoneId.of("America/Sao_Paulo"));
+
     private static final Pattern TICKER = Pattern.compile("(?i)^[a-z]{4}[0-9]{1,2}f?$");
+
     private static final Pattern NOME_EMPRESA = Pattern.compile(
             "(?iu)\\b(?:a[cç][aã]o|a[cç][oõ]es|empresa)\\s+(?:da|de|do)\\s+([\\p{L}0-9.-]+(?:\\s+(?!(?:hoje|" +
                     "agora|atualmente)\\b)[\\p{L}0-9.-]+){0,3})");
+
     private static final Pattern PRECO_POR_NOME = Pattern.compile(
             "(?iu)^(?:qual (?:[eé] )?(?:o |a )?|consulte (?:o |a )?)?(?:pre[cç]o|valor|cota[cç][aã]o)\\s+(?:de|" +
                     "da|do)\\s+(.+?)(?:\\s+(?:hoje|agora|atualmente))?[.!?]*$");
 
     private final CotacaoUseCase useCase;
+
     private final BrapiConsultaAtivoUseCase brapi;
 
     private final LinkedHashMap<String, Sessao> sessoes = new LinkedHashMap<>(16, .75f, true);
@@ -65,12 +70,17 @@ public class CotacaoMercadoTools {
     }
 
     private synchronized void lembrar(ToolContext contexto, List<AtivoEncontradoDomain> opcoes, String escolhido) {
+        lembrar(contexto, opcoes, escolhido, null);
+    }
+
+    private synchronized void lembrar(ToolContext contexto, List<AtivoEncontradoDomain> opcoes, String escolhido,
+                                      String tickerSolicitado) {
         String chave = chave(contexto);
         if (chave == null) {
             return;
         }
         sessao(contexto);
-        sessoes.put(chave, new Sessao(List.copyOf(opcoes), escolhido, System.currentTimeMillis()));
+        sessoes.put(chave, new Sessao(List.copyOf(opcoes), escolhido, tickerSolicitado, System.currentTimeMillis()));
         while (sessoes.size() > 200) {
             sessoes.remove(sessoes.keySet().iterator().next());
         }
@@ -103,14 +113,27 @@ public class CotacaoMercadoTools {
             return Optional.of(formatarOpcoes("essa classe de ação", classe.isEmpty() ? sessao.opcoes() : classe));
         }
         if (perguntaDeAcompanhamento(texto)) {
+            if (sessao.tickerSolicitado() != null) {
+                return Optional.of(respostaTickerNaoEncontrado(sessao));
+            }
             if (sessao.escolhido() != null) {
                 return Optional.of(consultar(sessao.escolhido(), contexto));
+            }
+            if (sessao.opcoes().size() == 1) {
+                return Optional.of(consultar(sessao.opcoes().getFirst().ticket(), contexto));
+            }
+            return Optional.of(formatarOpcoes("a empresa escolhida", sessao.opcoes()));
+        }
+        if (sessao.tickerSolicitado() != null
+                && texto.matches("(?:SIM|PODE|PODE CONSULTAR|CONSULTE|OK|SIM PODE)")) {
+            if (sessao.opcoes().size() == 1) {
+                return Optional.of(consultar(sessao.opcoes().getFirst().ticket(), contexto));
             }
             return Optional.of(formatarOpcoes("a empresa escolhida", sessao.opcoes()));
         }
         String escolha = texto.replaceFirst("^(?:FALO (?:DA|DO) |(?:A |O )?TICKER (?:E )?)", "");
         var exatos = sessao.opcoes().stream()
-                    .filter(ativo -> ativo.ticket().equalsIgnoreCase(escolha)).toList();
+                .filter(ativo -> ativo.ticket().equalsIgnoreCase(escolha)).toList();
         if (exatos.size() == 1) {
             return Optional.of(consultar(exatos.getFirst().ticket(), contexto));
         }
@@ -153,7 +176,7 @@ public class CotacaoMercadoTools {
     @Tool(name = "consultarCotacao",
             returnDirect = true, resultConverter = RespostaTextoConverter.class,
             description = "Consulta uma cotação na Brapi. Aceita nome ou ticker informado pelo usuário e pode sugerir " +
-            "ativos para confirmação. A cotação pode estar atrasada.")
+                    "ativos para confirmação. A cotação pode estar atrasada.")
     public String consultarComContexto(@ToolParam(description = "Nome ou ticker exatamente como informado pelo usuário; não invente nem corrija o código") String ticket,
                                        ToolContext contexto) {
         limpar(contexto);
@@ -185,13 +208,25 @@ public class CotacaoMercadoTools {
             if (ticket.strip().contains(" ")) {
                 return sugerirAtivos(ticket, contexto);
             }
-            var cotacao = useCase.consultaCotacao(ticket);
+            String tickerAtual = tickerAtual(ticket);
+            var cotacao = useCase.consultaCotacao(tickerAtual);
             var anterior = sessao(contexto);
             lembrar(contexto, anterior == null ? List.of() : anterior.opcoes(), cotacao.getAtivo());
-            return String.format("%s: R$ %s\nHorário da cotação: %s (Brasília)\nFonte: %s. O preço pode estar atrasado.",
+            var estado = ResultadoFerramenta.estado(contexto);
+            if (estado != null) {
+                estado.ticket(cotacao.getAtivo());
+            }
+            String resposta = String.format("%s: R$ %s\nHorário da cotação: %s (Brasília)\nFonte: %s. O preço pode estar atrasado.",
                     cotacao.getAtivo(), cotacao.getPreco().toPlainString().replace('.', ','),
                     DATA_BRASIL.format(cotacao.getData().toInstant()), cotacao.getFonte());
+            if (!tickerAtual.equalsIgnoreCase(ticket.strip())) {
+                resposta += "\nA Embraer passou a negociar na B3 como EMBJ3 em 03/11/2025; EMBR3 era o ticker anterior.";
+            }
+            return resposta;
         } catch (HttpClientErrorException.NotFound | ResourceNotFoundException exception) {
+            if (TICKER.matcher(ticket.strip()).matches()) {
+                return sugerirTickerAlternativo(ticket.strip(), contexto);
+            }
             return sugerirComSeguranca(ticket, contexto);
         } catch (BadRequestException exception) {
             return exception.getMessage();
@@ -203,6 +238,13 @@ public class CotacaoMercadoTools {
         } catch (RestClientException exception) {
             return "A Brapi está indisponível no momento. Tente novamente mais tarde.";
         }
+    }
+
+    private String tickerAtual(String ticket) {
+        if (ticket != null && ticket.strip().equalsIgnoreCase("EMBR3")) {
+            return "EMBJ3";
+        }
+        return ticket.strip().toUpperCase(Locale.ROOT);
     }
 
     private boolean contemTicker(String mensagem, String ticket) {
@@ -240,9 +282,43 @@ public class CotacaoMercadoTools {
         }
         var tickers = encontrados.stream().map(AtivoEncontradoDomain::ticket).collect(Collectors.toSet());
         encontrados = encontrados.stream().filter(ativo -> !ativo.ticket().endsWith("F")
-                        || !tickers.contains(ativo.ticket().substring(0, ativo.ticket().length() - 1))).limit(5).toList();
+                || !tickers.contains(ativo.ticket().substring(0, ativo.ticket().length() - 1))).limit(5).toList();
+        if (TICKER.matcher(busca).matches()) {
+            lembrar(contexto, encontrados, null, busca.toUpperCase(Locale.ROOT));
+            return respostaTickerNaoEncontrado(sessao(contexto));
+        }
         lembrar(contexto, encontrados, null);
         return formatarOpcoes(busca, encontrados);
+    }
+
+    private String sugerirTickerAlternativo(String ticket, ToolContext contexto) {
+        try {
+            List<AtivoEncontradoDomain> encontrados = brapi.buscarAtivos(ticket);
+            var exatos = encontrados.stream().filter(ativo -> ativo.ticket().equalsIgnoreCase(ticket)).toList();
+            if (!exatos.isEmpty()) {
+                return consultar(exatos.getFirst().ticket(), contexto);
+            }
+            lembrar(contexto, encontrados.stream().limit(5).toList(), null, ticket.toUpperCase(Locale.ROOT));
+            return respostaTickerNaoEncontrado(sessao(contexto));
+        } catch (RestClientException exception) {
+            return "Não encontrei cotação para " + ticket.toUpperCase(Locale.ROOT)
+                    + " e não consegui confirmar uma alternativa agora.";
+        }
+    }
+
+    private String respostaTickerNaoEncontrado(Sessao sessao) {
+        String solicitado = sessao.tickerSolicitado();
+        if (sessao.opcoes().size() == 1) {
+            var alternativa = sessao.opcoes().getFirst();
+            return "Não encontrei cotação para " + solicitado + ". A busca retornou "
+                    + alternativa.ticket() + " — " + alternativa.nome()
+                    + ". Posso consultar " + alternativa.ticket() + "?";
+        }
+        if (!sessao.opcoes().isEmpty()) {
+            return "Não encontrei cotação para " + solicitado + ". Há outros ativos parecidos; "
+                    + "informe o ticker exato se quiser consultar um deles.";
+        }
+        return "Não encontrei cotação para " + solicitado + ". Confira o ticker e tente novamente.";
     }
 
     private String formatarOpcoes(String busca, List<AtivoEncontradoDomain> encontrados) {
@@ -266,7 +342,9 @@ public class CotacaoMercadoTools {
 
     private int distancia(String primeira, String segunda) {
         int[] anterior = new int[segunda.length() + 1];
-        for (int j = 0; j <= segunda.length(); j++) anterior[j] = j;
+        for (int j = 0; j <= segunda.length(); j++) {
+            anterior[j] = j;
+        }
         for (int i = 1; i <= primeira.length(); i++) {
             int[] atual = new int[segunda.length() + 1];
             atual[0] = i;
@@ -287,8 +365,7 @@ public class CotacaoMercadoTools {
         String nome;
         if (original.find()) {
             nome = original.group(1).strip();
-        }
-        else {
+        } else {
             var preco = PRECO_POR_NOME.matcher(mensagem.strip());
             if (!preco.matches()) {
                 return Optional.empty();
@@ -303,6 +380,6 @@ public class CotacaoMercadoTools {
         return Optional.of(nome);
     }
 
-    private record Sessao(List<AtivoEncontradoDomain> opcoes, String escolhido, long acesso) {
+    private record Sessao(List<AtivoEncontradoDomain> opcoes, String escolhido, String tickerSolicitado, long acesso) {
     }
 }

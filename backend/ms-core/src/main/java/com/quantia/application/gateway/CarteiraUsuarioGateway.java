@@ -1,7 +1,9 @@
 package com.quantia.application.gateway;
 
 import com.quantia.domain.enums.TipoOperacaoEnum;
+import com.quantia.domain.model.AtivoLancamentoVariavelDomain;
 import com.quantia.domain.model.CarteiraDomain;
+import com.quantia.domain.model.CarteiraPosicoesDomain;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -15,6 +17,11 @@ public interface CarteiraUsuarioGateway {
     List<CarteiraDomain> listarResumo(Long usuarioId);
 
     Optional<CarteiraDomain> buscar(Long usuarioId, Long carteiraId);
+
+    Optional<CarteiraPosicoesDomain> consultarPosicoes(Long usuarioId, Long carteiraId);
+
+    List<AtivoLancamentoVariavelDomain> listarLancamentos(
+            Long usuarioId, Long carteiraId, String ticket, int pagina, int tamanho);
 
     CarteiraDomain criar(Long usuarioId, String nome);
 

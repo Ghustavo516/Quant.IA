@@ -5,11 +5,14 @@ info:
   description: Carteiras, ativos, cotações e alertas do Quant.IA.
 servers:
   - url: /ms-quantia
+security:
+  - bearerAuth: []
 paths:
   /ping:
     get:
       tags: [Ping]
       operationId: ping
+      security: []
       summary: Verifica a disponibilidade do serviço
       responses:
         '200':
@@ -159,6 +162,34 @@ paths:
         - $ref: '#/components/parameters/TelegramId'
       responses:
         '204': { description: Alerta cancelado }
+  /v1/minhas-carteiras/{id}/historico:
+    get:
+      tags: [Carteira]
+      operationId: listarLancamentos
+      summary: Consulta lançamentos de um ativo com paginação
+      parameters:
+        - $ref: '#/components/parameters/CarteiraId'
+        - $ref: '#/components/parameters/TelegramId'
+        - name: ticket
+          in: query
+          required: true
+          schema: { type: string }
+        - name: pagina
+          in: query
+          schema: { type: integer, default: 0, minimum: 0 }
+        - name: tamanho
+          in: query
+          schema: { type: integer, default: 20, minimum: 1, maximum: 100 }
+      responses:
+        '200':
+          description: Página de lançamentos, do mais recente ao mais antigo
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/LancamentoResponse' }
+        '400': { description: Parâmetros inválidos }
+        '404': { description: Carteira não encontrada }
   /v1/mercado/ativos:
     get:
       tags: [Ativo]
@@ -232,6 +263,10 @@ paths:
               schema: { $ref: '#/components/schemas/Cotacao' }
         '404': { description: Cotação não encontrada }
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
   parameters:
     TelegramId:
       name: X-Telegram-User-Id

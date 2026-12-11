@@ -2,8 +2,8 @@ package com.quantia.infrastructure.database.mappers;
 
 import com.quantia.domain.model.CotacaoDomain;
 import com.quantia.infrastructure.database.entities.CotacaoMercadoEntity;
-import org.mapstruct.Mapper;
 import org.mapstruct.InjectionStrategy;
+import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
 

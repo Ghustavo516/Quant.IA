@@ -23,7 +23,9 @@ import java.util.Optional;
 public class AlertaUsuarioGatewayImpl implements AlertaUsuarioGateway {
 
     private final AlertaUsuarioRepository repository;
+
     private final AtivoMercadoRepository ativoRepository;
+
     private final AlertaEntityMapper mapper;
 
     public AlertaUsuarioGatewayImpl(AlertaUsuarioRepository repository, AtivoMercadoRepository ativoRepository, AlertaEntityMapper mapper) {

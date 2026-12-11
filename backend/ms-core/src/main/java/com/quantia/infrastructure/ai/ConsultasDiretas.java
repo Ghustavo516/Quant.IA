@@ -7,16 +7,21 @@ import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.stereotype.Component;
 
 import java.text.Normalizer;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
-/** Consultas explícitas não precisam de geração de texto para acessar dados atuais. */
+/**
+ * Consultas explícitas não precisam de geração de texto para acessar dados atuais.
+ */
 @Component
 public class ConsultasDiretas {
     private final CarteiraUsuarioTools carteiras;
+
     private final AlertaUsuarioTools alertas;
+
     private final CotacaoMercadoTools cotacoes;
 
     public ConsultasDiretas(CarteiraUsuarioTools carteiras, AlertaUsuarioTools alertas, CotacaoMercadoTools cotacoes) {
@@ -34,15 +39,20 @@ public class ConsultasDiretas {
     }
 
     public Optional<String> executar(Long usuarioId, String mensagem, String conversationId) {
+        return executar(usuarioId, mensagem, conversationId, null);
+    }
+
+    public Optional<String> executar(Long usuarioId, String mensagem, String conversationId, EstadoConversa estado) {
         if (mensagem == null) {
             return Optional.empty();
         }
         String texto = Normalizer.normalize(mensagem, Normalizer.Form.NFD).replaceAll("\\p{M}+", "")
                 .toLowerCase(Locale.ROOT).strip().replaceAll("[?.!]+$", "").strip();
-        var contexto = new ToolContext(Map.of("usuarioId", usuarioId, "mensagemUsuario", mensagem, "conversationId", conversationId));
-        if (texto.matches(".*\\b(carteira|carteiras|alerta|alertas)\\b.*")) {
-            cotacoes.limpar(contexto);
+        var valores = new HashMap<String, Object>(Map.of("usuarioId", usuarioId, "mensagemUsuario", mensagem, "conversationId", conversationId));
+        if (estado != null) {
+            valores.put("estadoConversa", estado);
         }
+        var contexto = new ToolContext(valores);
         if (texto.matches("(?:quais sao as |liste |mostre |listar )?minhas carteiras")) {
             return Optional.of(carteiras.listar(contexto));
         }
@@ -57,6 +67,12 @@ public class ConsultasDiretas {
         if (cotacao.matches()) {
             return Optional.of(cotacoes.consultarComContexto(cotacao.group(1).toUpperCase(Locale.ROOT), contexto));
         }
+        var tickerEmPergunta = Pattern.compile("(?i)(?<![a-z0-9])([a-z]{4}[0-9]{1,2}f?)(?![a-z0-9])")
+                .matcher(mensagem);
+        if (tickerEmPergunta.find() && texto.matches(".*\\b(preco|valor|cotacao|fechou|fechamento|fechar|quanto)\\b.*")) {
+            return Optional.of(cotacoes.consultarComContexto(
+                    tickerEmPergunta.group(1).toUpperCase(Locale.ROOT), contexto));
+        }
         var nome = CotacaoMercadoTools.nomeNaPergunta(mensagem);
         if (nome.isPresent() && texto.matches("^(qual|consulte|cotacao|preco|valor|quanto)\\b.*")) {
             return Optional.of(cotacoes.consultarComContexto(nome.get(), contexto));
@@ -65,7 +81,6 @@ public class ConsultasDiretas {
         if (continuacao.isPresent()) {
             return continuacao;
         }
-        cotacoes.limpar(contexto);
         if (CotacaoMercadoTools.perguntaDeAcompanhamento(mensagem)) {
             return Optional.of("De qual empresa ou ticker você quer saber a cotação?");
         }

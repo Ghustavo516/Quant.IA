@@ -1,9 +1,11 @@
 package com.quantia.infrastructure.database.implementaions;
 
 import com.quantia.application.gateway.AtivoMercadoGateway;
+import com.quantia.domain.exception.BadRequestException;
 import com.quantia.domain.model.AtivoVariavelDomain;
 import com.quantia.infrastructure.database.mappers.AtivoEntityMapper;
 import com.quantia.infrastructure.database.repository.AtivoMercadoRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -13,6 +15,7 @@ import java.util.Optional;
 public class AtivoMercadoGatewayImpl implements AtivoMercadoGateway {
 
     private final AtivoMercadoRepository repository;
+
     private final AtivoEntityMapper mapper;
 
     public AtivoMercadoGatewayImpl(AtivoMercadoRepository repository, AtivoEntityMapper mapper) {
@@ -32,6 +35,10 @@ public class AtivoMercadoGatewayImpl implements AtivoMercadoGateway {
 
     @Override
     public AtivoVariavelDomain salvar(AtivoVariavelDomain ativo) {
-        return mapper.toDomain(repository.save(mapper.toEntity(ativo)));
+        try {
+            return mapper.toDomain(repository.saveAndFlush(mapper.toEntity(ativo)));
+        } catch (DataIntegrityViolationException exception) {
+            throw new BadRequestException("Não foi possível cadastrar o ativo; verifique se o ticket já existe");
+        }
     }
 }

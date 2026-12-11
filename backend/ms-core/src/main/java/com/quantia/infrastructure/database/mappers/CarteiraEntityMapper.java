@@ -6,10 +6,11 @@ import com.quantia.domain.model.CarteiraDomain;
 import com.quantia.infrastructure.database.entities.AtivoPosicaoEntity;
 import com.quantia.infrastructure.database.entities.CarteiraEntity;
 import com.quantia.infrastructure.database.entities.LancamentoVariavelEntity;
-import org.mapstruct.Mapper;
 import org.mapstruct.InjectionStrategy;
+import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
+
 import java.math.BigDecimal;
 
 @Mapper(componentModel = "spring", injectionStrategy = InjectionStrategy.CONSTRUCTOR, uses = {AtivoEntityMapper.class, DataEntityMapper.class}, unmappedTargetPolicy = ReportingPolicy.ERROR)

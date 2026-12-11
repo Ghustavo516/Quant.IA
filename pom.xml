@@ -9,7 +9,7 @@
 	<version>0.0.1-SNAPSHOT</version>
 	<packaging>pom</packaging>
 	<name>quantia-services</name>
-	<description>Agregador dos microsservicos Quant.IA</description>
+	<description>Build do monólito modular Quant.IA</description>
 
 	<modules>
 		<module>backend/ms-core</module>

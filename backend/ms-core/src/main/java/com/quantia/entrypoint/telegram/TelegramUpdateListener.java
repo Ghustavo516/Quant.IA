@@ -9,10 +9,12 @@ import com.pengrad.telegrambot.request.GetUpdates;
 import com.pengrad.telegrambot.response.BaseResponse;
 import com.quantia.application.port.input.ChatbotUseCase;
 import com.quantia.application.port.output.MessageSenderPort;
+import com.quantia.infrastructure.tasks.FilaTelegram;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
@@ -20,7 +22,9 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
-/**Responsavel por receber as mensagens do telegram*/
+/**
+ * Responsavel por receber as mensagens do telegram
+ */
 @Component
 @ConditionalOnProperty(name = "telegram.enabled", havingValue = "true")
 public class TelegramUpdateListener {
@@ -28,12 +32,23 @@ public class TelegramUpdateListener {
     private static final Logger log = LoggerFactory.getLogger(TelegramUpdateListener.class);
 
     private final CountDownLatch encerramento = new CountDownLatch(1);
+
     private long esperaReconexao = 1;
 
     private final TelegramBot telegramBot;
+
     private final TelegramCommandRouter router;
+
     private final MessageSenderPort port;
+
     private final ChatbotUseCase chatbotUseCase;
+
+    private FilaTelegram fila;
+
+    @Autowired
+    public void configurarFila(FilaTelegram fila) {
+        this.fila = fila;
+    }
 
     public TelegramUpdateListener(TelegramBot telegramBot, TelegramCommandRouter router,
                                   MessageSenderPort port, ChatbotUseCase chatbotUseCase) {
@@ -92,10 +107,26 @@ public class TelegramUpdateListener {
 
     int processUpdates(List<Update> updates) {
         esperaReconexao = 1;
+        int ultimoConfirmado = UpdatesListener.CONFIRMED_UPDATES_NONE;
         for (Update update : updates) {
             try {
-                processUpdate(update);
+                if (fila != null && update != null && update.message() != null
+                        && update.message().text() != null && update.message().from() != null
+                        && update.message().chat() != null && update.message().chat().type() == Chat.Type.Private) {
+                    if (!fila.receber(update.updateId(), update.message().from().id(), update.message().chat().id(), update.message().text())) {
+                        return ultimoConfirmado;
+                    }
+                } else {
+                    processUpdate(update);
+                }
+                if (update != null) {
+                    ultimoConfirmado = update.updateId();
+                }
             } catch (RuntimeException exception) {
+                if (fila != null) {
+                    log.warn("Atualização não confirmada por falha na fila: {}", exception.getClass().getSimpleName());
+                    return ultimoConfirmado;
+                }
                 // Não repetir operações financeiras de um lote por falha no envio da resposta.
                 log.warn("Falha ao processar ou responder uma atualização: {}", exception.getClass().getSimpleName());
             }

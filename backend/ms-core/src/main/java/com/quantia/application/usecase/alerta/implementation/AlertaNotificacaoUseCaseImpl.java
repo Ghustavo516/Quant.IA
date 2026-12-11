@@ -1,11 +1,11 @@
 package com.quantia.application.usecase.alerta.implementation;
 
-import com.quantia.application.port.output.MessageSenderPort;
-import com.quantia.application.usecase.alerta.AlertaNotificacaoUseCase;
-import com.quantia.domain.enums.StatusAlertaEnum;
 import com.quantia.application.gateway.AlertaUsuarioGateway;
 import com.quantia.application.gateway.CotacaoMercadoGateway;
+import com.quantia.application.gateway.NotificacaoAlertaGateway;
 import com.quantia.application.gateway.UsuarioGateway;
+import com.quantia.application.usecase.alerta.AlertaNotificacaoUseCase;
+import com.quantia.domain.enums.StatusAlertaEnum;
 import com.quantia.domain.model.AlertaDomain;
 import com.quantia.domain.model.CotacaoDomain;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,18 +22,22 @@ import java.time.ZoneId;
 public class AlertaNotificacaoUseCaseImpl implements AlertaNotificacaoUseCase {
 
     private final AlertaUsuarioGateway alertas;
+
     private final CotacaoMercadoGateway cotacoes;
+
     private final UsuarioGateway usuarios;
-    private final MessageSenderPort sender;
+
+    private final NotificacaoAlertaGateway notificacoes;
+
     private final long maximoMinutosCotacao;
 
     public AlertaNotificacaoUseCaseImpl(AlertaUsuarioGateway alertas, CotacaoMercadoGateway cotacoes,
-                                        UsuarioGateway usuarios, MessageSenderPort sender,
+                                        UsuarioGateway usuarios, NotificacaoAlertaGateway notificacoes,
                                         @Value("${quantia.alertas.maximo-minutos-cotacao:15}") long maximoMinutosCotacao) {
         this.alertas = alertas;
         this.cotacoes = cotacoes;
         this.usuarios = usuarios;
-        this.sender = sender;
+        this.notificacoes = notificacoes;
         this.maximoMinutosCotacao = maximoMinutosCotacao;
     }
 
@@ -65,11 +69,11 @@ public class AlertaNotificacaoUseCaseImpl implements AlertaNotificacaoUseCase {
                 || !atingiu(alerta, cotacao.getPreco())) {
             return;
         }
-        var usuario = usuarios.buscarParaAlteracao(alerta.getIdUsuario()).orElse(null);
+        var usuario = usuarios.buscarPorId(alerta.getIdUsuario()).orElse(null);
         if (usuario == null || usuario.getIdConversaTelegram() == null) {
             return;
         }
-        sender.sendMessage(usuario.getIdConversaTelegram(), String.format(
+        notificacoes.enfileirar(alertaId, usuario.getIdConversaTelegram(), String.format(
                 "Alerta: %s está em R$ %s (preço alvo: R$ %s).",
                 alerta.getAtivo().getTicket(),
                 cotacao.getPreco().toPlainString(),

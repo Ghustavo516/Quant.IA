@@ -18,7 +18,9 @@ import java.util.Optional;
 public class CotacaoMercadoGatewayImpl implements CotacaoMercadoGateway {
 
     private final CotacaoMercadoRepository repository;
+
     private final AtivoMercadoRepository ativoRepository;
+
     private final CotacaoEntityMapper mapper;
 
     public CotacaoMercadoGatewayImpl(CotacaoMercadoRepository repository, AtivoMercadoRepository ativoRepository, CotacaoEntityMapper mapper) {
