@@ -39,8 +39,11 @@ mvn -pl backend/ms-core spring-boot:run -Dspring-boot.run.profiles=local
 | `application/gateway` e `application/port` | Contratos de integração |
 | `domain` | Modelos e tipos do domínio |
 | `entrypoint/ai/tools` | Adaptadores das ferramentas chamadas pelo modelo |
+| `infrastructure/ai` | Conversa com o modelo e memória temporária |
 | `infrastructure/database` | Entidades, repositórios e persistência |
 | `infrastructure/client` | Clientes Brapi e Telegram |
+| `infrastructure/idempotency` | Registro de operações já executadas |
+| `infrastructure/notifications` | Verificação de alertas e entrega de notificações |
 
 O contrato HTTP em `backend/ms-core/src/main/resources/swagger-ui/swagger.yaml` gera interfaces e DTOs na fase Maven `generate-sources`. Não edite `target/generated-sources`.
 

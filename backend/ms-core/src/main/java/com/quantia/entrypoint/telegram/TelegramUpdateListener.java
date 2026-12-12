@@ -7,13 +7,11 @@ import com.pengrad.telegrambot.model.Chat;
 import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.request.GetUpdates;
 import com.pengrad.telegrambot.response.BaseResponse;
-import com.quantia.application.port.input.ChatbotUseCase;
 import com.quantia.application.port.output.MessageSenderPort;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
@@ -36,25 +34,14 @@ public class TelegramUpdateListener {
 
     private final TelegramBot telegramBot;
 
-    private final TelegramCommandRouter router;
-
     private final MessageSenderPort port;
 
-    private final ChatbotUseCase chatbotUseCase;
+    private final FilaTelegram fila;
 
-    private FilaTelegram fila;
-
-    @Autowired
-    public void configurarFila(FilaTelegram fila) {
-        this.fila = fila;
-    }
-
-    public TelegramUpdateListener(TelegramBot telegramBot, TelegramCommandRouter router,
-                                  MessageSenderPort port, ChatbotUseCase chatbotUseCase) {
+    public TelegramUpdateListener(TelegramBot telegramBot, MessageSenderPort port, FilaTelegram fila) {
         this.telegramBot = telegramBot;
-        this.router = router;
         this.port = port;
-        this.chatbotUseCase = chatbotUseCase;
+        this.fila = fila;
     }
 
     @PostConstruct
@@ -109,59 +96,33 @@ public class TelegramUpdateListener {
         int ultimoConfirmado = UpdatesListener.CONFIRMED_UPDATES_NONE;
         for (Update update : updates) {
             try {
-                if (fila != null && update != null && update.message() != null
-                        && update.message().text() != null && update.message().from() != null
-                        && update.message().chat() != null && update.message().chat().type() == Chat.Type.Private) {
-                    if (!fila.receber(update.updateId(), update.message().from().id(), update.message().chat().id(), update.message().text())) {
-                        return ultimoConfirmado;
-                    }
-                } else {
-                    processUpdate(update);
+                if (!processUpdate(update)) {
+                    return ultimoConfirmado;
                 }
                 if (update != null) {
                     ultimoConfirmado = update.updateId();
                 }
             } catch (RuntimeException exception) {
-                if (fila != null) {
-                    log.warn("Atualização não confirmada por falha na fila: {}", exception.getClass().getSimpleName());
-                    return ultimoConfirmado;
-                }
-                // Não repetir operações financeiras de um lote por falha no envio da resposta.
-                log.warn("Falha ao processar ou responder uma atualização: {}", exception.getClass().getSimpleName());
+                log.warn("Atualização não confirmada: {}", exception.getClass().getSimpleName());
+                return ultimoConfirmado;
             }
         }
         return UpdatesListener.CONFIRMED_UPDATES_ALL;
     }
 
-    void processUpdate(Update update) {
+    boolean processUpdate(Update update) {
         if (update == null || update.message() == null || update.message().text() == null
                 || update.message().from() == null || update.message().chat() == null) {
-            return;
+            return true;
         }
 
-        Long chatId = update.message().chat().id();
+        var mensagem = update.message();
+        Long chatId = mensagem.chat().id();
         if (update.message().chat().type() != Chat.Type.Private) {
             port.sendMessage(chatId, "Por segurança, fale comigo em uma conversa privada.");
-            return;
+            return true;
         }
-        Long telegramUserId = update.message().from().id();
-        String message = update.message().text();
-
-        String response;
-        try {
-            if (message.startsWith("/")) {
-                response = router.execute(message, telegramUserId, chatId);
-            } else {
-                response = chatbotUseCase.execute(telegramUserId, chatId, message);
-            }
-        } catch (RuntimeException exception) {
-            log.warn("Falha ao processar mensagem do Telegram: {}", exception.getClass().getSimpleName());
-            response = "Não foi possível processar sua mensagem agora. Tente novamente.";
-        }
-
-        if (response != null && !response.isBlank()) {
-            port.sendMessage(chatId, response);
-        }
+        return fila.receber(update.updateId(), mensagem.from().id(), chatId, mensagem.text());
     }
 
     @PreDestroy

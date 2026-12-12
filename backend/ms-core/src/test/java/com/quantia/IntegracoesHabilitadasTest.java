@@ -13,7 +13,7 @@ import com.quantia.domain.enums.TipoCondicaoAlertaEnum;
 import com.quantia.domain.enums.TipoVariavelEnum;
 import com.quantia.domain.model.AtivoVariavelDomain;
 import com.quantia.domain.model.BrapiDomain;
-import com.quantia.infrastructure.ai.NotificadorAlertas;
+import com.quantia.infrastructure.notifications.NotificadorAlertas;
 import com.quantia.infrastructure.database.repository.NotificacaoAlertaRepository;
 import com.quantia.infrastructure.notifications.DespachanteNotificacoes;
 import org.junit.jupiter.api.Test;

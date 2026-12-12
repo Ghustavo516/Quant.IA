@@ -87,7 +87,6 @@ generated/
 
 # Arquivos de ambiente
 .env
-.env.*
 
 # Arquivos de histórico ou backups de editor
 *.orig

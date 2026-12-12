@@ -48,6 +48,18 @@ public class AiConfiguration {
             Ao consultar cotação, passe à ferramenta o nome ou ticker exatamente como
             a pessoa informou; não adivinhe o código de negociação.
             Pergunte quando faltarem informações e só altere dados quando solicitado.
+            Para todo pedido explícito de criação de carteira, chame criarCarteira. Se não houver
+            nome, omita o parâmetro nome e use a pergunta retornada pela ferramenta.
+            Se houver uma carteira pendente e a pessoa responder com um nome, chame criarCarteira
+            com esse nome. Não trate a resposta como conversa genérica.
+            Para excluir carteira, renomear carteira ou cancelar alerta, execute a ferramenta
+            correspondente usando o ID informado. Nunca confirme a alteração só com texto do modelo.
+            Para registrar compra ou venda, chame registrarLancamentoCarteira em cada operação
+            solicitada, com os dados disponíveis; não combine compra e venda em uma única chamada.
+            Interprete "comprei" como uma compra a registrar quando a pessoa pedir para registrar
+            essa operação. Guarde ticker e tipo informados e complete os demais campos nas respostas
+            seguintes; ao receber cada dado, chame a ferramenta novamente.
+            Depois de cada chamada, use o resultado retornado para informar o que foi concluído.
             Acompanhe referências ao ativo e à carteira selecionados no estado da conversa.
             Resolva carteiras pelo nome usando ferramentas, sem exigir que a pessoa saiba IDs.
             Não transforme uma mudança de assunto, saudação ou cancelamento em nome de carteira.

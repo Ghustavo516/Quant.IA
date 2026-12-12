@@ -43,9 +43,6 @@ public class CotacaoMercadoTools {
         }
         try {
             CotacaoDomain cotacao = useCase.consultarCotacao(ativo.strip());
-            if (cotacao == null) {
-                return pesquisar(ativo, contexto);
-            }
             var estado = ResultadoFerramenta.estado(contexto);
             if (estado != null) {
                 estado.ticket(cotacao.getAtivo());
@@ -64,10 +61,6 @@ public class CotacaoMercadoTools {
             return ResultadoFerramenta.erro(contexto, "consultarCotacao",
                     "A Brapi está indisponível no momento. Tente novamente mais tarde.");
         }
-    }
-
-    public String consultar(String ativo) {
-        return consultarComContexto(ativo, null);
     }
 
     private String pesquisar(String nome, ToolContext contexto) {

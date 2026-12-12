@@ -28,6 +28,10 @@ public class CarteiraUsuarioTools {
     @Autowired(required = false)
     private OperacoesIdempotentes operacoes;
 
+    public CarteiraUsuarioTools(CarteiraUsuarioUseCase useCase) {
+        this.useCase = useCase;
+    }
+
     private String chave(Object... valores) {
         return Arrays.stream(valores).map(String::valueOf)
                 .map(v -> v.length() + ":" + v).collect(Collectors.joining("|"));
@@ -58,10 +62,6 @@ public class CarteiraUsuarioTools {
         }
         var estado = ResultadoFerramenta.estado(contexto);
         return estado == null ? null : estado.carteiraId();
-    }
-
-    public CarteiraUsuarioTools(CarteiraUsuarioUseCase useCase) {
-        this.useCase = useCase;
     }
 
     @Tool(name = "listarMinhasCarteiras",
@@ -96,8 +96,7 @@ public class CarteiraUsuarioTools {
                 return "A carteira " + carteira.nome() + " ainda não tem posições.";
             }
             String posicoes = carteira.posicoes().stream()
-                    .map(posicao -> posicao.ticket() + ": " + posicao.quantidade().stripTrailingZeros().toPlainString()
-                            + " unidade(s)")
+                    .map(posicao -> posicao.ticket() + ": " + posicao.quantidade().stripTrailingZeros().toPlainString() + " unidade(s)")
                     .collect(Collectors.joining("\n"));
             return "Carteira " + carteira.nome() + ":\n" + posicoes;
         } catch (BadRequestException | ResourceNotFoundException exception) {
@@ -105,14 +104,11 @@ public class CarteiraUsuarioTools {
         }
     }
 
-    public String consultar(Long carteiraId, ToolContext context) {
-        return consultar(carteiraId, null, context);
-    }
-
     @Tool(name = "criarCarteira",
             returnDirect = true, resultConverter = RespostaTextoConverter.class,
-            description = "Cria uma carteira somente quando o usuário solicitar e informar o nome.")
-    public String criar(@ToolParam(description = "Nome da carteira") String nome, ToolContext context) {
+            description = "Cria uma carteira quando solicitado. Se faltar o nome, chame a ferramenta sem nome; " +
+                    "ela perguntará. Se a pessoa responder depois com o nome, chame novamente com esse nome.")
+    public String criar(@ToolParam(required = false, description = "Nome da carteira; omita se a pessoa ainda não informou") String nome, ToolContext context) {
         if (nome == null || nome.isBlank()) {
             var estado = ResultadoFerramenta.estado(context);
             if (estado != null) {
@@ -147,8 +143,9 @@ public class CarteiraUsuarioTools {
 
     @Tool(name = "excluirMinhaCarteira",
             returnDirect = true, resultConverter = RespostaTextoConverter.class,
-            description = "Exclui a carteira e seus lançamentos somente quando o usuário solicitar expressamente e " +
-                    "informar o ID.")
+            description = "Exclui a carteira e seus lançamentos. Use quando a pessoa disser excluir, apagar ou remover " +
+                    "uma carteira e informar o nome. Exemplo: 'exclua minha carteira de renda variavel' chama esta ferramenta " +
+                    "com carteiraId=12. Só confirme após o resultado da ferramenta.")
     public String excluir(@ToolParam(description = "ID da carteira") Long carteiraId, ToolContext context) {
         return ResultadoFerramenta.alterar(operacoes, chave("excluirMinhaCarteira", carteiraId),
                 "excluirMinhaCarteira", context, () -> {
@@ -159,12 +156,17 @@ public class CarteiraUsuarioTools {
             if (estado != null && carteiraId.equals(estado.carteiraId())) {
                 estado.carteira(null, null);
             }
-                });
+        });
     }
 
     @Tool(name = "registrarLancamentoCarteira",
             returnDirect = true, resultConverter = RespostaTextoConverter.class,
-            description = "Registra compra/venda solicitada pelo usuário. Aceita dados parciais e guarda a tarefa para perguntar pelos campos faltantes. Não invente campos. Aceita carteira pelo nome ou ID e data informada pelo usuário.")
+            description = "Registra cada compra ou venda solicitada, uma chamada por operação. Aceita dados parciais e " +
+                    "pergunta os campos que faltarem. Para 'registre uma compra de 10 unidades de TEST4 por R$ 35,50 " +
+                    "cada na carteira de ID 2', chame com tipo=ENTRADA, quantidade=10, ticket=TEST4, " +
+                    "precoUnitario=35.50 e carteiraId=2. Para venda, use tipo=SAIDA. Se a pessoa disser que já " +
+                    "comprou ou vendeu e pedir para registrar, preserve o ticker e o tipo informados mesmo que os " +
+                    "outros dados venham em mensagens seguintes. Nunca invente dados nem confirme sem resultado.")
     public String registrar(@ToolParam(required = false, description = "ID da carteira conhecida") Long carteiraId,
                             @ToolParam(required = false, description = "Nome da carteira informado pelo usuário") String nomeCarteira,
                             @ToolParam(required = false, description = "Ticker explícito ou já selecionado") String ticket,
@@ -240,10 +242,4 @@ public class CarteiraUsuarioTools {
             return faltantes;
         }
     }
-
-    public String registrar(Long carteiraId, String ticket, TipoOperacaoEnum tipo, Integer quantidade,
-                            BigDecimal precoUnitario, ToolContext context) {
-        return registrar(carteiraId, null, ticket, tipo, quantidade, precoUnitario, null, context);
-    }
-
 }

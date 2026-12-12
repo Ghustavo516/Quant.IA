@@ -21,7 +21,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -112,7 +111,7 @@ public class FilaTelegram {
         tarefa.setUsuarioTelegram(usuario);
         tarefa.setChatId(chat);
         tarefa.setMensagem(mensagem);
-        tarefa.setRapida(rapida(mensagem));
+        tarefa.setRapida(mensagem.startsWith("/"));
         tarefa.setEstado(TarefaTelegramEntity.Estado.PENDENTE);
         tarefa.setCriadaEm(LocalDateTime.now());
         tarefa.setProximaTentativa(LocalDateTime.now());
@@ -125,12 +124,6 @@ public class FilaTelegram {
         }
         despachar();
         return true;
-    }
-
-    static boolean rapida(String mensagem) {
-        String texto = mensagem.strip().toLowerCase(Locale.ROOT).replaceAll("[?!]+$", "");
-        return texto.matches("/(?:ajuda|status|start)(?:@[a-z0-9_]+)?(?:\\s.*)?")
-                || texto.matches("(?:(?:liste|mostre|listar) )?(?:minhas carteiras|meus alertas)");
     }
 
     @Scheduled(fixedDelayString = "${quantia.telegram.recuperacao-ms:5000}")

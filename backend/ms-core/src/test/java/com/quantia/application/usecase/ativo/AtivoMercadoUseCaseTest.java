@@ -15,7 +15,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
-class AtivoDomainMercadoUseCaseTest {
+class AtivoMercadoUseCaseTest {
 
     private final AtivoMercadoGateway gateway = mock(AtivoMercadoGateway.class);
     private final AtivoMercadoUseCaseImpl useCase = new AtivoMercadoUseCaseImpl(gateway);

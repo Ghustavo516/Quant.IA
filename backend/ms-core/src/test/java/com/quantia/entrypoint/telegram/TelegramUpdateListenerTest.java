@@ -11,7 +11,6 @@ import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.model.User;
 import com.pengrad.telegrambot.request.GetUpdates;
 import com.pengrad.telegrambot.response.BaseResponse;
-import com.quantia.application.port.input.ChatbotUseCase;
 import com.quantia.application.port.output.MessageSenderPort;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -27,55 +26,60 @@ class TelegramUpdateListenerTest {
 
     private final TelegramBot bot = mock(TelegramBot.class);
 
-    private final TelegramCommandRouter router = mock(TelegramCommandRouter.class);
-
     private final MessageSenderPort sender = mock(MessageSenderPort.class);
 
-    private final ChatbotUseCase chatbot = mock(ChatbotUseCase.class);
+    private final FilaTelegram fila = mock(FilaTelegram.class);
 
-    private final TelegramUpdateListener listener = new TelegramUpdateListener(bot, router, sender, chatbot);
+    private final TelegramUpdateListener listener = new TelegramUpdateListener(bot, sender, fila);
 
     @Test
     void naoConsultaDadosEmGrupo() {
         listener.processUpdate(update(Chat.Type.group, "minha carteira"));
 
-        verifyNoInteractions(chatbot, router);
+        verifyNoInteractions(fila);
         verify(sender).sendMessage(10L, "Por segurança, fale comigo em uma conversa privada.");
     }
 
     @Test
     void encaminhaMensagemPrivadaComIdentidadeDoRemetente() {
-        when(chatbot.execute(20L, 10L, "minha carteira")).thenReturn("sua carteira");
+        when(fila.receber(anyInt(), eq(20L), eq(10L), eq("minha carteira"))).thenReturn(true);
 
-        listener.processUpdate(update(Chat.Type.Private, "minha carteira"));
+        Assertions.assertTrue(listener.processUpdate(update(Chat.Type.Private, "minha carteira")));
 
-        verify(chatbot).execute(20L, 10L, "minha carteira");
-        verify(sender).sendMessage(10L, "sua carteira");
+        verify(fila).receber(0, 20L, 10L, "minha carteira");
+        verifyNoInteractions(sender);
     }
 
     @Test
-    void respondeSemDetalhesInternosQuandoOAssistenteFalha() {
-        when(chatbot.execute(20L, 10L, "minha carteira")).thenThrow(new IllegalStateException("detalhe interno"));
-        listener.processUpdate(update(Chat.Type.Private, "minha carteira"));
-        verify(sender).sendMessage(10L, "Não foi possível processar sua mensagem agora. Tente novamente.");
+    void falhaDaFilaNaoConfirmaAtualizacao() {
+        when(fila.receber(anyInt(), eq(20L), eq(10L), eq("minha carteira")))
+                .thenThrow(new IllegalStateException("falha simulada"));
+
+        int resultado = listener.processUpdates(List.of(update(Chat.Type.Private, "minha carteira")));
+
+        Assertions.assertEquals(UpdatesListener.CONFIRMED_UPDATES_NONE, resultado);
+        verifyNoInteractions(sender);
     }
 
     @Test
-    void falhaNoEnvioNaoRepeteOperacaoNemInterrompeOutrasMensagens() {
-        when(chatbot.execute(20L, 10L, "primeira")).thenReturn("registrado");
-        when(chatbot.execute(20L, 10L, "segunda")).thenReturn("consultado");
-        doThrow(new IllegalStateException("falha de rede")).when(sender).sendMessage(10L, "registrado");
-        int resultado = listener.processUpdates(List.of(update(Chat.Type.Private, "primeira"), update(Chat.Type.Private, "segunda")));
-        Assertions.assertEquals(UpdatesListener.CONFIRMED_UPDATES_ALL, resultado);
-        verify(chatbot, times(1)).execute(20L, 10L, "primeira");
-        verify(sender).sendMessage(10L, "consultado");
+    void filaCheiaNaoConfirmaAtualizacoesPosteriores() {
+        Update primeira = update(Chat.Type.Private, "primeira");
+        Update segunda = update(Chat.Type.Private, "segunda");
+        when(primeira.updateId()).thenReturn(1);
+        when(segunda.updateId()).thenReturn(2);
+        when(fila.receber(1, 20L, 10L, "primeira")).thenReturn(true);
+
+        int resultado = listener.processUpdates(List.of(primeira, segunda));
+
+        Assertions.assertEquals(1, resultado);
+        verify(fila).receber(2, 20L, 10L, "segunda");
     }
 
     @Test
     void ignoraAtualizacaoSemMensagem() {
         listener.processUpdate(null);
         listener.processUpdate(mock(Update.class));
-        verifyNoInteractions(chatbot, router, sender);
+        verifyNoInteractions(fila, sender);
     }
 
     @Test

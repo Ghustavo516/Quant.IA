@@ -36,7 +36,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-class AlertaDomainNotificacaoUseCaseTest {
+class AlertaNotificacaoUseCaseTest {
 
     private final AlertaUsuarioGateway alertas = mock(AlertaUsuarioGateway.class);
 

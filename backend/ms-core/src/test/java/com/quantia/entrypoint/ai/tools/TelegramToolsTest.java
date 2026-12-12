@@ -48,7 +48,7 @@ class TelegramToolsTest {
                 "Principal", List.of(new PosicaoSaldoDomain("PETR4", "Petrobras",
                 TipoVariavelEnum.ACAO, new BigDecimal("4294967293")))));
 
-        assertTrue(tools.consultar(9L, new ToolContext(Map.of("usuarioId", 42L)))
+        assertTrue(tools.consultar(9L, null, new ToolContext(Map.of("usuarioId", 42L)))
                 .contains("PETR4: 4294967293 unidade(s)"));
     }
 
@@ -67,7 +67,7 @@ class TelegramToolsTest {
 
         assertTrue(tools.criar("Principal", contexto).contains("9"));
         assertTrue(tools.renomear(9L, "Principal", contexto).contains("Principal"));
-        tools.registrar(9L, "PETR4", TipoOperacaoEnum.ENTRADA, 10, new BigDecimal("35.00"), contexto);
+        tools.registrar(9L, null, "PETR4", TipoOperacaoEnum.ENTRADA, 10, new BigDecimal("35.00"), null, contexto);
         tools.excluir(9L, contexto);
 
         verify(useCase).criar(42L, "Principal");

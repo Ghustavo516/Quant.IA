@@ -10,7 +10,6 @@ import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.tool.ToolCallback;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 
@@ -33,11 +32,6 @@ public class SpringAiConversationAdapter implements AiConversationPort {
 
     private final List<ToolCallback> ferramentas;
 
-    public SpringAiConversationAdapter(ChatClient chatClient, ChatMemory chatMemory, List<ToolCallback> ferramentas) {
-        this(chatClient, chatMemory, ferramentas, new SessoesConversa(200, 30));
-    }
-
-    @Autowired
     public SpringAiConversationAdapter(ChatClient chatClient, ChatMemory chatMemory,
                                        @Qualifier("ferramentasDoChat") List<ToolCallback> ferramentas,
                                        SessoesConversa sessoes) {
@@ -70,17 +64,19 @@ public class SpringAiConversationAdapter implements AiConversationPort {
             resposta = consultarModelo(usuarioId, conversationId, message, registro, estado);
         } catch (RuntimeException exception) {
             log.warn("Falha na interpretação da conversa: {}", exception.getClass().getSimpleName());
-            resposta = registro.resultados().isEmpty()
+            var resultados = registro.resultados();
+            resposta = resultados.isEmpty()
                     ? "Não consegui interpretar esse pedido agora. Pode explicar de outra forma?"
-                    : registro.resultados().stream().map(ResultadoFerramenta::mensagem).distinct().collect(Collectors.joining("\n\n"));
+                    : resultados.stream().map(ResultadoFerramenta::mensagem).distinct().collect(Collectors.joining("\n\n"));
             substituirHistorico(conversationId, message, resposta, historico);
             return resposta;
         }
+        var resultados = registro.resultados();
         log.info("Conversa processada: modeloMs={}, ferramentas={}, sucessos={}",
-                (System.nanoTime() - inicioModelo) / 1_000_000, registro.resultados().size(),
-                registro.resultados().stream().filter(r -> r.status() == ResultadoFerramenta.Status.SUCESSO).count());
-        if (!registro.resultados().isEmpty()) {
-            String comprovada = registro.resultados().stream().map(ResultadoFerramenta::mensagem)
+                (System.nanoTime() - inicioModelo) / 1_000_000, resultados.size(),
+                resultados.stream().filter(r -> r.status() == ResultadoFerramenta.Status.SUCESSO).count());
+        if (!resultados.isEmpty()) {
+            String comprovada = resultados.stream().map(ResultadoFerramenta::mensagem)
                     .distinct().collect(Collectors.joining("\n\n"));
             substituirHistorico(conversationId, message, comprovada, historico);
             return comprovada;

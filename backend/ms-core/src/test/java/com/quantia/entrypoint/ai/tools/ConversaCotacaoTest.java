@@ -57,7 +57,6 @@ class ConversaCotacaoTest {
     @Test
     void ativoAusenteRetornaErroClaro() {
         when(cotacoes.consultarCotacao("ZZZZ3")).thenThrow(new ResourceNotFoundException("Sem cotação"));
-
-        assertTrue(ferramenta.consultar("ZZZZ3").contains("Não encontrei cotação"));
+        assertTrue(ferramenta.consultarComContexto("ZZZZ3", null).contains("Não encontrei cotação"));
     }
 }

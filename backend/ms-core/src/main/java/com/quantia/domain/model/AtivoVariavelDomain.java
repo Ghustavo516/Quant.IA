@@ -6,7 +6,13 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class AtivoVariavelDomain extends AtivoDomain {
+public class AtivoVariavelDomain {
+
+    private Long id;
+
+    private String ticket;
+
+    private String nome;
 
     private TipoVariavelEnum tipo;
 }

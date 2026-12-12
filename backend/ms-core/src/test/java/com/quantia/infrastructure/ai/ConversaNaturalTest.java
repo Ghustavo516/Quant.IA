@@ -61,7 +61,7 @@ class ConversaNaturalTest {
         memoria.add("telegram:2:usuario:1", List.of(new UserMessage("Estou organizando minha aposentadoria"),
                 new AssistantMessage("Vamos organizar.")));
         var cliente = ChatClient.builder(modelo).defaultAdvisors(MessageChatMemoryAdvisor.builder(memoria).build()).build();
-        var adapter = new SpringAiConversationAdapter(cliente, memoria, List.of());
+        var adapter = new SpringAiConversationAdapter(cliente, memoria, List.of(), new SessoesConversa(200, 30));
         assertEquals("Vamos organizar sua carteira.", adapter.conversation(1L, 2L, "Como posso organizar meus investimentos?"));
         assertTrue(memoria.get("telegram:2:usuario:1").stream()
                 .anyMatch(m -> "Estou organizando minha aposentadoria".equals(m.getText())));

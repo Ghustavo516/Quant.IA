@@ -58,14 +58,16 @@ public class AlertaUsuarioTools {
         return ResultadoFerramenta.alterar(operacoes, "criarAlertaPreco:" + codigo + ":" + condicao + ":" + precoAlvo,
                 "criarAlertaPreco", context, () -> {
                     var alerta = useCase.criar(ResultadoFerramenta.usuarioId(context), codigo, condicao, precoAlvo);
-                    return "Alerta criado com ID " + alerta.getId() + ".";
+                    return "Alerta criado para " + alerta.getAtivo().getNome() + ".";
                 });
     }
 
     @Tool(name = "cancelarMeuAlerta",
             returnDirect = true,
             resultConverter = RespostaTextoConverter.class,
-            description = "Cancela um alerta do usuário quando ele informar o ID e solicitar o cancelamento.")
+            description = "Cancela um alerta quando a pessoa pedir cancelar, apagar ou remover o alerta e informar " +
+                    "o ID. Exemplo: 'cancele meu alerta de ID 8' chama esta ferramenta com alertaId=8. " +
+                    "Só confirme após o resultado da ferramenta.")
     public String cancelar(@ToolParam(description = "ID do alerta") Long alertaId, ToolContext context) {
         return ResultadoFerramenta.alterar(operacoes, "cancelarMeuAlerta:" + alertaId, "cancelarMeuAlerta",
                 context, () -> {

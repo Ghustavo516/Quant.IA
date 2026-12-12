@@ -1,4 +1,4 @@
-package com.quantia.infrastructure.ai;
+package com.quantia.infrastructure.notifications;
 
 import com.quantia.application.usecase.alerta.AlertaNotificacaoUseCase;
 import com.quantia.application.usecase.cotacao.CotacaoMercadoUseCase;
