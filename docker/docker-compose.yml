@@ -1,7 +1,9 @@
 services:
   mysql:
     image: mysql:8.4
+    restart: unless-stopped
     command: ["--innodb-buffer-pool-size=256M", "--max-connections=30", "--skip-name-resolve"]
+    mem_limit: "${MYSQL_MEMORY_LIMIT:-768m}"
     environment:
       MYSQL_DATABASE: quantia
       MYSQL_USER: "${DB_USERNAME:-quantia}"
@@ -12,17 +14,34 @@ services:
     ports:
       - "127.0.0.1:3306:3306"
     healthcheck:
-      test: ["CMD-SHELL", "mysql --host=127.0.0.1 --user=\"$$MYSQL_USER\" --password=\"$$MYSQL_PASSWORD\" --database=\"$$MYSQL_DATABASE\" --execute=\"SELECT 1\" > /dev/null"]
+      test: ["CMD-SHELL", "mysqladmin ping --host=127.0.0.1 --user=root --password=\"$$MYSQL_ROOT_PASSWORD\" --silent"]
       interval: 10s
       timeout: 5s
       retries: 15
       start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   ollama:
     image: "${OLLAMA_IMAGE:-ollama/ollama@sha256:b2f0122c476bc9fe7ce679d8bb4bd555351e25e2554eefb156f61cb0a89cf429}"
+    restart: unless-stopped
     mem_limit: "${OLLAMA_MEMORY_LIMIT:-6g}"
+    memswap_limit: "${OLLAMA_MEMORY_LIMIT:-6g}"
     cpus: "${OLLAMA_CPUS:-4.0}"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        ollama serve &
+        until ollama list > /dev/null 2>&1; do sleep 1; done
+        ollama pull "$${LLM_MODEL}"
+        wait
     environment:
+      LLM_MODEL: "${LLM_MODEL:-qwen3:4b-instruct-2507-q4_K_M}"
+      NVIDIA_VISIBLE_DEVICES: "all"
+      NVIDIA_DRIVER_CAPABILITIES: "compute,utility"
       OLLAMA_FLASH_ATTENTION: "1"
       OLLAMA_KV_CACHE_TYPE: "${OLLAMA_KV_CACHE_TYPE:-q8_0}"
       OLLAMA_NUM_PARALLEL: "1"
@@ -33,15 +52,30 @@ services:
       - ollama_data:/root/.ollama
     ports:
       - "127.0.0.1:11434:11434"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
     healthcheck:
-      test: ["CMD", "ollama", "list"]
+      test: ["CMD-SHELL", "ollama list | grep -q \"$${LLM_MODEL%%:*}\""]
       interval: 10s
       timeout: 5s
-      retries: 12
+      retries: 60
       start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   core:
     build: ../backend/ms-core
+    restart: unless-stopped
+    mem_limit: "${CORE_MEMORY_LIMIT:-1g}"
+    cpus: "${CORE_CPUS:-2.0}"
     depends_on:
       mysql:
         condition: service_healthy
@@ -60,7 +94,7 @@ services:
       LLM_MODEL: "${LLM_MODEL:-qwen3:4b-instruct-2507-q4_K_M}"
       LLM_NUM_CTX: "${LLM_NUM_CTX:-4096}"
       LLM_NUM_PREDICT: "${LLM_NUM_PREDICT:-256}"
-      LLM_NUM_THREAD: "${LLM_NUM_THREAD:-4}"
+      LLM_NUM_GPU: "${LLM_NUM_GPU:-99}"
       IA_MAX_CONVERSAS: "${IA_MAX_CONVERSAS:-200}"
       IA_MEMORIA_TTL_MINUTOS: "${IA_MEMORIA_TTL_MINUTOS:-30}"
       IA_MAX_MENSAGENS: "${IA_MAX_MENSAGENS:-12}"
@@ -78,6 +112,11 @@ services:
       HTTP_READ_TIMEOUT: "${HTTP_READ_TIMEOUT:-60s}"
     ports:
       - "127.0.0.1:8080:8080"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   mysql_data:
