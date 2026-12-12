@@ -56,12 +56,8 @@ public class BrapiClient implements BrapiPort {
     }
 
     @Override
-    public BrapiDomain consultaByAtivo(String ativo) {
-        BrapiResponseDto response = restClient.get()
-                .uri("/api/quote/{ticket}", ativo)
-                .retrieve()
-                .body(BrapiResponseDto.class);
-
+    public BrapiDomain consultarAtivo(String ativo) {
+        BrapiResponseDto response = restClient.get().uri("/api/quote/{ticket}", ativo).retrieve().body(BrapiResponseDto.class);
         return mapper.toDomain(response);
     }
 

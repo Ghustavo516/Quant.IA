@@ -1,7 +1,7 @@
 package com.quantia.application.usecase.carteira.implementation;
 
 import com.quantia.application.gateway.CarteiraUsuarioGateway;
-import com.quantia.application.usecase.PrecoValidator;
+import com.quantia.application.usecase.ValidadorPreco;
 import com.quantia.application.usecase.carteira.CarteiraUsuarioUseCase;
 import com.quantia.domain.enums.TipoOperacaoEnum;
 import com.quantia.domain.exception.BadRequestException;
@@ -40,9 +40,7 @@ public class CarteiraUsuarioUseCaseImpl implements CarteiraUsuarioUseCase {
     @Override
     public CarteiraDomain buscar(Long usuarioId, Long carteiraId) {
         validarUsuario(usuarioId);
-        if (carteiraId == null || carteiraId <= 0) {
-            throw new BadRequestException("Informe uma carteira válida");
-        }
+        validarCarteira(carteiraId);
         return gateway.buscar(usuarioId, carteiraId)
                 .orElseThrow(() -> new ResourceNotFoundException("Carteira não encontrada"));
     }
@@ -90,20 +88,15 @@ public class CarteiraUsuarioUseCaseImpl implements CarteiraUsuarioUseCase {
     public void registrarLancamento(Long usuarioId, Long carteiraId, String ticket, TipoOperacaoEnum tipo,
                                     Integer quantidade, BigDecimal precoUnitario, LocalDateTime data) {
         validarUsuario(usuarioId);
-        if (carteiraId == null || carteiraId <= 0 || ticket == null || ticket.isBlank()
+        if (carteiraId == null || carteiraId <= 0
+                || ticket == null || ticket.isBlank()
                 || tipo == null || quantidade == null || quantidade <= 0
-                || !PrecoValidator.valido(precoUnitario, 2, 36)) {
+                || !ValidadorPreco.valido(precoUnitario, 2, 36)) {
             throw new BadRequestException(
                     "Informe carteira, ticket, tipo e quantidade válidos e preço com até duas casas decimais");
         }
         gateway.registrarLancamento(usuarioId, carteiraId, ticket.trim().toUpperCase(Locale.ROOT), tipo,
                 quantidade, precoUnitario, data == null ? LocalDateTime.now() : data);
-    }
-
-    private void validarUsuario(Long usuarioId) {
-        if (usuarioId == null || usuarioId <= 0) {
-            throw new BadRequestException("Usuário não identificado");
-        }
     }
 
     private void validarCarteira(Long carteiraId) {
@@ -117,5 +110,10 @@ public class CarteiraUsuarioUseCaseImpl implements CarteiraUsuarioUseCase {
             throw new BadRequestException("Informe um nome de carteira válido");
         }
         return nome.trim();
+    }
+    private void validarUsuario(Long usuarioId) {
+        if (usuarioId == null || usuarioId <= 0) {
+            throw new BadRequestException("Usuário não identificado");
+        }
     }
 }

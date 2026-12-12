@@ -1,7 +1,7 @@
 package com.quantia.entrypoint.controllers;
 
 import com.quantia.application.usecase.carteira.CarteiraUsuarioUseCase;
-import com.quantia.application.usecase.usuario.UsuarioUseCase;
+import com.quantia.application.usecase.usuario.UsuarioTelegramUseCase;
 import com.quantia.domain.enums.TipoOperacaoEnum;
 import com.quantia.domain.model.CarteiraDomain;
 import com.quantia.entrypoint.controllers.mappers.CarteiraDtoMapper;
@@ -24,12 +24,12 @@ public class CarteiraUsuarioController implements CarteiraApi {
 
     private final CarteiraUsuarioUseCase useCase;
 
-    private final UsuarioUseCase usuarios;
+    private final UsuarioTelegramUseCase usuarios;
 
     private final CarteiraDtoMapper mapper;
 
     public CarteiraUsuarioController(CarteiraUsuarioUseCase useCase,
-                                     UsuarioUseCase usuarios,
+                                     UsuarioTelegramUseCase usuarios,
                                      CarteiraDtoMapper mapper) {
         this.useCase = useCase;
         this.usuarios = usuarios;

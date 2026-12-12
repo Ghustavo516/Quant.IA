@@ -1,6 +1,6 @@
 package com.quantia.entrypoint.telegram.handler;
 
-import com.quantia.infrastructure.tasks.FilaTelegram;
+import com.quantia.entrypoint.telegram.FilaTelegram;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;

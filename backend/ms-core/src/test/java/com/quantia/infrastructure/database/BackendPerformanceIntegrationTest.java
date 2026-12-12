@@ -3,7 +3,7 @@ package com.quantia.infrastructure.database;
 import com.quantia.application.port.output.AiConversationPort;
 import com.quantia.application.usecase.ativo.AtivoMercadoUseCase;
 import com.quantia.application.usecase.carteira.CarteiraUsuarioUseCase;
-import com.quantia.application.usecase.cotacao.CotacaoUseCase;
+import com.quantia.application.usecase.cotacao.CotacaoMercadoUseCase;
 import com.quantia.domain.enums.TipoOperacaoEnum;
 import com.quantia.domain.enums.TipoVariavelEnum;
 import com.quantia.domain.exception.ResourceNotFoundException;
@@ -47,7 +47,7 @@ class BackendPerformanceIntegrationTest {
     private AtivoMercadoUseCase ativos;
 
     @Autowired
-    private CotacaoUseCase cotacoes;
+    private CotacaoMercadoUseCase cotacoes;
 
     @Autowired
     private CotacaoMercadoRepository cotacaoRepository;

@@ -32,7 +32,8 @@ public class AtivoMercadoUseCaseImpl implements AtivoMercadoUseCase {
 
     @Override
     public AtivoVariavelDomain cadastrar(AtivoVariavelDomain ativo) {
-        if (ativo == null || ativo.getNome() == null || ativo.getNome().isBlank()
+        if (ativo == null || ativo.getNome() == null
+                || ativo.getNome().isBlank()
                 || ativo.getNome().trim().length() > 255 || ativo.getTipo() == null) {
             throw new BadRequestException("Informe nome, ticket e tipo do ativo");
         }
@@ -49,7 +50,8 @@ public class AtivoMercadoUseCaseImpl implements AtivoMercadoUseCase {
 
     private String normalizarTicket(String ticket) {
         if (ticket == null || ticket.isBlank()
-                || ticket.trim().length() > 32 || !ticket.trim().matches("[a-zA-Z0-9.\\-]+")) {
+                || ticket.trim().length() > 32
+                || !ticket.trim().matches("[a-zA-Z0-9.\\-]+")) {
             throw new BadRequestException("Informe um ticket válido");
         }
         return ticket.trim().toUpperCase(Locale.ROOT);

@@ -34,7 +34,6 @@ import java.util.stream.Collectors;
 @Service
 public class CarteiraUsuarioGatewayImpl implements CarteiraUsuarioGateway {
 
-
     private final CarteiraRepository repository;
 
     private final AtivoMercadoRepository ativoRepository;
@@ -94,8 +93,7 @@ public class CarteiraUsuarioGatewayImpl implements CarteiraUsuarioGateway {
 
     @Override
     @Transactional(readOnly = true)
-    public List<AtivoLancamentoVariavelDomain> listarLancamentos(
-            Long usuarioId, Long carteiraId, String ticket, int pagina, int tamanho) {
+    public List<AtivoLancamentoVariavelDomain> listarLancamentos(Long usuarioId, Long carteiraId, String ticket, int pagina, int tamanho) {
         if (repository.findByIdAndIdUsuario(carteiraId, usuarioId).isEmpty()) {
             throw new ResourceNotFoundException("Carteira não encontrada");
         }

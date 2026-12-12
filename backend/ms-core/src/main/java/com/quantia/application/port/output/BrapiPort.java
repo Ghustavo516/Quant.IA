@@ -7,7 +7,7 @@ import java.util.List;
 
 public interface BrapiPort {
 
-    BrapiDomain consultaByAtivo(String ativo);
+    BrapiDomain consultarAtivo(String ativo);
 
     List<AtivoEncontradoDomain> buscarAtivos(String termo);
 }

@@ -1,7 +1,7 @@
 package com.quantia.infrastructure.ai;
 
 import com.quantia.application.usecase.alerta.AlertaNotificacaoUseCase;
-import com.quantia.application.usecase.cotacao.CotacaoUseCase;
+import com.quantia.application.usecase.cotacao.CotacaoMercadoUseCase;
 import com.quantia.domain.enums.StatusAlertaEnum;
 import com.quantia.domain.model.CotacaoDomain;
 import com.quantia.infrastructure.database.repository.AlertaUsuarioRepository;
@@ -15,12 +15,10 @@ import org.springframework.stereotype.Component;
 
 import java.time.Clock;
 import java.time.ZoneId;
-import java.util.HashMap;
-import java.util.HashSet;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Component
 @ConditionalOnProperty(name = "telegram.enabled", havingValue = "true")
@@ -32,7 +30,7 @@ public class NotificadorAlertas {
 
     private final AlertaNotificacaoUseCase useCase;
 
-    private final CotacaoUseCase cotacoes;
+    private final CotacaoMercadoUseCase cotacoes;
 
     private final boolean coletarBrapi;
 
@@ -42,22 +40,16 @@ public class NotificadorAlertas {
 
     private final Map<String, Falha> reconexoes = new LinkedHashMap<>();
 
-    public NotificadorAlertas(AlertaUsuarioRepository repository, AlertaNotificacaoUseCase useCase,
-                              CotacaoUseCase cotacoes,
-                              @Value("${quantia.alertas.coletar-brapi:true}") boolean coletarBrapi) {
-        this(repository, useCase, cotacoes, coletarBrapi, 900, Clock.systemUTC());
-    }
-
     @Autowired
     public NotificadorAlertas(AlertaUsuarioRepository repository, AlertaNotificacaoUseCase useCase,
-                              CotacaoUseCase cotacoes,
+                              CotacaoMercadoUseCase cotacoes,
                               @Value("${quantia.alertas.coletar-brapi:true}") boolean coletarBrapi,
                               @Value("${quantia.alertas.backoff-maximo-segundos:900}") long maximo) {
         this(repository, useCase, cotacoes, coletarBrapi, maximo, Clock.systemUTC());
     }
 
     public NotificadorAlertas(AlertaUsuarioRepository repository, AlertaNotificacaoUseCase useCase,
-                              CotacaoUseCase cotacoes, boolean coletarBrapi, long maximo, Clock clock) {
+                              CotacaoMercadoUseCase cotacoes, boolean coletarBrapi, long maximo, Clock clock) {
         if (maximo < 60 || maximo > 86400) {
             throw new IllegalArgumentException("Backoff de alertas inválido");
         }
@@ -81,45 +73,47 @@ public class NotificadorAlertas {
     }
 
     private void verificarComBrapi() {
-        var alertas = repository.buscarIdsETicketsPorStatus(StatusAlertaEnum.ATIVO);
-        var ativos = alertas.stream().map(a -> (String) a[1]).collect(Collectors.toSet());
-        reconexoes.keySet().retainAll(ativos);
-        Map<String, CotacaoDomain> atualizados = new HashMap<>();
-        Set<String> falhos = new HashSet<>();
-        for (Object[] alerta : alertas) {
-            Long id = (Long) alerta[0];
-            String ticket = (String) alerta[1];
-            if (!atualizados.containsKey(ticket) && !falhos.contains(ticket)) {
-                var falha = reconexoes.get(ticket);
-                if (falha != null && clock.millis() < falha.disponivelEm()) {
-                    falhos.add(ticket);
-                    continue;
-                }
-                try {
-                    var cotacao = cotacoes.consultaCotacao(ticket);
-                    cotacoes.registrar(ticket, cotacao.getPreco(),
-                            cotacao.getData().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime(), "BRAPI");
-                    atualizados.put(ticket, cotacao);
-                    reconexoes.remove(ticket);
-                } catch (RuntimeException exception) {
-                    falhos.add(ticket);
-                    int tentativas = falha == null ? 1 : Math.min(16, falha.tentativas() + 1);
-                    long espera = Math.min(backoffMaximoSegundos, 60L << Math.min(10, tentativas - 1));
-                    reconexoes.put(ticket, new Falha(tentativas, clock.millis() + espera * 1000));
-                    if (reconexoes.size() > 2000) {
-                        reconexoes.remove(reconexoes.keySet().iterator().next());
-                    }
-                    log.warn("Não foi possível atualizar a cotação de {}: {}", ticket, exception.getClass().getSimpleName());
-                }
+        Map<String, List<Long>> alertasPorTicket = new LinkedHashMap<>();
+        for (Object[] alerta : repository.buscarIdsETicketsPorStatus(StatusAlertaEnum.ATIVO)) {
+            alertasPorTicket.computeIfAbsent((String) alerta[1], ticket -> new ArrayList<>()).add((Long) alerta[0]);
+        }
+        reconexoes.keySet().retainAll(alertasPorTicket.keySet());
+
+        for (var entrada : alertasPorTicket.entrySet()) {
+            String ticket = entrada.getKey();
+            Falha falha = reconexoes.get(ticket);
+            if (falha != null && clock.millis() < falha.disponivelEm()) {
+                continue;
             }
-            if (atualizados.containsKey(ticket)) {
+
+            CotacaoDomain cotacao;
+            try {
+                cotacao = cotacoes.consultarCotacao(ticket);
+                cotacoes.registrar(ticket, cotacao.getPreco(), cotacao.getData().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime(), "BRAPI");
+                reconexoes.remove(ticket);
+            } catch (RuntimeException exception) {
+                registrarFalha(ticket, falha, exception);
+                continue;
+            }
+
+            for (Long id : entrada.getValue()) {
                 try {
-                    useCase.verificar(id, atualizados.get(ticket));
+                    useCase.verificar(id, cotacao);
                 } catch (RuntimeException exception) {
                     log.warn("Não foi possível processar o alerta {}: {}", id, exception.getClass().getSimpleName());
                 }
             }
         }
+    }
+
+    private void registrarFalha(String ticket, Falha falha, RuntimeException exception) {
+        int tentativas = falha == null ? 1 : Math.min(16, falha.tentativas() + 1);
+        long espera = Math.min(backoffMaximoSegundos, 60L << Math.min(10, tentativas - 1));
+        reconexoes.put(ticket, new Falha(tentativas, clock.millis() + espera * 1000));
+        if (reconexoes.size() > 2000) {
+            reconexoes.remove(reconexoes.keySet().iterator().next());
+        }
+        log.warn("Não foi possível atualizar a cotação de {}: {}", ticket, exception.getClass().getSimpleName());
     }
 
     private record Falha(int tentativas, long disponivelEm) {

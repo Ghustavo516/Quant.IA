@@ -1,7 +1,7 @@
 package com.quantia.infrastructure.ai;
 
 import com.quantia.application.usecase.alerta.AlertaNotificacaoUseCase;
-import com.quantia.application.usecase.cotacao.CotacaoUseCase;
+import com.quantia.application.usecase.cotacao.CotacaoMercadoUseCase;
 import com.quantia.domain.enums.StatusAlertaEnum;
 import com.quantia.domain.model.CotacaoDomain;
 import com.quantia.infrastructure.database.repository.AlertaUsuarioRepository;
@@ -30,9 +30,10 @@ class NotificadorAlertasTest {
 
     private final AlertaNotificacaoUseCase alertas = mock(AlertaNotificacaoUseCase.class);
 
-    private final CotacaoUseCase cotacoes = mock(CotacaoUseCase.class);
+    private final CotacaoMercadoUseCase cotacoes = mock(CotacaoMercadoUseCase.class);
 
-    private final NotificadorAlertas notificador = new NotificadorAlertas(repository, alertas, cotacoes, true);
+    private final NotificadorAlertas notificador = new NotificadorAlertas(repository, alertas, cotacoes, true, 900,
+            Clock.systemUTC());
 
     @Test
     void falhaRepetidaAguardaAntesDeConsultarNovamente() {
@@ -53,28 +54,28 @@ class NotificadorAlertasTest {
         var comEspera = new NotificadorAlertas(repository, alertas, cotacoes, true, 900, clock);
         when(repository.buscarIdsETicketsPorStatus(StatusAlertaEnum.ATIVO))
                 .thenReturn(Collections.singletonList(new Object[]{1L, "PETR4"}));
-        when(cotacoes.consultaCotacao("PETR4")).thenThrow(new IllegalStateException());
+        when(cotacoes.consultarCotacao("PETR4")).thenThrow(new IllegalStateException());
         comEspera.verificar();
         comEspera.verificar();
-        verify(cotacoes, times(1)).consultaCotacao("PETR4");
+        verify(cotacoes, times(1)).consultarCotacao("PETR4");
         instante.set(instante.get().plusSeconds(61));
         comEspera.verificar();
-        verify(cotacoes, times(2)).consultaCotacao("PETR4");
+        verify(cotacoes, times(2)).consultarCotacao("PETR4");
         instante.set(instante.get().plusSeconds(61));
         comEspera.verificar();
-        verify(cotacoes, times(2)).consultaCotacao("PETR4");
+        verify(cotacoes, times(2)).consultarCotacao("PETR4");
     }
 
     @Test
     void coletaUmaVezPorAtivoEVerificaTodosOsAlertas() {
         when(repository.buscarIdsETicketsPorStatus(StatusAlertaEnum.ATIVO)).thenReturn(List.of(
                 new Object[]{1L, "PETR4"}, new Object[]{2L, "PETR4"}));
-        when(cotacoes.consultaCotacao("PETR4")).thenReturn(
+        when(cotacoes.consultarCotacao("PETR4")).thenReturn(
                 new CotacaoDomain("PETR4", new BigDecimal("40"), Date.from(Instant.now()), "BRAPI"));
 
         notificador.verificar();
 
-        verify(cotacoes, times(1)).consultaCotacao("PETR4");
+        verify(cotacoes, times(1)).consultarCotacao("PETR4");
         verify(cotacoes, times(1)).registrar(eq("PETR4"), eq(new BigDecimal("40")), any(), eq("BRAPI"));
         verify(alertas).verificar(eq(1L), any(CotacaoDomain.class));
         verify(alertas).verificar(eq(2L), any(CotacaoDomain.class));
@@ -84,13 +85,13 @@ class NotificadorAlertasTest {
     void falhaDaBrapiNaoDisparaAlertaComCotacaoAntigaNemImpedeOutrosAtivos() {
         when(repository.buscarIdsETicketsPorStatus(StatusAlertaEnum.ATIVO)).thenReturn(List.of(
                 new Object[]{1L, "PETR4"}, new Object[]{2L, "PETR4"}, new Object[]{3L, "VALE3"}));
-        when(cotacoes.consultaCotacao("PETR4")).thenThrow(new IllegalStateException());
-        when(cotacoes.consultaCotacao("VALE3")).thenReturn(
+        when(cotacoes.consultarCotacao("PETR4")).thenThrow(new IllegalStateException());
+        when(cotacoes.consultarCotacao("VALE3")).thenReturn(
                 new CotacaoDomain("VALE3", new BigDecimal("60"), Date.from(Instant.now()), "BRAPI"));
 
         notificador.verificar();
 
-        verify(cotacoes, times(1)).consultaCotacao("PETR4");
+        verify(cotacoes, times(1)).consultarCotacao("PETR4");
         verify(alertas, never()).verificar(eq(1L), any());
         verify(alertas, never()).verificar(eq(2L), any());
         verify(alertas).verificar(eq(3L), any(CotacaoDomain.class));

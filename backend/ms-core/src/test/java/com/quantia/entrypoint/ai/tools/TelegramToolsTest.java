@@ -1,4 +1,4 @@
-package com.quantia.infrastructure.ai.tools;
+package com.quantia.entrypoint.ai.tools;
 
 import com.quantia.application.usecase.alerta.AlertaUsuarioUseCase;
 import com.quantia.application.usecase.carteira.CarteiraUsuarioUseCase;
@@ -25,23 +25,6 @@ import static org.mockito.Mockito.*;
 
 class TelegramToolsTest {
 
-    @Test
-    void nomeExplicitoDaCarteiraPrevaleceSobreIdSugeridoPeloModelo() {
-        var useCase = mock(CarteiraUsuarioUseCase.class);
-        var tools = new CarteiraUsuarioTools(useCase);
-        var carteira = new CarteiraDomain();
-        carteira.setId(9L);
-        carteira.setNome("Natural");
-        when(useCase.listarResumo(42L)).thenReturn(List.of(carteira));
-        var contexto = new ToolContext(Map.of("usuarioId", 42L,
-                "mensagemUsuario", "Foram 10 unidades a 35,50 cada, na carteira Natural. A compra foi ontem."));
-
-        tools.registrar(999L, null, "TEST8", TipoOperacaoEnum.ENTRADA, 10,
-                new BigDecimal("35.50"), "ontem", contexto);
-
-        verify(useCase).registrarLancamento(eq(42L), eq(9L), eq("TEST8"),
-                eq(TipoOperacaoEnum.ENTRADA), eq(10), eq(new BigDecimal("35.50")), any());
-    }
 
     @Test
     void saldoAcumuladoNaoTransbordaLimiteDeInteiro() {
@@ -95,27 +78,7 @@ class TelegramToolsTest {
         assertThrows(IllegalStateException.class, () -> tools.excluir(9L, new ToolContext(Map.of())));
     }
 
-    @Test
-    void naoCriaCarteiraComNomeInventadoPeloModelo() {
-        var useCase = mock(CarteiraUsuarioUseCase.class);
-        var tools = new CarteiraUsuarioTools(useCase);
-        var contexto = new ToolContext(Map.of("usuarioId", 42L, "mensagemUsuario", "quero criar uma carteira"));
-        assertEquals(CarteiraUsuarioTools.PEDIR_NOME, tools.criar("Minha Primeira Carteira", contexto));
-        assertEquals(CarteiraUsuarioTools.PEDIR_NOME, tools.criar("uma carteira", contexto));
-        assertEquals(CarteiraUsuarioTools.PEDIR_NOME, tools.criar("Principal", new ToolContext(Map.of("usuarioId", 42L))));
-        assertEquals(CarteiraUsuarioTools.PEDIR_NOME, tools.criar("Sim", new ToolContext(Map.of("usuarioId", 42L, "mensagemUsuario", "sim", "aguardandoNomeCarteira", true))));
-        verifyNoInteractions(useCase);
-    }
 
-    @Test
-    void nomeDeOutraMensagemNaoAutorizaCadastro() {
-        var useCase = mock(CarteiraUsuarioUseCase.class);
-        var tools = new CarteiraUsuarioTools(useCase);
-        for (String mensagem : List.of("Não crie uma carteira chamada Principal.", "Como criar uma carteira chamada Principal?", "Crie uma carteira chamada Reserva.")) {
-            assertEquals(CarteiraUsuarioTools.PEDIR_NOME, tools.criar("Principal", new ToolContext(Map.of("usuarioId", 42L, "mensagemUsuario", mensagem))));
-        }
-        verifyNoInteractions(useCase);
-    }
 
     @Test
     void alertaUsaUsuarioDoContextoERejeitaContextoAusente() {

@@ -1,12 +1,11 @@
 package com.quantia.infrastructure.config;
 
 import com.quantia.infrastructure.ai.FerramentaMonitorada;
-import com.quantia.infrastructure.ai.FerramentasDoChat;
 import com.quantia.infrastructure.ai.MemoriaTemporaria;
-import com.quantia.infrastructure.ai.tools.AlertaUsuarioTools;
-import com.quantia.infrastructure.ai.tools.AtivoMercadoTools;
-import com.quantia.infrastructure.ai.tools.CarteiraUsuarioTools;
-import com.quantia.infrastructure.ai.tools.CotacaoMercadoTools;
+import com.quantia.entrypoint.ai.tools.AlertaUsuarioTools;
+import com.quantia.entrypoint.ai.tools.AtivoMercadoTools;
+import com.quantia.entrypoint.ai.tools.CarteiraUsuarioTools;
+import com.quantia.entrypoint.ai.tools.CotacaoMercadoTools;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
@@ -20,7 +19,6 @@ import org.springframework.context.annotation.Configuration;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -66,18 +64,10 @@ public class AiConfiguration {
             """;
 
     @Bean
-    public FerramentasDoChat ferramentasDoChat(AtivoMercadoTools ativos, CarteiraUsuarioTools carteiras,
-                                               AlertaUsuarioTools alertas, CotacaoMercadoTools cotacoes) {
-        List<String> prioridade = List.of("listarMinhasCarteiras", "listarMeusAlertas",
-                "consultarMinhaCarteira", "consultarAtivoMercado", "consultarCotacao");
-
-        ToolCallback[] ferramentas = Arrays.stream(ToolCallbacks.from(ativos, carteiras, alertas, cotacoes))
-                .sorted(Comparator.comparingInt(ferramenta -> {
-                    int indice = prioridade.indexOf(ferramenta.getToolDefinition().name());
-                    return indice >= 0 ? indice : prioridade.size();
-                })).map(FerramentaMonitorada::new).toArray(ToolCallback[]::new);
-
-        return new FerramentasDoChat(ferramentas);
+    public List<ToolCallback> ferramentasDoChat(AtivoMercadoTools ativos, CarteiraUsuarioTools carteiras,
+                                                AlertaUsuarioTools alertas, CotacaoMercadoTools cotacoes) {
+        return Arrays.stream(ToolCallbacks.from(ativos, carteiras, alertas, cotacoes))
+                .map(ferramenta -> (ToolCallback) new FerramentaMonitorada(ferramenta)).toList();
     }
 
     @Bean

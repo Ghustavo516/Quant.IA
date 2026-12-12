@@ -1,4 +1,4 @@
-package com.quantia.infrastructure.tasks;
+package com.quantia.infrastructure.database.entities;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Table(name = "operacao_executada", uniqueConstraints = @UniqueConstraint(name = "uk_operacao_requisicao", columnNames = {"atualizacao", "chave"}))
-public class OperacaoExecutada {
+public class OperacaoExecutadaEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

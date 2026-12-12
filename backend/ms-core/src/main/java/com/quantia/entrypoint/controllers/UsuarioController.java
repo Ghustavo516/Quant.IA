@@ -1,7 +1,7 @@
 package com.quantia.entrypoint.controllers;
 
 import com.quantia.application.usecase.usuario.ConsultaUsuarioUseCase;
-import com.quantia.application.usecase.usuario.UsuarioUseCase;
+import com.quantia.application.usecase.usuario.UsuarioTelegramUseCase;
 import com.quantia.domain.model.UsuarioDomain;
 import com.quantia.entrypoint.controllers.mappers.UsuarioDtoMapper;
 import com.quantia.generated.api.UsuarioApi;
@@ -15,10 +15,10 @@ import org.springframework.web.bind.annotation.RestController;
 public class UsuarioController implements UsuarioApi {
 
     private final ConsultaUsuarioUseCase useCase;
-    private final UsuarioUseCase usuarios;
+    private final UsuarioTelegramUseCase usuarios;
     private final UsuarioDtoMapper mapper;
 
-    public UsuarioController(ConsultaUsuarioUseCase useCase, UsuarioUseCase usuarios, UsuarioDtoMapper mapper) {
+    public UsuarioController(ConsultaUsuarioUseCase useCase, UsuarioTelegramUseCase usuarios, UsuarioDtoMapper mapper) {
         this.useCase = useCase;
         this.usuarios = usuarios;
         this.mapper = mapper;

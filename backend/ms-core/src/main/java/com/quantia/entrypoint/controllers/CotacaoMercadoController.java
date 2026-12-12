@@ -1,6 +1,6 @@
 package com.quantia.entrypoint.controllers;
 
-import com.quantia.application.usecase.cotacao.CotacaoUseCase;
+import com.quantia.application.usecase.cotacao.CotacaoMercadoUseCase;
 import com.quantia.domain.model.CotacaoDomain;
 import com.quantia.entrypoint.controllers.mappers.MercadoDtoMapper;
 import com.quantia.generated.api.CotacaoApi;
@@ -17,10 +17,10 @@ import java.time.LocalDateTime;
 @ConditionalOnProperty(name="quantia.api.enabled", havingValue = "true")
 public class CotacaoMercadoController implements CotacaoApi {
 
-    private final CotacaoUseCase useCase;
+    private final CotacaoMercadoUseCase useCase;
     private final MercadoDtoMapper mapper;
 
-    public CotacaoMercadoController(CotacaoUseCase useCase, MercadoDtoMapper mapper) {
+    public CotacaoMercadoController(CotacaoMercadoUseCase useCase, MercadoDtoMapper mapper) {
         this.useCase = useCase;
         this.mapper = mapper;
     }

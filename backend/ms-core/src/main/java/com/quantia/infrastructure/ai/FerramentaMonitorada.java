@@ -42,10 +42,6 @@ public class FerramentaMonitorada implements ToolCallback {
                 throw exception;
             }
         }
-        String resultado = delegada.call(argumentos, contexto);
-        if (contexto != null && contexto.getContext().get("registroFerramentas") instanceof RegistroFerramentas registro) {
-            registro.registrar(getToolDefinition().name());
-        }
-        return resultado;
+        return delegada.call(argumentos, contexto);
     }
 }

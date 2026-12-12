@@ -1,10 +1,14 @@
-package com.quantia.infrastructure.tasks;
+package com.quantia.entrypoint.telegram;
 
 import com.quantia.application.port.input.ChatbotUseCase;
 import com.quantia.application.port.output.MessageSenderPort;
 import com.quantia.application.usecase.carteira.CarteiraUsuarioUseCase;
-import com.quantia.application.usecase.usuario.UsuarioUseCase;
-import com.quantia.entrypoint.telegram.TelegramCommandRouter;
+import com.quantia.application.usecase.usuario.UsuarioTelegramUseCase;
+import com.quantia.infrastructure.database.entities.TarefaTelegramEntity;
+import com.quantia.infrastructure.database.repository.OperacaoExecutadaRepository;
+import com.quantia.infrastructure.database.repository.TarefaTelegramRepository;
+import com.quantia.infrastructure.idempotency.ContextoExecucao;
+import com.quantia.infrastructure.idempotency.OperacoesIdempotentes;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,7 +48,7 @@ class FilaTelegramIntegrationTest {
     private CarteiraUsuarioUseCase carteiras;
 
     @Autowired
-    private UsuarioUseCase usuarios;
+    private UsuarioTelegramUseCase usuarios;
 
     private ChatbotUseCase chatbot;
 
@@ -142,7 +146,7 @@ class FilaTelegramIntegrationTest {
         verify(sender, timeout(3000)).sendMessage(10L, "feito");
         fila.encerrar();
         var tarefa = tarefas.findAll().getFirst();
-        assertEquals(TarefaTelegram.Estado.CONCLUIDA, tarefa.getEstado());
+        assertEquals(TarefaTelegramEntity.Estado.CONCLUIDA, tarefa.getEstado());
         assertFalse(tarefa.isEntregue());
         tarefa.setProximaTentativa(LocalDateTime.now().minusMinutes(1));
         tarefas.saveAndFlush(tarefa);

@@ -6,8 +6,8 @@ import com.pengrad.telegrambot.response.SendResponse;
 import com.quantia.application.port.output.BrapiPort;
 import com.quantia.application.usecase.alerta.AlertaUsuarioUseCase;
 import com.quantia.application.usecase.ativo.AtivoMercadoUseCase;
-import com.quantia.application.usecase.cotacao.CotacaoUseCase;
-import com.quantia.application.usecase.usuario.UsuarioUseCase;
+import com.quantia.application.usecase.cotacao.CotacaoMercadoUseCase;
+import com.quantia.application.usecase.usuario.UsuarioTelegramUseCase;
 import com.quantia.domain.enums.StatusAlertaEnum;
 import com.quantia.domain.enums.TipoCondicaoAlertaEnum;
 import com.quantia.domain.enums.TipoVariavelEnum;
@@ -64,13 +64,13 @@ class IntegracoesHabilitadasTest {
     private NotificacaoAlertaRepository notificacoes;
 
     @Autowired
-    private UsuarioUseCase vinculo;
+    private UsuarioTelegramUseCase vinculo;
 
     @Autowired
     private AtivoMercadoUseCase ativos;
 
     @Autowired
-    private CotacaoUseCase cotacoes;
+    private CotacaoMercadoUseCase cotacoes;
 
     @Autowired
     private AlertaUsuarioUseCase alertas;
@@ -102,7 +102,7 @@ class IntegracoesHabilitadasTest {
         when(respostaBrapi.getAtivo()).thenReturn("PETR4");
         when(respostaBrapi.getValorAtual()).thenReturn(new BigDecimal("40"));
         when(respostaBrapi.getData()).thenReturn(new Date());
-        when(brapi.consultaByAtivo("PETR4")).thenReturn(respostaBrapi);
+        when(brapi.consultarAtivo("PETR4")).thenReturn(respostaBrapi);
 
         notificador.verificar();
         notificador.verificar();
@@ -112,6 +112,6 @@ class IntegracoesHabilitadasTest {
 
         assertEquals(StatusAlertaEnum.DISPARADO, alertas.listar(usuarioId).getFirst().getStatus());
         verify(bot, times(1)).execute(any(SendMessage.class));
-        verify(brapi, times(1)).consultaByAtivo("PETR4");
+        verify(brapi, times(1)).consultarAtivo("PETR4");
     }
 }

@@ -20,9 +20,7 @@ public interface AtivoPosicaoRepository extends JpaRepository<AtivoPosicaoEntity
             where p.carteira.id = :carteiraId and p.carteira.idUsuario = :usuarioId
             group by p.id, a.codigo, a.nome, a.tipoVariavelEnum order by a.codigo
             """)
-    List<PosicaoSaldoDomain> consultarSaldos(
-            @Param("usuarioId") Long usuarioId,
-            @Param("carteiraId") Long carteiraId);
+    List<PosicaoSaldoDomain> consultarSaldos(@Param("usuarioId") Long usuarioId, @Param("carteiraId") Long carteiraId);
 
     Optional<AtivoPosicaoEntity> findByCarteiraIdAndAtivoMercadoId(Long carteiraId, Long ativoId);
 

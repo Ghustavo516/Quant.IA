@@ -4,7 +4,7 @@ import com.quantia.domain.model.UsuarioDomain;
 
 import java.util.Optional;
 
-public interface UsuarioUseCase {
+public interface UsuarioTelegramUseCase {
 
     UsuarioDomain obterOuCriar(Long telegramId, Long chatId);
 

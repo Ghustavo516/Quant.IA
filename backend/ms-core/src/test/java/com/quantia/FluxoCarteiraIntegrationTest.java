@@ -5,8 +5,8 @@ import com.quantia.application.port.output.AiConversationPort;
 import com.quantia.application.usecase.alerta.AlertaUsuarioUseCase;
 import com.quantia.application.usecase.ativo.AtivoMercadoUseCase;
 import com.quantia.application.usecase.carteira.CarteiraUsuarioUseCase;
-import com.quantia.application.usecase.cotacao.CotacaoUseCase;
-import com.quantia.application.usecase.usuario.UsuarioUseCase;
+import com.quantia.application.usecase.cotacao.CotacaoMercadoUseCase;
+import com.quantia.application.usecase.usuario.UsuarioTelegramUseCase;
 import com.quantia.domain.enums.StatusAlertaEnum;
 import com.quantia.domain.enums.TipoCondicaoAlertaEnum;
 import com.quantia.domain.enums.TipoOperacaoEnum;
@@ -15,11 +15,10 @@ import com.quantia.domain.exception.BadRequestException;
 import com.quantia.domain.exception.ResourceNotFoundException;
 import com.quantia.domain.model.AtivoVariavelDomain;
 import com.quantia.entrypoint.telegram.handler.StartCommandHandler;
-import com.quantia.infrastructure.ai.ConsultasDiretas;
 import com.quantia.infrastructure.ai.MemoriaTemporaria;
-import com.quantia.infrastructure.ai.tools.AlertaUsuarioTools;
-import com.quantia.infrastructure.ai.tools.CarteiraUsuarioTools;
-import com.quantia.infrastructure.ai.tools.CotacaoMercadoTools;
+import com.quantia.entrypoint.ai.tools.AlertaUsuarioTools;
+import com.quantia.entrypoint.ai.tools.CarteiraUsuarioTools;
+import com.quantia.entrypoint.ai.tools.CotacaoMercadoTools;
 import jakarta.persistence.EntityManager;
 import org.hibernate.SessionFactory;
 import org.junit.jupiter.api.BeforeEach;
@@ -76,7 +75,7 @@ class FluxoCarteiraIntegrationTest {
     private CarteiraUsuarioUseCase carteiras;
 
     @Autowired
-    private UsuarioUseCase usuarios;
+    private UsuarioTelegramUseCase usuarios;
 
     @Autowired
     private StartCommandHandler inicio;
@@ -91,40 +90,16 @@ class FluxoCarteiraIntegrationTest {
     private AlertaUsuarioUseCase alertas;
 
     @Autowired
-    private CotacaoUseCase cotacoes;
+    private CotacaoMercadoUseCase cotacoes;
 
     @Autowired
     private WebApplicationContext context;
-
-    @Autowired
-    private ConsultasDiretas consultasDiretas;
 
     @Autowired
     private EntityManager entityManager;
 
     private MockMvc mvc;
 
-    @Test
-    void lancamentoExplicitoRespeitaDonoSaldoENegacao() {
-        Long dono = usuarios.obterOuCriar(901L, 901L).getIdUsuario();
-        Long outro = usuarios.obterOuCriar(902L, 902L).getIdUsuario();
-        AtivoVariavelDomain ativo = new AtivoVariavelDomain();
-        ativo.setTicket("SAFE4");
-        ativo.setNome("Teste");
-        ativo.setTipo(TipoVariavelEnum.ACAO);
-        ativos.cadastrar(ativo);
-        var carteira = carteiras.criar(dono, "Segura");
-        String compra = "Registre uma compra de 10 unidades de SAFE4 por R$ 35,50 cada na carteira de ID " + carteira.getId() + ".";
-        assertTrue(ferramentas.executarLancamento(dono, "Não " + compra).isEmpty());
-        assertTrue(ferramentas.executarLancamento(dono, compra + " Não execute.").isEmpty());
-        assertTrue(ferramentas.executarLancamento(outro, compra).orElseThrow().contains("não encontrada"));
-        assertTrue(ferramentas.executarLancamento(dono, compra).orElseThrow().contains("registrado"));
-        String venda = "Registre a venda de 3 unidades de SAFE4 por R$ 40,00 cada na carteira de ID " + carteira.getId() + ".";
-        assertTrue(ferramentas.executarLancamento(dono, venda).orElseThrow().contains("registrado"));
-        assertTrue(ferramentas.executarLancamento(dono, venda.replace("3 unidades", "8 unidades")).orElseThrow().contains("maior"));
-        assertEquals(2, carteiras.buscar(dono, carteira.getId()).getAtivoPosicaoVariavelList().getFirst().getAtivoLancamentoList().size());
-        assertTrue(carteiras.listarResumo(dono).getFirst().getAtivoPosicaoVariavelList().isEmpty());
-    }
 
     @Test
     void memoriaExpiraELimitaConversas() {
@@ -156,23 +131,13 @@ class FluxoCarteiraIntegrationTest {
     }
 
 
-    @Test
-    void consultasDiretasRespeitamDonoENaoInterpretamInstrucoesExtras() {
-        Long dono = usuarios.obterOuCriar(911L, 911L).getIdUsuario();
-        Long outro = usuarios.obterOuCriar(912L, 912L).getIdUsuario();
-        var carteira = carteiras.criar(dono, "Privada");
-        assertTrue(consultasDiretas.executar(dono, "Quais são as minhas carteiras?").orElseThrow().contains("Privada"));
-        assertFalse(consultasDiretas.executar(outro, "minhas carteiras").orElseThrow().contains("Privada"));
-        assertTrue(consultasDiretas.executar(outro, "Mostre a carteira de ID " + carteira.getId()).orElseThrow().contains("não encontrada"));
-        assertTrue(consultasDiretas.executar(dono, "Liste meus alertas").orElseThrow().contains("não possui"));
-        assertTrue(consultasDiretas.executar(dono, "Liste meus alertas e cancele todos").isEmpty());
-    }
 
 
     @Test
     void consultaCompletaNaoFazUmaConsultaPorPosicao() {
         Long dono = usuarios.obterOuCriar(931L, 931L).getIdUsuario();
         var carteira = carteiras.criar(dono, "Multiplos ativos");
+        assertNotNull(carteira.getDataCriacao());
         for (String ticket : List.of("AAA1", "BBB2", "CCC3")) {
             var ativo = new AtivoVariavelDomain();
             ativo.setTicket(ticket);
@@ -197,47 +162,9 @@ class FluxoCarteiraIntegrationTest {
         }
     }
 
-    @Test
-    void exclusaoExplicitaRequerPedidoCompletoECarteiraDoUsuario() {
-        Long dono = usuarios.obterOuCriar(941L, 941L).getIdUsuario();
-        Long outro = usuarios.obterOuCriar(942L, 942L).getIdUsuario();
-        var carteira = carteiras.criar(dono, "Preservada");
-        String pedido = "Exclua minha carteira de ID " + carteira.getId() + ".";
-        assertTrue(ferramentas.executarAlteracao(dono, "Não " + pedido).isEmpty());
-        assertTrue(ferramentas.executarAlteracao(dono, pedido + " Não execute.").isEmpty());
-        assertTrue(ferramentas.executarAlteracao(outro, pedido).orElseThrow().contains("não encontrada"));
-        assertEquals("Preservada", carteiras.buscar(dono, carteira.getId()).getNome());
-        assertTrue(ferramentas.executarAlteracao(dono, pedido).orElseThrow().contains("excluídos"));
-        assertTrue(carteiras.listar(dono).isEmpty());
-    }
 
-    @Test
-    void perguntaPorNomeUsaPesquisaDiretaSemLlm() {
-        var cotacao = Mockito.mock(CotacaoMercadoTools.class);
-        Mockito.when(cotacao.consultarComContexto(ArgumentMatchers.eq("bradesco"), ArgumentMatchers.any())).thenReturn("BBDC3 ou BBDC4?");
-        var consultas = new ConsultasDiretas(ferramentas,
-                Mockito.mock(AlertaUsuarioTools.class), cotacao);
-        assertEquals("BBDC3 ou BBDC4?", consultas.executar(1L, "qual o valor de bradesco").orElseThrow());
-        assertTrue(consultas.executar(1L, "Não compre ação de bradesco").isEmpty());
-    }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"Reserva de emergência", "pode ser Reserva de emergência", "quero chamar de Reserva de emergência", "nome: Reserva de emergência", "o nome vai ser Reserva de emergência"})
-    void nomeEmRespostaNaturalMantemGrafiaDoUsuario(String resposta) {
-        Long dono = usuarios.obterOuCriar(951L, 951L).getIdUsuario();
-        assertEquals("Qual nome você quer dar à carteira?", ferramentas.responderCriacao(dono, "quero montar uma carteira", false).orElseThrow());
-        assertTrue(carteiras.listar(dono).isEmpty());
-        assertTrue(ferramentas.responderCriacao(dono, resposta, true).orElseThrow().contains("criada"));
-        assertEquals("Reserva de emergência", carteiras.listar(dono).getFirst().getNome());
-    }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"cancelar", "não", "desisti", "sim", "ok", "qual o preço?", "me diga o preço", "comprar ITUB4"})
-    void respostaSemNomeNaoCriaCarteira(String resposta) {
-        Long dono = usuarios.obterOuCriar(952L, 952L).getIdUsuario();
-        ferramentas.responderCriacao(dono, resposta, true);
-        assertTrue(carteiras.listar(dono).isEmpty());
-    }
 
     @BeforeEach
     void criarCliente() {

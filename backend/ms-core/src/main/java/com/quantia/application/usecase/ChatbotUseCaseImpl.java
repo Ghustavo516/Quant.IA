@@ -2,7 +2,7 @@ package com.quantia.application.usecase;
 
 import com.quantia.application.port.input.ChatbotUseCase;
 import com.quantia.application.port.output.AiConversationPort;
-import com.quantia.application.usecase.usuario.UsuarioUseCase;
+import com.quantia.application.usecase.usuario.UsuarioTelegramUseCase;
 import org.springframework.stereotype.Service;
 
 import java.util.Locale;
@@ -14,9 +14,9 @@ import java.util.Set;
 public class ChatbotUseCaseImpl implements ChatbotUseCase {
 
     private final AiConversationPort aiConversationPort;
-    private final UsuarioUseCase usuarioTelegram;
+    private final UsuarioTelegramUseCase usuarioTelegram;
 
-    public ChatbotUseCaseImpl(AiConversationPort aiConversationPort, UsuarioUseCase usuarioTelegram) {
+    public ChatbotUseCaseImpl(AiConversationPort aiConversationPort, UsuarioTelegramUseCase usuarioTelegram) {
         this.aiConversationPort = aiConversationPort;
         this.usuarioTelegram = usuarioTelegram;
     }

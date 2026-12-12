@@ -1,6 +1,5 @@
 package com.quantia.infrastructure.client.brapi;
 
-import com.quantia.application.usecase.brapi.implementation.BrapiConsultaAtivoUseCaseImpl;
 import com.quantia.domain.model.BrapiAtivoDomain;
 import com.quantia.domain.model.BrapiDomain;
 import org.junit.jupiter.api.Test;
@@ -54,7 +53,7 @@ class BrapiClientTest {
                         """, MediaType.APPLICATION_JSON));
 
         BrapiClient client = new BrapiClient(builder, "https://brapi.test", "token", Mappers.getMapper(BrapiMapper.class));
-        BrapiDomain resultado = new BrapiConsultaAtivoUseCaseImpl(client).consulta("PETR4");
+        BrapiDomain resultado = client.consultarAtivo("PETR4");
 
         BrapiAtivoDomain ativo = new BrapiAtivoDomain("PETR4", "Petrobras", "Petroleo Brasileiro", "BRL",
                 new BigDecimal("35.50"), new BigDecimal("36.00"), new BigDecimal("35.00"), "35 - 36",

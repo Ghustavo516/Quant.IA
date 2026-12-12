@@ -1,4 +1,4 @@
-package com.quantia.infrastructure.ai.tools;
+package com.quantia.entrypoint.ai.tools;
 
 import org.springframework.ai.tool.execution.ToolCallResultConverter;
 

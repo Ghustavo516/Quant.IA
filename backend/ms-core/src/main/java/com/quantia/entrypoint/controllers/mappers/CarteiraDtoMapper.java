@@ -18,6 +18,7 @@ import java.util.List;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface CarteiraDtoMapper extends DataDtoMapper {
+
     @Mapping(target = "posicoes", source = "ativoPosicaoVariavelList")
     CarteiraResponseDto toResponse(CarteiraDomain carteira);
 
@@ -35,8 +36,10 @@ public interface CarteiraDtoMapper extends DataDtoMapper {
 
     @IterableMapping(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT)
     List<CarteiraResponseDto> toCarteiras(List<CarteiraDomain> carteiras);
+
     @IterableMapping(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT)
     List<PosicaoResponseDto> toPosicoes(List<AtivoPosicaoVariavelDomain> posicoes);
+
     @IterableMapping(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT)
     List<LancamentoResponseDto> toLancamentos(List<AtivoLancamentoVariavelDomain> lancamentos);
 }

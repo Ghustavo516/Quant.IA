@@ -5,9 +5,9 @@ import com.quantia.domain.model.CotacaoDomain;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-public interface CotacaoUseCase {
+public interface CotacaoMercadoUseCase {
 
-    CotacaoDomain consultaCotacao(String ticket);
+    CotacaoDomain consultarCotacao(String ticket);
 
     CotacaoDomain consultarUltima(String ticket);
 

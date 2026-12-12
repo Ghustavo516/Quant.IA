@@ -10,7 +10,6 @@ public class PingController implements PingApi {
 
     @Override
     public ResponseEntity<String> ping() {
-
         return ResponseEntity.ok("ok");
     }
 }

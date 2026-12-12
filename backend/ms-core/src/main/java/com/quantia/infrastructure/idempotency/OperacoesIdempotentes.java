@@ -1,5 +1,7 @@
-package com.quantia.infrastructure.tasks;
+package com.quantia.infrastructure.idempotency;
 
+import com.quantia.infrastructure.database.entities.OperacaoExecutadaEntity;
+import com.quantia.infrastructure.database.repository.OperacaoExecutadaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -33,9 +35,9 @@ public class OperacoesIdempotentes {
         }
         String digest = digest(chave);
         return transaction.execute(status -> repository.findByAtualizacaoAndChave(atualizacao, digest)
-                .map(OperacaoExecutada::getResposta).orElseGet(() -> {
+                .map(OperacaoExecutadaEntity::getResposta).orElseGet(() -> {
                     String resposta = operacao.get();
-                    var registro = new OperacaoExecutada();
+                    var registro = new OperacaoExecutadaEntity();
                     registro.setAtualizacao(atualizacao);
                     registro.setChave(digest);
                     registro.setResposta(resposta);
@@ -46,7 +48,7 @@ public class OperacoesIdempotentes {
     }
 
     public List<String> resultados(String atualizacao) {
-        return repository.findByAtualizacaoOrderByIdAsc(atualizacao).stream().map(OperacaoExecutada::getResposta).toList();
+        return repository.findByAtualizacaoOrderByIdAsc(atualizacao).stream().map(OperacaoExecutadaEntity::getResposta).toList();
     }
 
     private String digest(String valor) {

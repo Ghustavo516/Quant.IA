@@ -1,4 +1,4 @@
-package com.quantia.infrastructure.tasks;
+package com.quantia.infrastructure.database.entities;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Table(name = "tarefa_telegram", indexes = @Index(name = "idx_tarefa_pendente", columnList = "estado,rapida,id"))
-public class TarefaTelegram {
+public class TarefaTelegramEntity {
     public enum Estado {PENDENTE, EXECUTANDO, CONCLUIDA}
 
     @Id

@@ -1,7 +1,7 @@
 package com.quantia.application.usecase.usuario.implementation;
 
 import com.quantia.application.gateway.UsuarioGateway;
-import com.quantia.application.usecase.usuario.UsuarioUseCase;
+import com.quantia.application.usecase.usuario.UsuarioTelegramUseCase;
 import com.quantia.domain.exception.BadRequestException;
 import com.quantia.domain.exception.ResourceNotFoundException;
 import com.quantia.domain.model.UsuarioDomain;
@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 @Service
-public class UsuarioTelegramUseCaseImpl implements UsuarioUseCase {
+public class UsuarioTelegramUseCaseImpl implements UsuarioTelegramUseCase {
 
     private final UsuarioGateway gateway;
 

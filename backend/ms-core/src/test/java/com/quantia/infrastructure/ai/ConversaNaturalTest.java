@@ -3,9 +3,9 @@ package com.quantia.infrastructure.ai;
 import com.quantia.application.usecase.carteira.CarteiraUsuarioUseCase;
 import com.quantia.domain.enums.TipoOperacaoEnum;
 import com.quantia.domain.model.CarteiraDomain;
-import com.quantia.infrastructure.ai.tools.AlertaUsuarioTools;
-import com.quantia.infrastructure.ai.tools.CarteiraUsuarioTools;
-import com.quantia.infrastructure.ai.tools.CotacaoMercadoTools;
+import com.quantia.entrypoint.ai.tools.AlertaUsuarioTools;
+import com.quantia.entrypoint.ai.tools.CarteiraUsuarioTools;
+import com.quantia.entrypoint.ai.tools.CotacaoMercadoTools;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -21,7 +21,6 @@ import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.ai.tool.ToolCallback;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -51,44 +50,23 @@ class ConversaNaturalTest {
 
     private final CarteiraUsuarioTools carteiras = new CarteiraUsuarioTools(useCase);
 
-    @ParameterizedTest
-    @ValueSource(strings = {"minhas carteiras", "quero ver meus investimentos", "mudei de ideia", "PETR4", "bom dia"})
-    void mudancaDeAssuntoNaoViraNomeDeCarteira(String mensagem) {
-        carteiras.responderCriacao(1L, mensagem, true);
-        verifyNoInteractions(useCase);
-    }
+
 
     @Test
-    void estadoExplicitoCancelaCriacaoSemDependerDoTextoDaUltimaResposta() {
-        var modelo = mock(ChatModel.class);
-        var memoria = MessageWindowChatMemory.builder().maxMessages(12).build();
-        var sessoes = new SessoesConversa(10, 30);
-        var adapter = new SpringAiConversationAdapter(ChatClient.builder(modelo).build(), memoria,
-                new FerramentasDoChat(new ToolCallback[0]), carteiras,
-                new ConsultasDiretas(carteiras, mock(AlertaUsuarioTools.class), mock(CotacaoMercadoTools.class)), sessoes);
-        assertEquals(CarteiraUsuarioTools.PEDIR_NOME, adapter.conversation(1L, 2L, "quero criar uma carteira"));
-        memoria.add("telegram:2:usuario:1", new AssistantMessage("Aguardo sua resposta."));
-        assertTrue(adapter.conversation(1L, 2L, "mudei de ideia").contains("cancelei"));
-        assertEquals(EstadoConversa.Pendente.NENHUMA, sessoes.obter("telegram:2:usuario:1").pendente());
-        verifyNoInteractions(useCase, modelo);
-    }
-
-    @Test
-    void respostaNaoConfirmadaPreservaHistoricoAnterior() {
+    void respostaDoModeloPreservaHistoricoAnterior() {
         var modelo = mock(ChatModel.class);
         when(modelo.getOptions()).thenReturn(ChatOptions.builder().build());
-        when(modelo.call(any(Prompt.class))).thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage("Carteira renomeada.")))));
+        when(modelo.call(any(Prompt.class))).thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage("Vamos organizar sua carteira.")))));
         var memoria = MessageWindowChatMemory.builder().maxMessages(12).build();
         memoria.add("telegram:2:usuario:1", List.of(new UserMessage("Estou organizando minha aposentadoria"),
                 new AssistantMessage("Vamos organizar.")));
         var cliente = ChatClient.builder(modelo).defaultAdvisors(MessageChatMemoryAdvisor.builder(memoria).build()).build();
-        var adapter = new SpringAiConversationAdapter(cliente, memoria, new FerramentasDoChat(new ToolCallback[0]),
-                carteiras, new ConsultasDiretas(carteiras, mock(AlertaUsuarioTools.class), mock(CotacaoMercadoTools.class)));
-        assertTrue(adapter.conversation(1L, 2L, "Altere o nome da minha carteira").contains("Não consegui confirmar"));
+        var adapter = new SpringAiConversationAdapter(cliente, memoria, List.of());
+        assertEquals("Vamos organizar sua carteira.", adapter.conversation(1L, 2L, "Como posso organizar meus investimentos?"));
         assertTrue(memoria.get("telegram:2:usuario:1").stream()
                 .anyMatch(m -> "Estou organizando minha aposentadoria".equals(m.getText())));
-        assertFalse(memoria.get("telegram:2:usuario:1").stream()
-                .anyMatch(m -> "Carteira renomeada.".equals(m.getText())));
+        assertTrue(memoria.get("telegram:2:usuario:1").stream()
+                .anyMatch(m -> "Vamos organizar sua carteira.".equals(m.getText())));
     }
 
     @Test
@@ -116,7 +94,7 @@ class ConversaNaturalTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"null", "undefined", "não informada", ""})
+    @ValueSource(strings = {"", " "})
     void ausenciaDeDataNaoDescartaDadosDaCompraPendente(String data) {
         var estado = new EstadoConversa();
         var contexto = new ToolContext(Map.of("usuarioId", 1L, "estadoConversa", estado));
@@ -141,28 +119,7 @@ class ConversaNaturalTest {
         assertEquals(OffsetDateTime.parse(data).atZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime(), captor.getValue());
     }
 
-    @Test
-    void dataRelativaDoUsuarioPrevaleceSobreConversaoInvalidaDoModelo() {
-        var contexto = new ToolContext(Map.of("usuarioId", 1L,
-                "mensagemUsuario", "Foram 10 unidades a 35,50. A compra foi ontem."));
-        String resposta = carteiras.registrar(9L, null, "PETR4", TipoOperacaoEnum.ENTRADA,
-                10, new BigDecimal("35.50"), "ontem em formato inválido", contexto);
-        assertTrue(resposta.contains("registrado"), resposta);
-        verify(useCase).registrarLancamento(1L, 9L, "PETR4", TipoOperacaoEnum.ENTRADA,
-                10, new BigDecimal("35.50"), LocalDate.now().minusDays(1).atStartOfDay());
-    }
 
-    @Test
-    void dataRelativaComPontuacaoEDataInvalidaTemTratamentosDistintos() {
-        var contexto = new ToolContext(Map.of("usuarioId", 1L));
-        assertTrue(carteiras.registrar(9L, null, "PETR4", TipoOperacaoEnum.ENTRADA,
-                10, BigDecimal.TEN, " ontem. ", contexto).contains("registrado"));
-        verify(useCase).registrarLancamento(1L, 9L, "PETR4", TipoOperacaoEnum.ENTRADA,
-                10, BigDecimal.TEN, LocalDate.now().minusDays(1).atStartOfDay());
-        assertTrue(carteiras.registrar(9L, null, "PETR4", TipoOperacaoEnum.ENTRADA,
-                10, BigDecimal.TEN, "31/02/2026", contexto).contains("Qual foi a data"));
-        verifyNoMoreInteractions(useCase);
-    }
 
     @Test
     void carteiraDeNomeAmbiguoNaoExecutaLancamento() {

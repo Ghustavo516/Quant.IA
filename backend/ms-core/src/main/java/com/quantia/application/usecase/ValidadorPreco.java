@@ -2,9 +2,9 @@ package com.quantia.application.usecase;
 
 import java.math.BigDecimal;
 
-public final class PrecoValidator {
+public final class ValidadorPreco {
 
-    private PrecoValidator() {
+    private ValidadorPreco() {
     }
 
     public static boolean valido(BigDecimal preco, int casasDecimais, int digitosInteiros) {
