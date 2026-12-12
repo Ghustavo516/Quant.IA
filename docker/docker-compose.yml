@@ -1,92 +1,81 @@
-x-logging: &logging
-  driver: json-file
-  options:
-    max-size: "10m"
-    max-file: "3"
-
 services:
   mysql:
     image: mysql:8.4
     command: ["--innodb-buffer-pool-size=256M", "--max-connections=30", "--skip-name-resolve"]
-    mem_limit: ${MYSQL_MEMORY_LIMIT:-1g}
-    cpus: ${MYSQL_CPUS:-1.0}
-    restart: unless-stopped
-    logging: *logging
     environment:
       MYSQL_DATABASE: quantia
-      MYSQL_USER: ${DB_USERNAME:-quantia}
-      MYSQL_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no arquivo .env}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Defina MYSQL_ROOT_PASSWORD no arquivo .env}
+      MYSQL_USER: "${DB_USERNAME:-quantia}"
+      MYSQL_PASSWORD: "${DB_PASSWORD:?Defina DB_PASSWORD no arquivo .env}"
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:?Defina MYSQL_ROOT_PASSWORD no arquivo .env}"
     volumes:
       - mysql_data:/var/lib/mysql
     ports:
       - "127.0.0.1:3306:3306"
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      test: ["CMD-SHELL", "mysql --host=127.0.0.1 --user=\"$$MYSQL_USER\" --password=\"$$MYSQL_PASSWORD\" --database=\"$$MYSQL_DATABASE\" --execute=\"SELECT 1\" > /dev/null"]
       interval: 10s
       timeout: 5s
       retries: 15
       start_period: 30s
 
   ollama:
-    image: ${OLLAMA_IMAGE:-ollama/ollama@sha256:b2f0122c476bc9fe7ce679d8bb4bd555351e25e2554eefb156f61cb0a89cf429}
-    mem_limit: ${OLLAMA_MEMORY_LIMIT:-6g}
-    cpus: ${OLLAMA_CPUS:-4.0}
-    restart: unless-stopped
-    logging: *logging
+    image: "${OLLAMA_IMAGE:-ollama/ollama@sha256:b2f0122c476bc9fe7ce679d8bb4bd555351e25e2554eefb156f61cb0a89cf429}"
+    mem_limit: "${OLLAMA_MEMORY_LIMIT:-6g}"
+    cpus: "${OLLAMA_CPUS:-4.0}"
     environment:
       OLLAMA_FLASH_ATTENTION: "1"
-      OLLAMA_KV_CACHE_TYPE: ${OLLAMA_KV_CACHE_TYPE:-q8_0}
+      OLLAMA_KV_CACHE_TYPE: "${OLLAMA_KV_CACHE_TYPE:-q8_0}"
       OLLAMA_NUM_PARALLEL: "1"
       OLLAMA_MAX_LOADED_MODELS: "1"
       OLLAMA_MAX_QUEUE: "8"
-      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-15m}
-    ports:
-      - "127.0.0.1:11434:11434"
+      OLLAMA_KEEP_ALIVE: "${OLLAMA_KEEP_ALIVE:-15m}"
     volumes:
       - ollama_data:/root/.ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+
   core:
-    mem_limit: ${CORE_MEMORY_LIMIT:-1g}
-    cpus: ${CORE_CPUS:-2.0}
-    build:
-      context: ../backend/ms-core
-    restart: unless-stopped
-    logging: *logging
+    build: ../backend/ms-core
     depends_on:
       mysql:
         condition: service_healthy
       ollama:
-        condition: service_started
+        condition: service_healthy
     environment:
-      TZ: ${QUANTIA_TIME_ZONE:-America/Sao_Paulo}
-      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=65 -XX:ActiveProcessorCount=2"
-      DB_HOST: jdbc:mysql://mysql:3306/quantia
-      DB_USERNAME: ${DB_USERNAME:-quantia}
-      DB_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no arquivo .env}
-      TELEGRAM_ENABLED: ${TELEGRAM_ENABLED:-false}
-      TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:-}
-      BRAPI_TOKEN: ${BRAPI_TOKEN:-}
-      OLLAMA_URL: http://ollama:11434
-      LLM_MODEL: ${LLM_MODEL:-qwen3:4b-instruct-2507-q4_K_M}
-      IA_MAX_CONVERSAS: ${IA_MAX_CONVERSAS:-200}
-      IA_MEMORIA_TTL_MINUTOS: ${IA_MEMORIA_TTL_MINUTOS:-30}
-      LLM_NUM_PREDICT: ${LLM_NUM_PREDICT:-256}
-      LLM_NUM_THREAD: ${LLM_NUM_THREAD:-4}
-      IA_MAX_MENSAGENS: ${IA_MAX_MENSAGENS:-12}
-      IA_MAX_CARACTERES: ${IA_MAX_CARACTERES:-8000}
-      QUANTIA_API_ENABLED: ${QUANTIA_API_ENABLED:-false}
-      QUANTIA_API_TOKEN: ${QUANTIA_API_TOKEN:-}
-      QUANTIA_API_TELEGRAM_USER_ID: ${QUANTIA_API_TELEGRAM_USER_ID:-0}
-      TELEGRAM_QUEUE_CAPACITY: ${TELEGRAM_QUEUE_CAPACITY:-100}
-      TELEGRAM_RECOVERY_INTERVAL_MS: ${TELEGRAM_RECOVERY_INTERVAL_MS:-5000}
-      NOTIFICACOES_INTERVALO_MS: ${NOTIFICACOES_INTERVALO_MS:-5000}
-      NOTIFICACOES_MAX_TENTATIVAS: ${NOTIFICACOES_MAX_TENTATIVAS:-5}
-      COTACOES_RETENCAO_DIAS: ${COTACOES_RETENCAO_DIAS:-0}
-      ALERTAS_BACKOFF_MAX_SEGUNDOS: ${ALERTAS_BACKOFF_MAX_SEGUNDOS:-900}
-      DB_DDL_AUTO: ${DB_DDL_AUTO:-update}
-      DB_POOL_MAX: ${DB_POOL_MAX:-5}
-      LLM_NUM_CTX: ${LLM_NUM_CTX:-4096}
-      HTTP_READ_TIMEOUT: ${HTTP_READ_TIMEOUT:-60s}
+      TZ: "${QUANTIA_TIME_ZONE:-America/Sao_Paulo}"
+      JAVA_TOOL_OPTIONS: "${CORE_JAVA_TOOL_OPTIONS:--XX:MaxRAMPercentage=65}"
+      SERVER_ADDRESS: "0.0.0.0"
+      DB_HOST: "jdbc:mysql://mysql:3306/quantia"
+      DB_USERNAME: "${DB_USERNAME:-quantia}"
+      DB_PASSWORD: "${DB_PASSWORD:?Defina DB_PASSWORD no arquivo .env}"
+      DB_DDL_AUTO: "${DB_DDL_AUTO:-update}"
+      DB_POOL_MAX: "${DB_POOL_MAX:-5}"
+      OLLAMA_URL: "http://ollama:11434"
+      LLM_MODEL: "${LLM_MODEL:-qwen3:4b-instruct-2507-q4_K_M}"
+      LLM_NUM_CTX: "${LLM_NUM_CTX:-4096}"
+      LLM_NUM_PREDICT: "${LLM_NUM_PREDICT:-256}"
+      LLM_NUM_THREAD: "${LLM_NUM_THREAD:-4}"
+      IA_MAX_CONVERSAS: "${IA_MAX_CONVERSAS:-200}"
+      IA_MEMORIA_TTL_MINUTOS: "${IA_MEMORIA_TTL_MINUTOS:-30}"
+      IA_MAX_MENSAGENS: "${IA_MAX_MENSAGENS:-12}"
+      IA_MAX_CARACTERES: "${IA_MAX_CARACTERES:-8000}"
+      TELEGRAM_ENABLED: "${TELEGRAM_ENABLED:-false}"
+      TELEGRAM_TOKEN: "${TELEGRAM_TOKEN:-}"
+      TELEGRAM_QUEUE_CAPACITY: "${TELEGRAM_QUEUE_CAPACITY:-100}"
+      TELEGRAM_RECOVERY_INTERVAL_MS: "${TELEGRAM_RECOVERY_INTERVAL_MS:-5000}"
+      QUANTIA_API_ENABLED: "${QUANTIA_API_ENABLED:-true}"
+      BRAPI_TOKEN: "${BRAPI_TOKEN:-}"
+      NOTIFICACOES_INTERVALO_MS: "${NOTIFICACOES_INTERVALO_MS:-5000}"
+      NOTIFICACOES_MAX_TENTATIVAS: "${NOTIFICACOES_MAX_TENTATIVAS:-5}"
+      COTACOES_RETENCAO_DIAS: "${COTACOES_RETENCAO_DIAS:-0}"
+      ALERTAS_BACKOFF_MAX_SEGUNDOS: "${ALERTAS_BACKOFF_MAX_SEGUNDOS:-900}"
+      HTTP_READ_TIMEOUT: "${HTTP_READ_TIMEOUT:-60s}"
     ports:
       - "127.0.0.1:8080:8080"
 

@@ -8,18 +8,62 @@ import com.quantia.infrastructure.database.repository.AlertaUsuarioRepository;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 class NotificadorAlertasTest {
     private final AlertaUsuarioRepository repository = mock(AlertaUsuarioRepository.class);
+
     private final AlertaNotificacaoUseCase alertas = mock(AlertaNotificacaoUseCase.class);
+
     private final CotacaoUseCase cotacoes = mock(CotacaoUseCase.class);
+
     private final NotificadorAlertas notificador = new NotificadorAlertas(repository, alertas, cotacoes, true);
+
+    @Test
+    void falhaRepetidaAguardaAntesDeConsultarNovamente() {
+        var instante = new AtomicReference<>(Instant.parse("2026-01-01T00:00:00Z"));
+        var clock = new Clock() {
+            public ZoneId getZone() {
+                return ZoneOffset.UTC;
+            }
+
+            public Clock withZone(ZoneId zona) {
+                return this;
+            }
+
+            public Instant instant() {
+                return instante.get();
+            }
+        };
+        var comEspera = new NotificadorAlertas(repository, alertas, cotacoes, true, 900, clock);
+        when(repository.buscarIdsETicketsPorStatus(StatusAlertaEnum.ATIVO))
+                .thenReturn(Collections.singletonList(new Object[]{1L, "PETR4"}));
+        when(cotacoes.consultaCotacao("PETR4")).thenThrow(new IllegalStateException());
+        comEspera.verificar();
+        comEspera.verificar();
+        verify(cotacoes, times(1)).consultaCotacao("PETR4");
+        instante.set(instante.get().plusSeconds(61));
+        comEspera.verificar();
+        verify(cotacoes, times(2)).consultaCotacao("PETR4");
+        instante.set(instante.get().plusSeconds(61));
+        comEspera.verificar();
+        verify(cotacoes, times(2)).consultaCotacao("PETR4");
+    }
 
     @Test
     void coletaUmaVezPorAtivoEVerificaTodosOsAlertas() {

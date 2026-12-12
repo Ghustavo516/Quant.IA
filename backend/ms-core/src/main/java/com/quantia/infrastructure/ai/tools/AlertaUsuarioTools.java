@@ -32,8 +32,7 @@ public class AlertaUsuarioTools {
         this.useCase = useCase;
     }
 
-    @Tool(name = "listarMeusAlertas",
-            returnDirect = false, resultConverter = RespostaTextoConverter.class,
+    @Tool(name = "listarMeusAlertas", returnDirect = false, resultConverter = RespostaTextoConverter.class,
             description = "Lista os alertas de preço do usuário atual.")
     public String listar(ToolContext context) {
         var alertas = useCase.listar(usuarioId(context));
@@ -46,8 +45,7 @@ public class AlertaUsuarioTools {
                 .collect(Collectors.joining("\n"));
     }
 
-    @Tool(name = "criarAlertaPreco",
-            returnDirect = true, resultConverter = RespostaTextoConverter.class,
+    @Tool(name = "criarAlertaPreco", returnDirect = true, resultConverter = RespostaTextoConverter.class,
             description = "Cria um alerta quando o usuário solicitar e informar ativo, condição e preço alvo.")
     public String criar(@ToolParam(required = false, description = "Ticker informado ou já selecionado na conversa") String ticket,
                         @ToolParam(description = "Condição: MAIOR, MAIOR_IGUAL, MENOR, MENOR_IGUAL ou IGUAL")
@@ -58,7 +56,7 @@ public class AlertaUsuarioTools {
             var estado = ResultadoFerramenta.estado(context);
             String codigo = ticket == null && estado != null ? estado.ticket() : ticket;
             if (codigo == null || codigo.isBlank()) {
-                return ResultadoFerramenta.faltantes(context, "criarAlertaPreco", "Para qual ativo você quer criar o alerta?", "ticker");
+                return ResultadoFerramenta.faltantes(context, "criarAlertaPreco", "Para qual ativo você quer criar o alerta?");
             }
             Supplier<String> acao = () -> {
                 var alerta = useCase.criar(usuarioId(context), codigo, condicao, precoAlvo);

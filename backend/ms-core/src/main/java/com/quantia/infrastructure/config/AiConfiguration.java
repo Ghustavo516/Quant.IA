@@ -35,6 +35,7 @@ public class AiConfiguration {
                                  @Value("${quantia.ia.memoria.max-conversas:200}") int maxConversas,
                                  @Value("${quantia.ia.memoria.ttl-minutos:30}") long ttlMinutos,
                                  @Value("${quantia.ia.memoria.max-caracteres:8000}") int maxCaracteres) {
+
         return MessageWindowChatMemory.builder().maxMessages(maxMensagens)
                 .chatMemoryRepository(new MemoriaTemporaria(maxConversas,
                         Duration.ofMinutes(ttlMinutos), Clock.systemUTC(), maxCaracteres)).build();
@@ -81,8 +82,7 @@ public class AiConfiguration {
 
     @Bean
     public ChatClient chatClient(ChatClient.Builder builder, ChatMemory chatMemory) {
-        return builder.clone().defaultSystem(INSTRUCOES)
-                .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
+        return builder.clone().defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
                 .build();
     }
 

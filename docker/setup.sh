@@ -4,14 +4,8 @@ set -euo pipefail
 PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$PROJECT_ROOT"
 
-GPU=true
-case "${1:-}" in
-    --cpu) GPU=false ;;
-    ""|--gpu) ;;
-    *) echo "Uso: bash docker/setup.sh [--gpu|--cpu]"; exit 1 ;;
-esac
-if (( $# > 1 )); then
-    echo "Uso: bash docker/setup.sh [--gpu|--cpu]"
+if (( $# > 0 )); then
+    echo "Uso: bash docker/setup.sh"
     exit 1
 fi
 
@@ -30,9 +24,6 @@ if [[ ! -f .env ]]; then
 fi
 
 COMPOSE+=(--env-file "$PROJECT_ROOT/.env" -f "$PROJECT_ROOT/docker/docker-compose.yml")
-if [[ "$GPU" == true ]]; then
-    COMPOSE+=(-f "$PROJECT_ROOT/docker/docker-compose.gpu.yml")
-fi
 "${COMPOSE[@]}" config --quiet
 "${COMPOSE[@]}" build core
 "${COMPOSE[@]}" up -d mysql ollama

@@ -114,7 +114,7 @@ public class CotacaoMercadoTools {
         }
         if (perguntaDeAcompanhamento(texto)) {
             if (sessao.tickerSolicitado() != null) {
-                return Optional.of(respostaTickerNaoEncontrado(sessao));
+                return Optional.of(respostaTickerNaoEncontrado(sessao.tickerSolicitado(), sessao.opcoes()));
             }
             if (sessao.escolhido() != null) {
                 return Optional.of(consultar(sessao.escolhido(), contexto));
@@ -284,8 +284,9 @@ public class CotacaoMercadoTools {
         encontrados = encontrados.stream().filter(ativo -> !ativo.ticket().endsWith("F")
                 || !tickers.contains(ativo.ticket().substring(0, ativo.ticket().length() - 1))).limit(5).toList();
         if (TICKER.matcher(busca).matches()) {
-            lembrar(contexto, encontrados, null, busca.toUpperCase(Locale.ROOT));
-            return respostaTickerNaoEncontrado(sessao(contexto));
+            String solicitado = busca.toUpperCase(Locale.ROOT);
+            lembrar(contexto, encontrados, null, solicitado);
+            return respostaTickerNaoEncontrado(solicitado, encontrados);
         }
         lembrar(contexto, encontrados, null);
         return formatarOpcoes(busca, encontrados);
@@ -294,27 +295,25 @@ public class CotacaoMercadoTools {
     private String sugerirTickerAlternativo(String ticket, ToolContext contexto) {
         try {
             List<AtivoEncontradoDomain> encontrados = brapi.buscarAtivos(ticket);
-            var exatos = encontrados.stream().filter(ativo -> ativo.ticket().equalsIgnoreCase(ticket)).toList();
-            if (!exatos.isEmpty()) {
-                return consultar(exatos.getFirst().ticket(), contexto);
-            }
-            lembrar(contexto, encontrados.stream().limit(5).toList(), null, ticket.toUpperCase(Locale.ROOT));
-            return respostaTickerNaoEncontrado(sessao(contexto));
+            List<AtivoEncontradoDomain> alternativas = encontrados.stream()
+                    .filter(ativo -> !ativo.ticket().equalsIgnoreCase(ticket)).limit(5).toList();
+            String solicitado = ticket.toUpperCase(Locale.ROOT);
+            lembrar(contexto, alternativas, null, solicitado);
+            return respostaTickerNaoEncontrado(solicitado, alternativas);
         } catch (RestClientException exception) {
             return "Não encontrei cotação para " + ticket.toUpperCase(Locale.ROOT)
                     + " e não consegui confirmar uma alternativa agora.";
         }
     }
 
-    private String respostaTickerNaoEncontrado(Sessao sessao) {
-        String solicitado = sessao.tickerSolicitado();
-        if (sessao.opcoes().size() == 1) {
-            var alternativa = sessao.opcoes().getFirst();
+    private String respostaTickerNaoEncontrado(String solicitado, List<AtivoEncontradoDomain> opcoes) {
+        if (opcoes.size() == 1) {
+            var alternativa = opcoes.getFirst();
             return "Não encontrei cotação para " + solicitado + ". A busca retornou "
                     + alternativa.ticket() + " — " + alternativa.nome()
                     + ". Posso consultar " + alternativa.ticket() + "?";
         }
-        if (!sessao.opcoes().isEmpty()) {
+        if (!opcoes.isEmpty()) {
             return "Não encontrei cotação para " + solicitado + ". Há outros ativos parecidos; "
                     + "informe o ticker exato se quiser consultar um deles.";
         }

@@ -56,8 +56,7 @@ public class CarteiraUsuarioUseCaseImpl implements CarteiraUsuarioUseCase {
     }
 
     @Override
-    public List<AtivoLancamentoVariavelDomain> listarLancamentos(
-            Long usuarioId, Long carteiraId, String ticket, int pagina, int tamanho) {
+    public List<AtivoLancamentoVariavelDomain> listarLancamentos(Long usuarioId, Long carteiraId, String ticket, int pagina, int tamanho) {
         validarUsuario(usuarioId);
         validarCarteira(carteiraId);
         if (ticket == null || !ticket.trim().matches("[a-zA-Z0-9.\\-]{1,32}")

@@ -7,16 +7,19 @@ A aplicação é um monólito modular em `backend/ms-core`, acompanhado de MySQL
 ## Começar
 
 1. Copie `.env.example` para `.env` e configure senhas, `TELEGRAM_TOKEN` e `BRAPI_TOKEN`.
-2. Execute `bash docker/setup.sh` para usar a GPU NVIDIA; exige driver e NVIDIA Container Toolkit. Para CPU: `bash docker/setup.sh --cpu`.
+2. Execute `bash docker/setup.sh` para construir e iniciar os serviços.
 3. Habilite `TELEGRAM_ENABLED=true` no `.env` e execute o setup novamente para aplicar. Envie `/start` e `/ajuda` ao bot.
 
 O script constrói o core, inicia o banco e o Ollama, baixa `LLM_MODEL` e inicia o core. A primeira carga do modelo pode demorar. Os dados permanecem em volumes Docker.
 
-**Banco já existente:** consulte [operação e atualização do banco](docs/operacao.md) antes de iniciar uma nova versão. O diagnóstico e os scripts versionados são manuais; não há conversão automática de registros antigos.
+**Banco já existente:** consulte [operação e atualização do banco](docs/operacao.md) antes de iniciar uma nova versão. Não há migração automática de registros antigos.
 
-Para executar o Java fora do Docker, disponibilize as variáveis no ambiente ou use o perfil local que lê o `.env`:
+Para executar o Java fora do Docker, exporte as variáveis do `.env` no terminal e use o perfil local:
 
 ```bash
+set -a
+. ./.env
+set +a
 mvn -pl backend/ms-core spring-boot:run -Dspring-boot.run.profiles=local
 ```
 
@@ -38,6 +41,6 @@ A suíte padrão usa H2 e integrações simuladas. Nove cenários com Ollama sã
 - [API](docs/api.md): rotas opcionais e acesso HTTP.
 - [Avaliação e medições](docs/benchmarks.md): como comparar qualidade, latência e consumo.
 
-A API fica desabilitada por padrão e os serviços Docker são publicados apenas no localhost. Quando habilitada, configure `QUANTIA_API_TOKEN` e `QUANTIA_API_TELEGRAM_USER_ID`; o token pessoal é vinculado ao dono informado.
+A API HTTP e o bot Telegram usam os mesmos casos de uso. A API fica ativa por padrão; o Compose publica sua porta apenas no localhost. O Telegram é habilitado com `TELEGRAM_ENABLED=true` e um token válido.
 
 Preços dependem da disponibilidade e do atraso da Brapi. A IA pode interpretar incorretamente mensagens; as validações do serviço continuam obrigatórias e a confirmação deve refletir a operação efetivamente registrada. Testes não garantem compreensão de todas as frases nem entrega externa exatamente uma vez.

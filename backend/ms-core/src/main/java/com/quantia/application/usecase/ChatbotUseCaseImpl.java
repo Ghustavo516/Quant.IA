@@ -13,7 +13,6 @@ import java.util.Set;
 @Service
 public class ChatbotUseCaseImpl implements ChatbotUseCase {
 
-    private static final Set<String> SAUDACOES = Set.of("oi", "olá", "ola", "e aí", "e ai", "bom dia", "boa tarde", "boa noite");
     private final AiConversationPort aiConversationPort;
     private final UsuarioUseCase usuarioTelegram;
 
@@ -25,7 +24,9 @@ public class ChatbotUseCaseImpl implements ChatbotUseCase {
     @Override
     public String execute(Long userId, Long chatId, String message) {
         Long usuarioId = usuarioTelegram.obterOuCriar(userId, chatId).getIdUsuario();
-        if (message != null && SAUDACOES.contains(message.strip().toLowerCase(Locale.ROOT).replaceAll("[.!?]+$", "").strip())) {
+
+        Set<String> saudacoes = Set.of("oi", "olá", "ola", "e aí", "e ai", "bom dia", "boa tarde", "boa noite");
+        if (message != null && saudacoes.contains(message.strip().toLowerCase(Locale.ROOT).replaceAll("[.!?]+$", "").strip())) {
             return "Olá! Posso ajudar com carteiras, cotações e alertas. Envie /ajuda para ver exemplos.";
         }
         return aiConversationPort.conversation(usuarioId, chatId, message);

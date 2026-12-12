@@ -14,6 +14,8 @@ import java.util.regex.Pattern;
  */
 public class FerramentasDoChat {
 
+
+
     private static final Pattern PERGUNTA_CONCEITUAL = Pattern.compile(
             "^(o que (e|sao)|qual (e |a )?(a )?diferenca|explique|defina|como funciona)\\b.*");
 
@@ -45,6 +47,10 @@ public class FerramentasDoChat {
                 || (estado != null && estado.pendente() != EstadoConversa.Pendente.NENHUMA);
         boolean alerta = texto.matches(".*\\b(alertas?|avise|avisar|notifique|notificar)\\b.*");
         boolean mercado = texto.matches(".*\\b(cotacao|preco|valor|quanto|ticker|empresa|ativo)\\b.*");
+        if (alerta && !carteira && texto.matches(".*\\b(crie|criar|cria)\\b.*\\balerta\\b.*")
+                && !texto.matches(".*\\be (?:consulte|mostre|liste|diga)\\b.*")) {
+            return ferramentas.stream().filter(t -> t.getToolDefinition().name().equals("criarAlertaPreco")).toList();
+        }
         // Mensagens compostas ou ambíguas mantêm a capacidade de escolher todas as ferramentas.
         int assuntos = (carteira ? 1 : 0) + (alerta ? 1 : 0) + (mercado ? 1 : 0);
         if (assuntos != 1) {

@@ -1,4 +1,4 @@
-package com.quantia.infrastructure.database.implementaions;
+package com.quantia.infrastructure.database.implementation;
 
 import com.quantia.application.gateway.CotacaoMercadoGateway;
 import com.quantia.domain.exception.ResourceNotFoundException;

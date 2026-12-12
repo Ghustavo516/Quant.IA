@@ -21,6 +21,20 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 class BrapiClientTest {
 
     @Test
+    void reaproveitaPesquisaDeEmpresaSemArmazenarPreco() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        server.expect(requestTo("https://brapi.test/api/quote/list?search=Petrobras&limit=50"))
+                .andRespond(withSuccess("{\"stocks\":[{\"stock\":\"PETR4\",\"name\":\"Petrobras\"},null]}", MediaType.APPLICATION_JSON));
+        var client = new BrapiClient(builder, "https://brapi.test", "", Mappers.getMapper(BrapiMapper.class));
+        var primeira = client.buscarAtivos("Petrobras");
+        assertEquals("PETR4", primeira.getFirst().ticket());
+        assertEquals(primeira, client.buscarAtivos("petrobras"));
+        server.verify();
+    }
+
+
+    @Test
     void consultaRetornaDadosDaApiComoDominioNoUseCase() {
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();

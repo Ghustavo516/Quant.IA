@@ -5,14 +5,11 @@ info:
   description: Carteiras, ativos, cotações e alertas do Quant.IA.
 servers:
   - url: /ms-quantia
-security:
-  - bearerAuth: []
 paths:
   /ping:
     get:
       tags: [Ping]
       operationId: ping
-      security: []
       summary: Verifica a disponibilidade do serviço
       responses:
         '200':
@@ -263,10 +260,6 @@ paths:
               schema: { $ref: '#/components/schemas/Cotacao' }
         '404': { description: Cotação não encontrada }
 components:
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
   parameters:
     TelegramId:
       name: X-Telegram-User-Id

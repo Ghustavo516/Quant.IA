@@ -63,6 +63,14 @@ public class ConsultasDiretas {
         if (carteira.matches()) {
             return Optional.of(carteiras.consultar(Long.valueOf(carteira.group(1)), contexto));
         }
+        var cancelarAlerta = Pattern.compile("(?:cancele|cancelar) (?:meu |o )?alerta (?:de )?id ([1-9][0-9]{0,17})")
+                .matcher(texto);
+        if (cancelarAlerta.matches()) {
+            return Optional.of(alertas.cancelar(Long.valueOf(cancelarAlerta.group(1)), contexto));
+        }
+        if (texto.matches(".*\\b(?:crie|criar|cria|cancele|cancelar)\\b.*\\balerta\\b.*")) {
+            return Optional.empty();
+        }
         var cotacao = Pattern.compile("(?:qual (?:e )?a |consulte (?:a )?)?cotacao (?:de |da )?([a-z]{4}[0-9]{1,2}f?)(?: hoje| agora)?").matcher(texto);
         if (cotacao.matches()) {
             return Optional.of(cotacoes.consultarComContexto(cotacao.group(1).toUpperCase(Locale.ROOT), contexto));

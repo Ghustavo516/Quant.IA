@@ -1,4 +1,4 @@
-package com.quantia.infrastructure.database.implementaions;
+package com.quantia.infrastructure.database.implementation;
 
 import com.quantia.domain.enums.TipoOperacaoEnum;
 import com.quantia.domain.enums.TipoVariavelEnum;
@@ -6,6 +6,10 @@ import com.quantia.infrastructure.database.entities.AtivoMercadoEntity;
 import com.quantia.infrastructure.database.entities.AtivoPosicaoEntity;
 import com.quantia.infrastructure.database.entities.CarteiraEntity;
 import com.quantia.infrastructure.database.entities.LancamentoVariavelEntity;
+import com.quantia.infrastructure.database.mappers.AtivoEntityMapperImpl;
+import com.quantia.infrastructure.database.mappers.CarteiraEntityMapper;
+import com.quantia.infrastructure.database.mappers.CarteiraEntityMapperImpl;
+import com.quantia.infrastructure.database.mappers.DataEntityMapper;
 import com.quantia.infrastructure.database.repository.AtivoMercadoRepository;
 import com.quantia.infrastructure.database.repository.AtivoPosicaoRepository;
 import com.quantia.infrastructure.database.repository.CarteiraRepository;
@@ -23,18 +27,22 @@ import static org.mockito.Mockito.*;
 class CarteiraUsuarioGatewayImplTest {
 
     private final CarteiraRepository repository = mock(CarteiraRepository.class);
+
     private final AtivoMercadoRepository ativoRepository = mock(AtivoMercadoRepository.class);
+
     private final AtivoPosicaoRepository posicaoRepository = mock(AtivoPosicaoRepository.class);
+
     private final LancamentoRendaVariavelRepository lancamentoRepository =
             mock(LancamentoRendaVariavelRepository.class);
+
     private final CarteiraUsuarioGatewayImpl gateway = new CarteiraUsuarioGatewayImpl(
             repository, ativoRepository, posicaoRepository, lancamentoRepository,
             carteiraMapper());
 
-    private static com.quantia.infrastructure.database.mappers.CarteiraEntityMapper carteiraMapper() {
-        return new com.quantia.infrastructure.database.mappers.CarteiraEntityMapperImpl(
-                new com.quantia.infrastructure.database.mappers.AtivoEntityMapperImpl(),
-                new com.quantia.infrastructure.database.mappers.DataEntityMapper());
+    private static CarteiraEntityMapper carteiraMapper() {
+        return new CarteiraEntityMapperImpl(
+                new AtivoEntityMapperImpl(),
+                new DataEntityMapper());
     }
 
     @Test
@@ -49,6 +57,7 @@ class CarteiraUsuarioGatewayImplTest {
         lancamento.setTipoOperacaoEnum(TipoOperacaoEnum.ENTRADA);
         AtivoPosicaoEntity posicao = new AtivoPosicaoEntity();
         posicao.setId(7L);
+        lancamento.setPosicao(posicao);
         posicao.setAtivoMercado(ativo);
         posicao.setLancamentos(List.of(lancamento));
         CarteiraEntity carteira = new CarteiraEntity();
@@ -56,7 +65,7 @@ class CarteiraUsuarioGatewayImplTest {
         carteira.setPosicoes(List.of(posicao));
         when(repository.findByIdAndIdUsuario(9L, 1L)).thenReturn(Optional.of(carteira));
         when(posicaoRepository.findByCarteiraId(9L)).thenReturn(List.of(posicao));
-        when(lancamentoRepository.findByPosicaoId(7L)).thenReturn(List.of(lancamento));
+        when(lancamentoRepository.findByPosicaoIdInOrderByDataAscIdAsc(List.of(7L))).thenReturn(List.of(lancamento));
 
         var resultado = gateway.buscar(1L, 9L).orElseThrow();
 

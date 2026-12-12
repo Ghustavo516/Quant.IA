@@ -4,6 +4,7 @@ import com.quantia.application.port.output.AiConversationPort;
 import com.quantia.application.usecase.usuario.UsuarioUseCase;
 import com.quantia.domain.model.UsuarioDomain;
 import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 

@@ -20,8 +20,8 @@ public interface CarteiraUsuarioGateway {
 
     Optional<CarteiraPosicoesDomain> consultarPosicoes(Long usuarioId, Long carteiraId);
 
-    List<AtivoLancamentoVariavelDomain> listarLancamentos(
-            Long usuarioId, Long carteiraId, String ticket, int pagina, int tamanho);
+    List<AtivoLancamentoVariavelDomain> listarLancamentos(Long usuarioId, Long carteiraId,
+                                                          String ticket, int pagina, int tamanho);
 
     CarteiraDomain criar(Long usuarioId, String nome);
 

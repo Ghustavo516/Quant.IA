@@ -1,4 +1,4 @@
-package com.quantia.infrastructure.database.implementaions;
+package com.quantia.infrastructure.database.implementation;
 
 import com.quantia.application.gateway.AlertaUsuarioGateway;
 import com.quantia.domain.enums.StatusAlertaEnum;

@@ -2,6 +2,7 @@ package com.quantia.entrypoint.telegram.handler;
 
 import com.quantia.application.usecase.usuario.UsuarioUseCase;
 import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 

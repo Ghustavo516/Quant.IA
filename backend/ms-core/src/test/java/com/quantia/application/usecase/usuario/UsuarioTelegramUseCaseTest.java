@@ -7,11 +7,13 @@ import com.quantia.domain.model.UsuarioDomain;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class UsuarioTelegramUseCaseTest {
     private final UsuarioGateway gateway = mock(UsuarioGateway.class);
+
     private final UsuarioTelegramUseCaseImpl useCase = new UsuarioTelegramUseCaseImpl(gateway);
 
     @Test

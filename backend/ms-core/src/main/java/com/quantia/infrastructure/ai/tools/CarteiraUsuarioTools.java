@@ -52,6 +52,9 @@ public class CarteiraUsuarioTools {
                     "(?:uma |a |minha )?carteira (?:chamada|denominada|intitulada|(?:com (?:o " +
                     ")?)?nome)\\s*:?\\s*(.+)$");
 
+    private static final Pattern NOME_CARTEIRA_NA_MENSAGEM = Pattern.compile(
+            "(?iu)\\b(?:na|da|pela) carteira (?!de id\\b|id\\b)([\\p{L}\\p{N} _.-]{1,80}?)(?=[.!?,;]|$)");
+
     private final CarteiraUsuarioUseCase useCase;
 
     @Autowired(required = false)
@@ -74,12 +77,20 @@ public class CarteiraUsuarioTools {
     }
 
     private Long resolverCarteira(Long id, String nome, ToolContext contexto) {
-        if (id != null) {
+        String nomeExplicito = null;
+        if (contexto != null && contexto.getContext().get("mensagemUsuario") instanceof String mensagem) {
+            var encontrado = NOME_CARTEIRA_NA_MENSAGEM.matcher(mensagem);
+            if (encontrado.find()) {
+                nomeExplicito = encontrado.group(1).strip();
+            }
+        }
+        if (nomeExplicito == null && id != null) {
             return id;
         }
-        if (nome != null && !nome.isBlank()) {
+        String nomeParaBusca = nomeExplicito != null ? nomeExplicito : nome;
+        if (nomeParaBusca != null && !nomeParaBusca.isBlank()) {
             var encontradas = useCase.listarResumo(usuarioId(contexto)).stream()
-                    .filter(c -> normalizarNome(c.getNome()).equals(normalizarNome(nome))).toList();
+                    .filter(c -> normalizarNome(c.getNome()).equals(normalizarNome(nomeParaBusca))).toList();
             if (encontradas.size() != 1) {
                 throw new BadRequestException(encontradas.isEmpty()
                         ? "Não encontrei essa carteira. Qual carteira você quer usar?"
@@ -117,7 +128,7 @@ public class CarteiraUsuarioTools {
         try {
             carteiraId = resolverCarteira(carteiraId, nomeCarteira, context);
             if (carteiraId == null) {
-                return ResultadoFerramenta.faltantes(context, "consultarMinhaCarteira", "Qual carteira você quer consultar?", "carteira");
+                return ResultadoFerramenta.faltantes(context, "consultarMinhaCarteira", "Qual carteira você quer consultar?");
             }
             var carteira = useCase.consultarPosicoes(usuarioId(context), carteiraId);
             var estado = ResultadoFerramenta.estado(context);
@@ -150,7 +161,7 @@ public class CarteiraUsuarioTools {
             if (estado != null) {
                 estado.aguardarNome();
             }
-            return ResultadoFerramenta.faltantes(context, "criarCarteira", PEDIR_NOME, "nome");
+            return ResultadoFerramenta.faltantes(context, "criarCarteira", PEDIR_NOME);
         }
         try {
             String resposta = executar(chave("criarCarteira", nome), () -> {
@@ -250,7 +261,7 @@ public class CarteiraUsuarioTools {
             }
             if (!faltantes.isEmpty()) {
                 return ResultadoFerramenta.faltantes(context, "registrarLancamentoCarteira",
-                        "Para registrar a operação, informe: " + String.join(", ", faltantes) + ".", faltantes.toArray(String[]::new));
+                        "Para registrar a operação, informe: " + String.join(", ", faltantes) + ".");
             }
             final String tickerFinal = ticket;
             final var tipoFinal = tipo;
