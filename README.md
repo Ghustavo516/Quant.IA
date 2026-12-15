@@ -1,70 +1,270 @@
 # Quant.IA
 
-Assistente pessoal de investimentos em Java 21 e Spring Boot. Pelo Telegram, você organiza carteiras, registra compras e vendas, consulta cotações e acompanha alertas. As operações são registros da carteira; o projeto não envia ordens a corretoras.
+Assistente pessoal de investimentos acessado pelo Telegram e por uma API HTTP. O projeto ajuda a organizar carteiras, acompanhar ativos e preços e receber alertas. Ele registra operações para controle da carteira, mas **não envia ordens de compra ou venda a corretoras**.
 
-O projeto é um monólito modular em `backend/ms-core`, com MySQL para dados duráveis e Ollama para interpretar mensagens. A IA chama ferramentas; os casos de uso Java validam usuário, carteira, campos, preço e saldo antes de persistir alterações.
+## Funcionalidades
 
-## Iniciar
+### Chatbot do Telegram
 
-1. Copie `.env.example` para `.env` e configure as senhas, `TELEGRAM_TOKEN` e `BRAPI_TOKEN`.
-2. Execute `bash docker/setup.sh` na raiz do projeto. O script constrói o core, inicia MySQL e Ollama, baixa `LLM_MODEL` e inicia a aplicação.
-3. Defina `TELEGRAM_ENABLED=true` no `.env`, execute o setup novamente e envie `/start` ao bot.
+O chatbot entende pedidos em linguagem natural e usa ferramentas do próprio sistema para consultar ou alterar dados. Exemplos de pedidos:
 
-O Compose publica MySQL, Ollama e a API no localhost. Os dados do banco permanecem em volume Docker. Execute somente uma instância de recebimento por token do Telegram.
+- Criar, listar, consultar, renomear e excluir carteiras.
+- Cadastrar ativos (ações, FIIs, ETFs e criptomoedas).
+- Registrar compras e vendas com ativo, quantidade, preço, carteira e data. O bot pergunta os dados que estiverem faltando; o saldo é validado antes de registrar uma venda.
+- Consultar cotações pela Brapi. Também é possível informar o nome da empresa; quando houver mais de um resultado, o bot apresenta opções de ticker.
+- Criar, listar e cancelar alertas de preço.
+- Receber notificações de alertas pelo Telegram quando a condição de preço for atingida.
 
-Para executar o Java fora do Docker, exporte as variáveis do `.env` e use o perfil local:
+Comandos disponíveis no bot: `/start`, `/ajuda` e `/status`. Para começar, abra a conversa com o bot e envie `/start`. Para exemplos de mensagens, envie `/ajuda`.
 
-```bash
-set -a
-. ./.env
-set +a
-mvn -pl backend/ms-core spring-boot:run -Dspring-boot.run.profiles=local
+Ao registrar uma operação, você pode informar a data em linguagem natural, como “hoje” ou “ontem”, ou usar `dd/MM/aaaa` ou ISO 8601. Se algum dado necessário estiver faltando, o bot pergunta antes de prosseguir. O histórico da conversa é temporário; carteiras, operações e alertas ficam salvos no MySQL. As cotações são consultadas na Brapi e podem estar atrasadas.
+
+### Documentação da API
+
+Com a aplicação em execução, acesse:
+
+- [Swagger UI](http://localhost:8080/ms-quantia/swagger-ui.html) para explorar e testar os endpoints.
+- [Especificação OpenAPI](http://localhost:8080/ms-quantia/v3/api-docs) em JSON.
+
+O arquivo-fonte da especificação fica em `quantia/src/main/resources/swagger-ui/swagger.yaml`.
+
+As rotas de recursos do usuário usam o cabeçalho `X-Telegram-User-Id` para identificar um usuário previamente cadastrado pelo Telegram. Esse cabeçalho identifica o usuário, mas **não autentica** clientes externos; mantenha a API acessível somente a clientes confiáveis.
+
+## Arquitetura
+
+O backend é um **monólito modular**: os módulos de domínio e aplicação estão no mesmo serviço Spring Boot, organizados por responsabilidade. Docker Compose executa esse serviço junto dos componentes externos necessários.
+
+```text
+Telegram ─┐
+          ├─> Entrypoints (bot e API HTTP)
+Cliente ──┘             │
+                        v
+                 Casos de uso
+                        │
+                        v
+                 Domínio e validações
+                        │
+            Portas e gateways (contratos)
+                        │
+                        v
+       Infraestrutura (MySQL, Ollama, Brapi,
+                       Telegram)
 ```
 
-## Configuração
+No código em `quantia/src/main/java/com/quantia`:
 
-`.env.example` reúne as variáveis disponíveis. As principais são `DB_HOST`, `DB_USERNAME`, `DB_PASSWORD`, `TELEGRAM_ENABLED`, `TELEGRAM_TOKEN`, `BRAPI_TOKEN`, `OLLAMA_URL` e `LLM_MODEL`. `application-local.properties` traz valores de desenvolvimento; `application.properties` exige credenciais do ambiente.
-
-`QUANTIA_API_ENABLED=true` habilita a API HTTP. `IA_MAX_MENSAGENS`, `IA_MAX_CARACTERES`, `IA_MAX_CONVERSAS` e `IA_MEMORIA_TTL_MINUTOS` controlam o histórico temporário da conversa. Carteiras, lançamentos e notificações ficam no MySQL. O fuso padrão no Compose é `America/Sao_Paulo`.
-
-`DB_DDL_AUTO=update` permite criar tabelas em um banco novo, mas não migra com segurança dados de versões antigas. Antes de atualizar um banco existente, faça backup, teste uma migração em uma cópia isolada e depois use `DB_DDL_AUTO=validate`. O repositório ainda não inclui scripts para migrar esquemas antigos.
-
-## Organização do código
-
-| Diretório | Responsabilidade |
+| Pacote | Responsabilidade |
 | --- | --- |
-| `entrypoint/telegram` | Recebimento e comandos do bot |
-| `entrypoint/controllers` | API HTTP |
-| `application/usecase` | Regras e validações compartilhadas |
-| `application/gateway` e `application/port` | Contratos de integração |
-| `domain` | Modelos e tipos do domínio |
-| `entrypoint/ai/tools` | Adaptadores das ferramentas chamadas pelo modelo |
-| `infrastructure/ai` | Conversa com o modelo e memória temporária |
-| `infrastructure/database` | Entidades, repositórios e persistência |
-| `infrastructure/client` | Clientes Brapi e Telegram |
-| `infrastructure/idempotency` | Registro de operações já executadas |
-| `infrastructure/notifications` | Verificação de alertas e entrega de notificações |
+| `entrypoint/telegram` | Recebe atualizações do Telegram, roteia comandos e controla a fila de mensagens. |
+| `entrypoint/ai/tools` | Expõe ao modelo as operações permitidas, como carteiras, ativos, cotações e alertas. |
+| `entrypoint/controllers` | Expõe os endpoints HTTP e converte DTOs para os modelos da aplicação. |
+| `application/usecase` | Implementa os casos de uso e validações de carteira, operações, mercado e alertas. |
+| `application/port` e `application/gateway` | Definem contratos para integrações e acesso a dados. |
+| `domain` | Contém os modelos, tipos e exceções centrais do negócio. |
+| `infrastructure/ai` | Integra Spring AI com Ollama e mantém o contexto temporário das conversas. |
+| `infrastructure/database` | Implementa persistência MySQL com Spring Data JPA e Hibernate. |
+| `infrastructure/client` | Implementa clientes para Telegram e Brapi. |
+| `infrastructure/notifications` | Verifica condições de alertas e despacha notificações. |
+| `infrastructure/idempotency` | Evita repetir alterações quando uma mensagem é reprocessada. |
 
-O contrato HTTP em `backend/ms-core/src/main/resources/swagger-ui/swagger.yaml` gera interfaces e DTOs na fase Maven `generate-sources`. Não edite `target/generated-sources`.
+O caminho de uma mensagem do chatbot é: Telegram → fila/roteador → caso de uso do chatbot → Ollama escolhe uma ferramenta → ferramenta chama um caso de uso Java → validação e persistência no MySQL → resposta ao Telegram. O modelo interpreta a intenção; regras e validações de negócio são executadas pelo backend.
 
-## Conversa e operações
+O contrato OpenAPI gera interfaces e DTOs durante a fase Maven `generate-sources`. Os arquivos gerados ficam em `quantia/target/generated-sources`; altere o YAML de origem em vez dos arquivos gerados.
 
-O modelo recebe as ferramentas disponíveis e escolhe quando chamá-las. A ferramenta de carteira aceita nome ou ID, dados parciais de lançamento e datas como `hoje`, `ontem`, `anteontem`, `dd/MM/aaaa` ou ISO. Dados ausentes geram uma pergunta; o serviço confirma uma alteração somente pelo resultado da ferramenta. Uma resposta livre do modelo sem chamada de ferramenta não comprova execução.
+## Tecnologias
 
-A cotação depende da Brapi e pode estar atrasada. Ao receber um nome em vez do ticker, a ferramenta pode apresentar opções para escolha. Cada conversa mantém contexto temporário por usuário e chat; reiniciar o core pode apagar esse contexto, mas não os dados registrados. O processamento limita chamadas repetidas de ferramentas por mensagem e deduplica operações recebidas novamente do Telegram.
+- **Java** e **Spring Boot** para o backend.
+- **Maven** para build, dependências e geração de código OpenAPI.
+- **Spring AI** e **Ollama** para conversas com modelo local e chamadas de ferramentas.
+- **MySQL**, **Spring Data JPA** e **Hibernate** para persistência.
+- **Telegram Bot API** para interação e entrega de notificações.
+- **Brapi** para consulta de ativos e cotações.
+- **OpenAPI Generator** e **Springdoc** para contrato e documentação da API.
+- **Docker** e **Docker Compose** para executar a aplicação e suas dependências.
+- **MapStruct** e **Lombok** para mapeamento e redução de código repetitivo.
+- **JUnit/Spring Boot Test** e **H2** para testes automatizados.
 
-## API HTTP
+## Execução do projeto com Docker Compose
 
-A documentação interativa fica em `http://localhost:8080/ms-quantia/swagger-ui.html` e o OpenAPI gerado em `/ms-quantia/v3/api-docs`. As rotas de usuário, carteiras e alertas usam `X-Telegram-User-Id` para identificar um usuário já cadastrado. Esse cabeçalho não autentica clientes externos; mantenha a API restrita a clientes confiáveis.
+### Pré-requisitos
 
-As rotas `/v1/minhas-carteiras`, `/v1/meus-alertas` e `/v1/mercado` permitem consultar e alterar os respectivos recursos. Lançamentos aceitam `ENTRADA` e `SAIDA`; o saldo é validado em ordem cronológica. A data é opcional e, quando omitida, usa o horário do servidor.
+| Requisito | Uso |
+| --- | --- |
+| Docker Engine e Docker Compose | Executam os containers do MySQL, Ollama e aplicação. |
+| Bash | Necessário para executar `setup.sh`. Disponível no Linux/macOS e no WSL ou Git Bash no Windows. |
+| GPU NVIDIA configurada no Docker | Necessária pela configuração atual do serviço Ollama no Compose. |
+| Git | Necessário para clonar este projeto, caso ainda não esteja no computador. |
+| JDK 21 e Maven | Necessários somente para executar o backend fora do Docker; consulte [ambiente de desenvolvimento](#executar-em-ambiente-de-desenvolvimento). |
+| Postman e DBeaver | Opcionais: Postman para testar a API e DBeaver para consultar o MySQL. |
 
-## Verificar
+É necessária conexão com a internet para baixar imagens Docker e o modelo de IA. O primeiro início pode demorar.
 
-```bash
-mvn clean verify
-bash -n docker/setup.sh
-docker-compose --env-file .env.example -f docker/docker-compose.yml config --quiet
+### 1. Criar e configurar o `.env`
+
+O arquivo `.env` deve ficar na pasta principal do projeto, ao lado do `README.md` e do `pom.xml`:
+
+```text
+Quant.IA/
+├── .env          # será criado aqui
+├── .env.example
+├── pom.xml
+└── README.md
 ```
 
-A suíte padrão usa H2 e clientes simulados. Para executar os cenários opcionais com Ollama: `QUANTIA_TEST_OLLAMA=true mvn -pl backend/ms-core -Dtest=ConversaOllamaIntegrationTest test`. Testes locais não comprovam a entrega no Telegram real, a disponibilidade da Brapi, a interpretação de todas as frases ou a migração de um MySQL existente.
+No terminal, a partir dessa pasta, copie o modelo:
+
+```bash
+cp .env.example .env
+```
+
+Edite `.env` e troque `DB_PASSWORD` e `MYSQL_ROOT_PASSWORD` por senhas próprias. Para usar o bot, defina `TELEGRAM_ENABLED=true` e informe `TELEGRAM_TOKEN`. Para consultar cotações, informe `BRAPI_TOKEN`. O `.env` contém credenciais: não o compartilhe nem o envie ao Git.
+
+### 2. Iniciar os serviços
+
+**Linux ou macOS:** na pasta principal do projeto, execute:
+
+```bash
+bash setup.sh
+```
+
+**Windows:** abra o projeto no WSL ou Git Bash, com o Docker disponível nesse terminal, e execute o mesmo comando:
+
+```bash
+bash setup.sh
+```
+
+O projeto não inclui `setup.bat`; o script de inicialização é `setup.sh`.
+
+### O que o script faz
+
+O script valida o arquivo `.env` e a configuração do Compose, constrói a imagem da aplicação e inicia os serviços nesta ordem:
+
+1. **MySQL:** banco de dados da aplicação.
+2. **Ollama:** servidor do modelo local; o script aguarda o serviço e baixa o modelo definido por `LLM_MODEL`.
+3. **Core:** API HTTP e chatbot do Telegram.
+
+### Acessar e acompanhar
+
+Quando a inicialização terminar:
+
+- Swagger da API: [http://localhost:8080/ms-quantia/swagger-ui.html](http://localhost:8080/ms-quantia/swagger-ui.html)
+- Chatbot: envie `/start` ao bot, se o Telegram estiver configurado no `.env`.
+
+Os comandos abaixo usam o plugin `docker compose`. Se sua instalação usa o executável independente, troque por `docker-compose`.
+
+Para verificar o estado e acompanhar os logs:
+
+```bash
+docker compose --env-file .env -f docker-compose.yml ps
+docker compose --env-file .env -f docker-compose.yml logs -f
+```
+
+Para parar os containers sem apagar os dados:
+
+```bash
+docker compose --env-file .env -f docker-compose.yml down
+```
+
+### Dados e estrutura do projeto
+
+O Compose cria os volumes `mysql_data` (banco) e `ollama_data` (modelo). Eles preservam os dados quando os containers são parados. A execução do script não clona outros repositórios nem cria um Compose novo; usa os arquivos que já estão no projeto:
+
+```text
+Quant.IA/
+├── .mvn/wrapper/          # configuração do Maven Wrapper
+├── quantia/               # aplicação Java e Dockerfile
+├── .env                   # configuração local (criada por você)
+├── .env.example           # modelo da configuração
+├── mvnw                   # Maven Wrapper para Linux/macOS
+├── mvnw.cmd               # Maven Wrapper para Windows
+├── pom.xml                # POM agregador
+├── docker-compose.yml     # serviços e volumes
+├── setup.sh               # inicialização do ambiente
+└── README.md
+```
+
+Execute apenas uma instância do chatbot por token do Telegram.
+
+## Executar em ambiente de desenvolvimento
+
+O perfil de desenvolvimento é `local`, definido em `quantia/src/main/resources/application-local.properties`. O arquivo `application.properties` é a configuração padrão de produção. Para desenvolvimento, ative explicitamente o perfil `local`; não execute o backend sem esse perfil esperando que as configurações locais sejam aplicadas.
+
+O caminho mais simples usa Docker para MySQL e Ollama e executa somente o Java na máquina:
+
+1. Crie e configure o `.env` conforme descrito acima. Os valores locais padrão de `DB_HOST` e `OLLAMA_URL` apontam para serviços em `localhost`.
+2. Inicie os serviços de infraestrutura (MySQL e Ollama). Na raiz:
+
+   ```bash
+   docker compose --env-file .env -f docker-compose.yml up -d mysql ollama
+   ```
+
+   Aguarde o MySQL ficar saudável e o modelo Ollama estar disponível:
+
+   ```bash
+   docker compose --env-file .env -f docker-compose.yml ps
+   docker compose --env-file .env -f docker-compose.yml logs -f ollama
+   ```
+
+3. Em outro terminal, na raiz do projeto, inicie a aplicação com o perfil local:
+
+   ```bash
+   mvn -pl quantia spring-boot:run -Dspring-boot.run.profiles=local
+   ```
+
+   Ou use o Maven Wrapper incluído:
+
+   ```bash
+   ./mvnw -pl quantia spring-boot:run -Dspring-boot.run.profiles=local
+   ```
+
+4. Acesse a API em [http://localhost:8080/ms-quantia/swagger-ui.html](http://localhost:8080/ms-quantia/swagger-ui.html). O bot só recebe mensagens se `TELEGRAM_ENABLED=true` e `TELEGRAM_TOKEN` estiverem definidos.
+
+O perfil local importa o `.env` na inicialização. Os serviços locais do Compose e a aplicação Java compartilham os mesmos valores e volumes. Se preferir executar também o MySQL e o Ollama instalados na máquina, ajuste `DB_HOST` e `OLLAMA_URL` no `.env` para os endereços correspondentes.
+
+Para rodar apenas o backend, os serviços necessários dependem dos recursos usados: MySQL é necessário para persistência; Ollama para o chatbot; Brapi e Telegram dependem das integrações habilitadas. Não inicie simultaneamente o serviço `core` no Compose e a aplicação local, pois ambos tentam usar a porta 8080.
+
+## Configuração por ambiente
+
+- **Produção:** `application.properties` é a configuração padrão. O Docker fornece à aplicação os valores definidos no `.env`.
+- **Desenvolvimento:** execute com o perfil `local` para usar `application-local.properties`. O comando para ativá-lo está na seção [Executar em ambiente de desenvolvimento](#executar-em-ambiente-de-desenvolvimento). Esse perfil lê o `.env` da raiz do projeto.
+- **Variáveis:** `.env.example` lista as opções disponíveis. Copie-o para `.env` e preencha as credenciais necessárias antes de iniciar.
+
+O Hibernate usa `DB_DDL_AUTO=update` por padrão. Faça backup antes de iniciar o projeto com um banco que já contenha dados; o repositório não inclui scripts para migração do esquema.
+
+## Build e testes
+
+Para compilar o módulo:
+
+```bash
+mvn -pl quantia package
+```
+
+Para executar a suíte automatizada:
+
+```bash
+mvn -pl quantia test
+```
+
+Há testes que usam H2 e integrações simuladas. Os testes opcionais que verificam a conversa real com Ollama podem ser habilitados com:
+
+```bash
+QUANTIA_TEST_OLLAMA=true mvn -pl quantia -Dtest=ConversaOllamaIntegrationTest test
+```
+
+## Organização do código Java
+
+```text
+quantia/
+├── src/main/java/       # Código da aplicação
+├── src/main/resources/  # Configurações Spring e contrato OpenAPI
+├── src/test/            # Testes automatizados
+└── Dockerfile           # Build da imagem da aplicação
+```
+
+## Observações operacionais
+
+- O core registra compras e vendas para calcular posições e validar saldo; não se conecta a corretoras para executar ordens.
+- A cotação é obtida da Brapi e pode estar atrasada, indisponível ou sujeita aos limites do serviço.
+- A memória conversacional é temporária. Reiniciar o core pode remover o contexto em andamento; os dados persistidos no MySQL permanecem nos volumes Docker.
+- A API não fornece autenticação de clientes externos por meio do cabeçalho `X-Telegram-User-Id`; restrinja sua exposição à rede confiável.
+- Antes de alterar o esquema de um banco existente, faça backup e teste o procedimento em uma cópia dos dados.
