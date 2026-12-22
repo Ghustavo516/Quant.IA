@@ -12,4 +12,3 @@ public interface UsuarioTelegramUseCase {
 
     Optional<Long> buscarTelegram(Long usuarioId);
 }
-

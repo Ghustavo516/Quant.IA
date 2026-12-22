@@ -9,6 +9,7 @@ import com.quantia.domain.exception.ResourceNotFoundException;
 import com.quantia.domain.model.AtivoLancamentoVariavelDomain;
 import com.quantia.domain.model.CarteiraDomain;
 import com.quantia.domain.model.CarteiraPosicoesDomain;
+
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -54,14 +55,20 @@ public class CarteiraUsuarioUseCaseImpl implements CarteiraUsuarioUseCase {
     }
 
     @Override
-    public List<AtivoLancamentoVariavelDomain> listarLancamentos(Long usuarioId, Long carteiraId, String ticket, int pagina, int tamanho) {
+    public List<AtivoLancamentoVariavelDomain> listarLancamentos(
+            Long usuarioId, Long carteiraId, String ticket, int pagina, int tamanho) {
         validarUsuario(usuarioId);
         validarCarteira(carteiraId);
-        if (ticket == null || !ticket.trim().matches("[a-zA-Z0-9.\\-]{1,32}")
-                || pagina < 0 || tamanho < 1 || tamanho > 100) {
-            throw new BadRequestException("Informe ativo e paginação válidos (até 100 lançamentos por página)");
+        if (ticket == null
+                || !ticket.trim().matches("[a-zA-Z0-9.\\-]{1,32}")
+                || pagina < 0
+                || tamanho < 1
+                || tamanho > 100) {
+            throw new BadRequestException(
+                    "Informe ativo e paginação válidos (até 100 lançamentos por página)");
         }
-        return gateway.listarLancamentos(usuarioId, carteiraId, ticket.trim().toUpperCase(Locale.ROOT), pagina, tamanho);
+        return gateway.listarLancamentos(
+                usuarioId, carteiraId, ticket.trim().toUpperCase(Locale.ROOT), pagina, tamanho);
     }
 
     @Override
@@ -85,18 +92,35 @@ public class CarteiraUsuarioUseCaseImpl implements CarteiraUsuarioUseCase {
     }
 
     @Override
-    public void registrarLancamento(Long usuarioId, Long carteiraId, String ticket, TipoOperacaoEnum tipo,
-                                    Integer quantidade, BigDecimal precoUnitario, LocalDateTime data) {
+    public void registrarLancamento(
+            Long usuarioId,
+            Long carteiraId,
+            String ticket,
+            TipoOperacaoEnum tipo,
+            Integer quantidade,
+            BigDecimal precoUnitario,
+            LocalDateTime data) {
         validarUsuario(usuarioId);
-        if (carteiraId == null || carteiraId <= 0
-                || ticket == null || ticket.isBlank()
-                || tipo == null || quantidade == null || quantidade <= 0
+        if (carteiraId == null
+                || carteiraId <= 0
+                || ticket == null
+                || ticket.isBlank()
+                || tipo == null
+                || quantidade == null
+                || quantidade <= 0
                 || !ValidadorPreco.valido(precoUnitario, 2, 36)) {
             throw new BadRequestException(
-                    "Informe carteira, ticket, tipo e quantidade válidos e preço com até duas casas decimais");
+                    "Informe carteira, ticket, tipo e quantidade válidos e preço com até duas casas"
+                            + " decimais");
         }
-        gateway.registrarLancamento(usuarioId, carteiraId, ticket.trim().toUpperCase(Locale.ROOT), tipo,
-                quantidade, precoUnitario, data == null ? LocalDateTime.now() : data);
+        gateway.registrarLancamento(
+                usuarioId,
+                carteiraId,
+                ticket.trim().toUpperCase(Locale.ROOT),
+                tipo,
+                quantidade,
+                precoUnitario,
+                data == null ? LocalDateTime.now() : data);
     }
 
     private void validarCarteira(Long carteiraId) {
@@ -111,6 +135,7 @@ public class CarteiraUsuarioUseCaseImpl implements CarteiraUsuarioUseCase {
         }
         return nome.trim();
     }
+
     private void validarUsuario(Long usuarioId) {
         if (usuarioId == null || usuarioId <= 0) {
             throw new BadRequestException("Usuário não identificado");

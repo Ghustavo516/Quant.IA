@@ -2,6 +2,7 @@ package com.quantia.entrypoint.controllers.handler;
 
 import com.quantia.domain.exception.BadRequestException;
 import com.quantia.domain.exception.ResourceNotFoundException;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;

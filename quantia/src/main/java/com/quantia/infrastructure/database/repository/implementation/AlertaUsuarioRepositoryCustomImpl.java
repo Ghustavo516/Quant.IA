@@ -6,8 +6,8 @@ import com.quantia.infrastructure.database.repository.AlertaUsuarioRepositoryCus
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
-import org.springframework.stereotype.Repository;
 
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
@@ -23,23 +23,32 @@ public class AlertaUsuarioRepositoryCustomImpl implements AlertaUsuarioRepositor
 
     @Override
     public List<Long> buscarIdsPorStatus(StatusAlertaEnum status) {
-        return entityManager.createQuery("select a.id from AlertaUsuarioEntity a where a.status = :status", Long.class)
+        return entityManager.createQuery(
+                        "select a.id from AlertaUsuarioEntity a where a.status = :status",
+                        Long.class)
                 .setParameter("status", status)
                 .getResultList();
     }
 
     @Override
     public List<Object[]> buscarIdsETicketsPorStatus(StatusAlertaEnum status) {
-        return entityManager.createQuery("select a.id, a.ativo.codigo from AlertaUsuarioEntity a where a.status = :status", Object[].class)
+        return entityManager.createQuery(
+                        "select a.id, a.ativo.codigo from AlertaUsuarioEntity a where a.status ="
+                                + " :status",
+                        Object[].class)
                 .setParameter("status", status)
                 .getResultList();
     }
 
     @Override
     public Optional<AlertaUsuarioEntity> buscarParaAlteracao(Long id) {
-        return entityManager.createQuery("select a from AlertaUsuarioEntity a where a.id = :id", AlertaUsuarioEntity.class)
+        return entityManager.createQuery(
+                        "select a from AlertaUsuarioEntity a where a.id = :id",
+                AlertaUsuarioEntity.class)
                 .setParameter("id", id)
                 .setLockMode(LockModeType.PESSIMISTIC_WRITE)
-                .getResultList().stream().findFirst();
+                .getResultList()
+                .stream()
+                .findFirst();
     }
 }

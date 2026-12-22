@@ -1,10 +1,8 @@
 package com.quantia.infrastructure.client.brapi.dto;
 
-import java.time.Instant;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import java.util.List;
 
-public record BrapiResponseDto(
-        List<BrapiAtivoDto> results,
-        Instant requestedAt,
-        Long took
-) {}
+@JsonIgnoreProperties(ignoreUnknown = true)
+public record BrapiResponseDto(List<BrapiAtivoDto> results) {}

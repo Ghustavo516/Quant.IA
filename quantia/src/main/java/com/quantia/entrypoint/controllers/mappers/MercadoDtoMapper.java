@@ -8,6 +8,7 @@ import com.quantia.generated.model.AlertaDto;
 import com.quantia.generated.model.AtivoDto;
 import com.quantia.generated.model.CotacaoDto;
 import com.quantia.generated.model.TipoCondicaoAlertaDto;
+
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
@@ -18,13 +19,17 @@ import java.util.List;
 public interface MercadoDtoMapper extends DataDtoMapper {
 
     AtivoVariavelDomain toDomain(AtivoDto ativo);
+
     AtivoDto toResponse(AtivoVariavelDomain ativo);
+
     AlertaDto toResponse(AlertaDomain alerta);
 
     @Mapping(target = "ativo.ticket", source = "ativo")
     CotacaoDto toResponse(CotacaoDomain cotacao);
 
     TipoCondicaoAlertaEnum toCondicao(TipoCondicaoAlertaDto condicao);
+
     List<AtivoDto> toAtivos(List<AtivoVariavelDomain> ativos);
+
     List<AlertaDto> toAlertas(List<AlertaDomain> alertas);
 }

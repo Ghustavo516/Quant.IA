@@ -1,15 +1,16 @@
 package com.quantia.application.usecase.usuario;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 import com.quantia.application.gateway.UsuarioGateway;
 import com.quantia.application.usecase.usuario.implementation.UsuarioTelegramUseCaseImpl;
 import com.quantia.domain.exception.BadRequestException;
 import com.quantia.domain.model.UsuarioDomain;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 class UsuarioTelegramUseCaseTest {
     private final UsuarioGateway gateway = mock(UsuarioGateway.class);
@@ -18,11 +19,13 @@ class UsuarioTelegramUseCaseTest {
 
     @Test
     void criaUsuarioNaPrimeiraMensagem() {
-        when(gateway.salvar(any())).thenAnswer(invocation -> {
-            UsuarioDomain usuario = invocation.getArgument(0);
-            usuario.setIdUsuario(7L);
-            return usuario;
-        });
+        when(gateway.salvar(any()))
+                .thenAnswer(
+                        invocation -> {
+                            UsuarioDomain usuario = invocation.getArgument(0);
+                            usuario.setIdUsuario(7L);
+                            return usuario;
+                        });
         var usuario = useCase.obterOuCriar(55L, 56L);
         assertEquals(7L, usuario.getIdUsuario());
         assertEquals(55L, usuario.getIdTelegramUsuario());

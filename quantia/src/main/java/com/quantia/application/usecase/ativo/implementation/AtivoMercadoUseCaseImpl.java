@@ -5,6 +5,7 @@ import com.quantia.application.usecase.ativo.AtivoMercadoUseCase;
 import com.quantia.domain.exception.BadRequestException;
 import com.quantia.domain.exception.ResourceNotFoundException;
 import com.quantia.domain.model.AtivoVariavelDomain;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -32,9 +33,11 @@ public class AtivoMercadoUseCaseImpl implements AtivoMercadoUseCase {
 
     @Override
     public AtivoVariavelDomain cadastrar(AtivoVariavelDomain ativo) {
-        if (ativo == null || ativo.getNome() == null
+        if (ativo == null
+                || ativo.getNome() == null
                 || ativo.getNome().isBlank()
-                || ativo.getNome().trim().length() > 255 || ativo.getTipo() == null) {
+                || ativo.getNome().trim().length() > 255
+                || ativo.getTipo() == null) {
             throw new BadRequestException("Informe nome, ticket e tipo do ativo");
         }
         String ticket = normalizarTicket(ativo.getTicket());
@@ -49,7 +52,8 @@ public class AtivoMercadoUseCaseImpl implements AtivoMercadoUseCase {
     }
 
     private String normalizarTicket(String ticket) {
-        if (ticket == null || ticket.isBlank()
+        if (ticket == null
+                || ticket.isBlank()
                 || ticket.trim().length() > 32
                 || !ticket.trim().matches("[a-zA-Z0-9.\\-]+")) {
             throw new BadRequestException("Informe um ticket válido");

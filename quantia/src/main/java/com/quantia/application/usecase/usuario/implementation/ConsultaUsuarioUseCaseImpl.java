@@ -6,6 +6,7 @@ import com.quantia.application.usecase.usuario.ConsultaUsuarioUseCase;
 import com.quantia.application.usecase.usuario.UsuarioTelegramUseCase;
 import com.quantia.domain.exception.BadRequestException;
 import com.quantia.domain.model.UsuarioDomain;
+
 import org.springframework.stereotype.Service;
 
 @Service
@@ -15,8 +16,10 @@ public class ConsultaUsuarioUseCaseImpl implements ConsultaUsuarioUseCase {
     private final CarteiraUsuarioUseCase carteiras;
     private final AlertaUsuarioUseCase alertas;
 
-    public ConsultaUsuarioUseCaseImpl(UsuarioTelegramUseCase telegram, CarteiraUsuarioUseCase carteiras,
-                                      AlertaUsuarioUseCase alertas) {
+    public ConsultaUsuarioUseCaseImpl(
+            UsuarioTelegramUseCase telegram,
+            CarteiraUsuarioUseCase carteiras,
+            AlertaUsuarioUseCase alertas) {
         this.telegram = telegram;
         this.carteiras = carteiras;
         this.alertas = alertas;

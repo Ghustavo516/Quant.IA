@@ -1,6 +1,7 @@
 package com.quantia.infrastructure.database.repository;
 
 import com.quantia.infrastructure.database.entities.OperacaoExecutadaEntity;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

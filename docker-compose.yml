@@ -31,24 +31,7 @@ services:
     mem_limit: "${OLLAMA_MEMORY_LIMIT:-6g}"
     memswap_limit: "${OLLAMA_MEMORY_LIMIT:-6g}"
     cpus: "${OLLAMA_CPUS:-8.0}"
-    entrypoint: ["/bin/sh", "-c"]
-    command:
-      - |
-        mkdir -p "$$CUDA_CACHE_PATH"
-        if [ "$${LLM_MODEL}" = "quantia-qwen3:fast" ]; then
-          export OLLAMA_GO_TEMPLATE=1
-        fi
-        ollama serve &
-        until ollama list > /dev/null 2>&1; do sleep 1; done
-        if ! ollama show "$${LLM_MODEL}" > /dev/null 2>&1; then
-          if [ "$${LLM_MODEL}" = "quantia-qwen3:fast" ]; then
-            base_model=$$(awk '$$1 == "FROM" { print $$2; exit }' /etc/ollama/Modelfile)
-            ollama pull "$$base_model" && ollama create "$${LLM_MODEL}" -f /etc/ollama/Modelfile || exit 1
-          else
-            ollama pull "$${LLM_MODEL}" || exit 1
-          fi
-        fi
-        wait
+    entrypoint: ["/bin/sh", "/etc/ollama/start.sh"]
     environment:
       LLM_MODEL: "${LLM_MODEL:-quantia-qwen3:fast}"
       NVIDIA_VISIBLE_DEVICES: "all"
@@ -56,7 +39,8 @@ services:
       CUDA_CACHE_PATH: "/root/.ollama/cuda-cache"
       OLLAMA_FLASH_ATTENTION: "1"
       OLLAMA_KV_CACHE_TYPE: "${OLLAMA_KV_CACHE_TYPE:-q4_0}"
-      LLAMA_ARG_SPEC_TYPE: "${OLLAMA_SPEC_TYPE:-none}"
+      LLAMA_ARG_SPEC_TYPE: "${OLLAMA_SPEC_TYPE:-ngram-cache}"
+      LLAMA_ARG_SPEC_DRAFT_N_MAX: "8"
       OLLAMA_NUM_PARALLEL: "1"
       OLLAMA_MAX_LOADED_MODELS: "1"
       OLLAMA_MAX_QUEUE: "8"
@@ -64,6 +48,7 @@ services:
     volumes:
       - ollama_data:/root/.ollama
       - ./ollama/Modelfile:/etc/ollama/Modelfile:ro
+      - ./ollama/start.sh:/etc/ollama/start.sh:ro
     ports:
       - "127.0.0.1:11434:11434"
     deploy:
@@ -74,7 +59,7 @@ services:
               count: 1
               capabilities: [gpu]
     healthcheck:
-      test: ["CMD-SHELL", "ollama show \"$${LLM_MODEL}\" > /dev/null 2>&1"]
+      test: ["CMD-SHELL", "test -f /tmp/ollama-ready && ollama show \"$${LLM_MODEL}\" > /dev/null 2>&1"]
       interval: 10s
       timeout: 5s
       retries: 60
@@ -111,6 +96,7 @@ services:
       LLM_NUM_PREDICT: "${LLM_NUM_PREDICT:-256}"
       LLM_NUM_GPU: "${LLM_NUM_GPU:-37}"
       LLM_NUM_BATCH: "${LLM_NUM_BATCH:-64}"
+      LLM_NUM_THREAD: "${LLM_NUM_THREAD:-4}"
       IA_MAX_CONVERSAS: "${IA_MAX_CONVERSAS:-200}"
       IA_MEMORIA_TTL_MINUTOS: "${IA_MEMORIA_TTL_MINUTOS:-30}"
       IA_MAX_MENSAGENS: "${IA_MAX_MENSAGENS:-12}"
@@ -120,6 +106,7 @@ services:
       TELEGRAM_QUEUE_CAPACITY: "${TELEGRAM_QUEUE_CAPACITY:-100}"
       TELEGRAM_RECOVERY_INTERVAL_MS: "${TELEGRAM_RECOVERY_INTERVAL_MS:-5000}"
       QUANTIA_API_ENABLED: "${QUANTIA_API_ENABLED:-true}"
+      BRAPI_URL: "${BRAPI_URL:-https://brapi.dev}"
       BRAPI_TOKEN: "${BRAPI_TOKEN:-}"
       NOTIFICACOES_INTERVALO_MS: "${NOTIFICACOES_INTERVALO_MS:-5000}"
       NOTIFICACOES_MAX_TENTATIVAS: "${NOTIFICACOES_MAX_TENTATIVAS:-5}"
@@ -128,6 +115,12 @@ services:
       HTTP_READ_TIMEOUT: "${HTTP_READ_TIMEOUT:-60s}"
     ports:
       - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/ms-quantia/ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
     logging:
       driver: json-file
       options:

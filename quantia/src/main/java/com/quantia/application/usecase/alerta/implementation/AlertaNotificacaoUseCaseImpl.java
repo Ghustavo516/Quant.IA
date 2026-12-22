@@ -8,6 +8,7 @@ import com.quantia.application.usecase.alerta.AlertaNotificacaoUseCase;
 import com.quantia.domain.enums.StatusAlertaEnum;
 import com.quantia.domain.model.AlertaDomain;
 import com.quantia.domain.model.CotacaoDomain;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
@@ -31,9 +32,12 @@ public class AlertaNotificacaoUseCaseImpl implements AlertaNotificacaoUseCase {
 
     private final long maximoMinutosCotacao;
 
-    public AlertaNotificacaoUseCaseImpl(AlertaUsuarioGateway alertas, CotacaoMercadoGateway cotacoes,
-                                        UsuarioGateway usuarios, NotificacaoAlertaGateway notificacoes,
-                                        @Value("${quantia.alertas.maximo-minutos-cotacao:15}") long maximoMinutosCotacao) {
+    public AlertaNotificacaoUseCaseImpl(
+            AlertaUsuarioGateway alertas,
+            CotacaoMercadoGateway cotacoes,
+            UsuarioGateway usuarios,
+            NotificacaoAlertaGateway notificacoes,
+            @Value("${quantia.alertas.maximo-minutos-cotacao:15}") long maximoMinutosCotacao) {
         this.alertas = alertas;
         this.cotacoes = cotacoes;
         this.usuarios = usuarios;
@@ -61,11 +65,25 @@ public class AlertaNotificacaoUseCaseImpl implements AlertaNotificacaoUseCase {
         if (alerta == null || alerta.getStatus() != StatusAlertaEnum.ATIVO) {
             return;
         }
-        var cotacao = cotacaoInformada != null ? cotacaoInformada : cotacoes.consultarUltimaPorAtivo(alerta.getAtivo().getId()).orElse(null);
-        if (cotacao == null || cotacao.getData() == null || cotacao.getPreco() == null
-                || (cotacaoInformada != null && !alerta.getAtivo().getTicket().equalsIgnoreCase(cotacao.getAtivo()))
-                || cotacao.getData().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime().isBefore(LocalDateTime.now().minusMinutes(maximoMinutosCotacao))
-                || cotacao.getData().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime().isAfter(LocalDateTime.now().plusMinutes(1))
+        var cotacao =
+                cotacaoInformada != null
+                        ? cotacaoInformada
+                        : cotacoes.consultarUltimaPorAtivo(alerta.getAtivo().getId()).orElse(null);
+        if (cotacao == null
+                || cotacao.getData() == null
+                || cotacao.getPreco() == null
+                || (cotacaoInformada != null
+                        && !alerta.getAtivo().getTicket().equalsIgnoreCase(cotacao.getAtivo()))
+                || cotacao.getData()
+                        .toInstant()
+                        .atZone(ZoneId.systemDefault())
+                        .toLocalDateTime()
+                        .isBefore(LocalDateTime.now().minusMinutes(maximoMinutosCotacao))
+                || cotacao.getData()
+                        .toInstant()
+                        .atZone(ZoneId.systemDefault())
+                        .toLocalDateTime()
+                        .isAfter(LocalDateTime.now().plusMinutes(1))
                 || !atingiu(alerta, cotacao.getPreco())) {
             return;
         }
@@ -73,11 +91,12 @@ public class AlertaNotificacaoUseCaseImpl implements AlertaNotificacaoUseCase {
         if (usuario == null || usuario.getIdConversaTelegram() == null) {
             return;
         }
-        notificacoes.enfileirar(alertaId, usuario.getIdConversaTelegram(), String.format(
-                "Alerta: %s está em R$ %s (preço alvo: R$ %s).",
-                alerta.getAtivo().getTicket(),
-                cotacao.getPreco().toPlainString(),
-                alerta.getPrecoAlvo().toPlainString()));
+        notificacoes.enfileirar(alertaId, usuario.getIdConversaTelegram(),
+                String.format(
+                        "Alerta: %s está em R$ %s (preço alvo: R$ %s).",
+                        alerta.getAtivo().getTicket(),
+                        cotacao.getPreco().toPlainString(),
+                        alerta.getPrecoAlvo().toPlainString()));
         alertas.marcarDisparado(alertaId);
     }
 

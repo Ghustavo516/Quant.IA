@@ -1,20 +1,21 @@
 package com.quantia.application.usecase.carteira;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 import com.quantia.application.gateway.CarteiraUsuarioGateway;
 import com.quantia.application.usecase.carteira.implementation.CarteiraUsuarioUseCaseImpl;
 import com.quantia.domain.enums.TipoOperacaoEnum;
 import com.quantia.domain.exception.BadRequestException;
 import com.quantia.domain.exception.ResourceNotFoundException;
 import com.quantia.domain.model.CarteiraDomain;
+
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 class CarteiraUsuarioUseCaseTest {
 
@@ -52,13 +53,38 @@ class CarteiraUsuarioUseCaseTest {
     @Test
     void registraLancamentoComUsuarioETicketNormalizado() {
         LocalDateTime data = LocalDateTime.of(2026, 1, 5, 10, 0);
-        useCase.registrarLancamento(1L, 9L, " petr4 ", TipoOperacaoEnum.ENTRADA,
-                10, new BigDecimal("35.00"), data);
-        verify(gateway).registrarLancamento(1L, 9L, "PETR4", TipoOperacaoEnum.ENTRADA,
-                10, new BigDecimal("35.00"), data);
-        assertThrows(BadRequestException.class, () -> useCase.registrarLancamento(1L, 9L,
-                "PETR4", TipoOperacaoEnum.ENTRADA, 0, BigDecimal.ONE, data));
-        assertThrows(BadRequestException.class, () -> useCase.registrarLancamento(1L, 9L,
-                "PETR4", TipoOperacaoEnum.ENTRADA, 1, new BigDecimal("1.001"), data));
+        useCase.registrarLancamento(
+                1L, 9L, " petr4 ", TipoOperacaoEnum.ENTRADA, 10, new BigDecimal("35.00"), data);
+        verify(gateway)
+                .registrarLancamento(
+                        1L,
+                        9L,
+                        "PETR4",
+                        TipoOperacaoEnum.ENTRADA,
+                        10,
+                        new BigDecimal("35.00"),
+                        data);
+        assertThrows(
+                BadRequestException.class,
+                () ->
+                        useCase.registrarLancamento(
+                                1L,
+                                9L,
+                                "PETR4",
+                                TipoOperacaoEnum.ENTRADA,
+                                0,
+                                BigDecimal.ONE,
+                                data));
+        assertThrows(
+                BadRequestException.class,
+                () ->
+                        useCase.registrarLancamento(
+                                1L,
+                                9L,
+                                "PETR4",
+                                TipoOperacaoEnum.ENTRADA,
+                                1,
+                                new BigDecimal("1.001"),
+                                data));
     }
 }

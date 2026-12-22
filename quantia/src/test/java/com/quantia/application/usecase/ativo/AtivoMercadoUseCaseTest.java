@@ -1,19 +1,20 @@
 package com.quantia.application.usecase.ativo;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.*;
+
 import com.quantia.application.gateway.AtivoMercadoGateway;
 import com.quantia.application.usecase.ativo.implementation.AtivoMercadoUseCaseImpl;
 import com.quantia.domain.enums.TipoVariavelEnum;
 import com.quantia.domain.exception.BadRequestException;
 import com.quantia.domain.exception.ResourceNotFoundException;
 import com.quantia.domain.model.AtivoVariavelDomain;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.argThat;
-import static org.mockito.Mockito.*;
 
 class AtivoMercadoUseCaseTest {
 
@@ -30,7 +31,12 @@ class AtivoMercadoUseCaseTest {
 
         assertNull(resultado.getId());
         assertEquals("PETR4", resultado.getTicket());
-        verify(gateway).salvar(argThat(salvo -> salvo.getId() == null && salvo.getTicket().equals("PETR4")));
+        verify(gateway)
+                .salvar(
+                        argThat(
+                                salvo ->
+                                        salvo.getId() == null
+                                                && salvo.getTicket().equals("PETR4")));
     }
 
     @Test

@@ -1,17 +1,17 @@
 package com.quantia.infrastructure.ai;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.messages.Message;
 
 import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class OrcamentoConversaTest {
 
@@ -21,7 +21,9 @@ class OrcamentoConversaTest {
         var sessao = sessoes.obter("a");
         sessao.registrar("oi", "resposta anterior");
         sessao.registrar("agora", "resposta");
-        assertEquals(List.of("agora", "resposta"), sessao.historico().stream().map(Message::getText).toList());
+        assertEquals(
+                List.of("agora", "resposta"),
+                sessao.historico().stream().map(Message::getText).toList());
         sessao.registrar("x".repeat(31), "resposta");
         assertTrue(sessao.historico().isEmpty());
     }

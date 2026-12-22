@@ -2,6 +2,7 @@ package com.quantia.infrastructure.database.mappers;
 
 import com.quantia.domain.model.AtivoVariavelDomain;
 import com.quantia.infrastructure.database.entities.AtivoMercadoEntity;
+
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;

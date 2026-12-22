@@ -1,14 +1,19 @@
 package com.quantia.entrypoint.telegram;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 import com.quantia.application.port.input.ChatbotUseCase;
 import com.quantia.application.port.output.MessageSenderPort;
 import com.quantia.application.usecase.carteira.CarteiraUsuarioUseCase;
 import com.quantia.application.usecase.usuario.UsuarioTelegramUseCase;
-import com.quantia.infrastructure.database.entities.TarefaTelegramEntity;
+import com.quantia.infrastructure.database.enums.EstadoTarefaTelegramEnum;
 import com.quantia.infrastructure.database.repository.OperacaoExecutadaRepository;
 import com.quantia.infrastructure.database.repository.TarefaTelegramRepository;
 import com.quantia.infrastructure.idempotency.ContextoExecucao;
 import com.quantia.infrastructure.idempotency.OperacoesIdempotentes;
+import com.quantia.infrastructure.telegram.FilaTelegram;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,35 +25,29 @@ import java.time.LocalDateTime;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-
-@SpringBootTest(properties = {
-        "spring.datasource.url=jdbc:h2:mem:tarefas;MODE=MySQL;DB_CLOSE_DELAY=-1",
-        "spring.datasource.username=sa", "spring.datasource.password=",
-        "spring.datasource.driver-class-name=org.h2.Driver",
-        "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
-        "spring.jpa.hibernate.ddl-auto=create-drop", "telegram.enabled=false"
-})
+@SpringBootTest(
+        properties = {
+            "spring.datasource.url=jdbc:h2:mem:tarefas;MODE=MySQL;DB_CLOSE_DELAY=-1",
+            "spring.datasource.username=sa",
+            "spring.datasource.password=",
+            "spring.datasource.driver-class-name=org.h2.Driver",
+            "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
+            "spring.jpa.hibernate.ddl-auto=create-drop",
+            "telegram.enabled=false"
+        })
 class FilaTelegramIntegrationTest {
 
-    @Autowired
-    private TarefaTelegramRepository tarefas;
+    @Autowired private TarefaTelegramRepository tarefas;
 
-    @Autowired
-    private OperacaoExecutadaRepository registros;
+    @Autowired private OperacaoExecutadaRepository registros;
 
-    @Autowired
-    private OperacoesIdempotentes operacoes;
+    @Autowired private OperacoesIdempotentes operacoes;
 
-    @Autowired
-    private PlatformTransactionManager manager;
+    @Autowired private PlatformTransactionManager manager;
 
-    @Autowired
-    private CarteiraUsuarioUseCase carteiras;
+    @Autowired private CarteiraUsuarioUseCase carteiras;
 
-    @Autowired
-    private UsuarioTelegramUseCase usuarios;
+    @Autowired private UsuarioTelegramUseCase usuarios;
 
     private ChatbotUseCase chatbot;
 
@@ -65,7 +64,9 @@ class FilaTelegramIntegrationTest {
         chatbot = mock(ChatbotUseCase.class);
         sender = mock(MessageSenderPort.class);
         router = mock(TelegramCommandRouter.class);
-        fila = new FilaTelegram(tarefas, operacoes, router, chatbot, sender, manager, 100, "123:nao-usado");
+        fila =
+                new FilaTelegram(
+                        tarefas, operacoes, router, chatbot, sender, manager, 100, "123:nao-usado");
     }
 
     @AfterEach
@@ -90,14 +91,21 @@ class FilaTelegramIntegrationTest {
         Long usuario = usuarios.obterOuCriar(120L, 120L).getIdUsuario();
         int antes = carteiras.listarResumo(usuario).size();
         ContextoExecucao.definir("teste:atomicidade");
-        assertThrows(IllegalStateException.class, () -> operacoes.executar("falha", () -> {
-            carteiras.criar(usuario, "Não pode persistir");
-            throw new IllegalStateException("falha simulada");
-        }));
+        assertThrows(
+                IllegalStateException.class,
+                () ->
+                        operacoes.executar(
+                                "falha",
+                                () -> {
+                                    carteiras.criar(usuario, "Não pode persistir");
+                                    throw new IllegalStateException("falha simulada");
+                                }));
         assertEquals(antes, carteiras.listarResumo(usuario).size());
         assertTrue(operacoes.resultados("teste:atomicidade").isEmpty());
 
-        String primeira = operacoes.executar("criar", () -> "Carteira " + carteiras.criar(usuario, "Única").getId());
+        String primeira =
+                operacoes.executar(
+                        "criar", () -> "Carteira " + carteiras.criar(usuario, "Única").getId());
         assertEquals(primeira, operacoes.executar("criar", () -> fail("Não pode repetir")));
         assertEquals(antes + 1, carteiras.listarResumo(usuario).size());
     }
@@ -116,11 +124,13 @@ class FilaTelegramIntegrationTest {
     void comandoDeOutraConversaNaoEsperaInferenciaMasMesmaConversaMantemOrdem() throws Exception {
         var entrou = new CountDownLatch(1);
         var liberar = new CountDownLatch(1);
-        when(chatbot.execute(20L, 10L, "lento")).thenAnswer(i -> {
-            entrou.countDown();
-            assertTrue(liberar.await(5, TimeUnit.SECONDS));
-            return "concluído";
-        });
+        when(chatbot.execute(20L, 10L, "lento"))
+                .thenAnswer(
+                        i -> {
+                            entrou.countDown();
+                            assertTrue(liberar.await(5, TimeUnit.SECONDS));
+                            return "concluído";
+                        });
         when(router.execute("/ajuda", 30L, 30L)).thenReturn("ajuda");
         when(router.execute("/status", 20L, 10L)).thenReturn("status");
         try {
@@ -141,16 +151,21 @@ class FilaTelegramIntegrationTest {
     @Test
     void falhaNoEnvioRepeteSomenteResposta() {
         when(chatbot.execute(20L, 10L, "pedido")).thenReturn("feito");
-        doThrow(new IllegalStateException("rede")).doNothing().when(sender).sendMessage(10L, "feito");
+        doThrow(new IllegalStateException("rede"))
+                .doNothing()
+                .when(sender)
+                .sendMessage(10L, "feito");
         fila.receber(6, 20L, 10L, "pedido");
         verify(sender, timeout(3000)).sendMessage(10L, "feito");
         fila.encerrar();
         var tarefa = tarefas.findAll().getFirst();
-        assertEquals(TarefaTelegramEntity.Estado.CONCLUIDA, tarefa.getEstado());
+        assertEquals(EstadoTarefaTelegramEnum.CONCLUIDA, tarefa.getEstado());
         assertFalse(tarefa.isEntregue());
         tarefa.setProximaTentativa(LocalDateTime.now().minusMinutes(1));
         tarefas.saveAndFlush(tarefa);
-        fila = new FilaTelegram(tarefas, operacoes, router, chatbot, sender, manager, 100, "123:nao-usado");
+        fila =
+                new FilaTelegram(
+                        tarefas, operacoes, router, chatbot, sender, manager, 100, "123:nao-usado");
         fila.recuperar();
         fila.despachar();
         verify(sender, timeout(3000).times(2)).sendMessage(10L, "feito");

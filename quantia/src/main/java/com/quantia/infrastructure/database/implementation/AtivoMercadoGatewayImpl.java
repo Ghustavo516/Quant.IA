@@ -5,6 +5,7 @@ import com.quantia.domain.exception.BadRequestException;
 import com.quantia.domain.model.AtivoVariavelDomain;
 import com.quantia.infrastructure.database.mappers.AtivoEntityMapper;
 import com.quantia.infrastructure.database.repository.AtivoMercadoRepository;
+
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 

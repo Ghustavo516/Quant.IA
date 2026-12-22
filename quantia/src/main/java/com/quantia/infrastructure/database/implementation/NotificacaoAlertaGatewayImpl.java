@@ -3,6 +3,7 @@ package com.quantia.infrastructure.database.implementation;
 import com.quantia.application.gateway.NotificacaoAlertaGateway;
 import com.quantia.infrastructure.database.entities.NotificacaoAlertaEntity;
 import com.quantia.infrastructure.database.repository.NotificacaoAlertaRepository;
+
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;

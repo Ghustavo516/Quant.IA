@@ -1,26 +1,5 @@
 package com.quantia.application.usecase.alerta;
 
-import com.quantia.application.gateway.AlertaUsuarioGateway;
-import com.quantia.application.gateway.CotacaoMercadoGateway;
-import com.quantia.application.gateway.NotificacaoAlertaGateway;
-import com.quantia.application.gateway.UsuarioGateway;
-import com.quantia.application.usecase.alerta.implementation.AlertaNotificacaoUseCaseImpl;
-import com.quantia.domain.enums.StatusAlertaEnum;
-import com.quantia.domain.enums.TipoCondicaoAlertaEnum;
-import com.quantia.domain.model.AlertaDomain;
-import com.quantia.domain.model.AtivoVariavelDomain;
-import com.quantia.domain.model.CotacaoDomain;
-import com.quantia.domain.model.UsuarioDomain;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
-
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.util.Date;
-import java.util.Optional;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -35,6 +14,28 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+
+import com.quantia.application.gateway.AlertaUsuarioGateway;
+import com.quantia.application.gateway.CotacaoMercadoGateway;
+import com.quantia.application.gateway.NotificacaoAlertaGateway;
+import com.quantia.application.gateway.UsuarioGateway;
+import com.quantia.application.usecase.alerta.implementation.AlertaNotificacaoUseCaseImpl;
+import com.quantia.domain.enums.StatusAlertaEnum;
+import com.quantia.domain.enums.TipoCondicaoAlertaEnum;
+import com.quantia.domain.model.AlertaDomain;
+import com.quantia.domain.model.AtivoVariavelDomain;
+import com.quantia.domain.model.CotacaoDomain;
+import com.quantia.domain.model.UsuarioDomain;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Date;
+import java.util.Optional;
 
 class AlertaNotificacaoUseCaseTest {
 
@@ -63,7 +64,9 @@ class AlertaNotificacaoUseCaseTest {
             alerta.setStatus(StatusAlertaEnum.DISPARADO);
             return null;
         })
-                .when(alertas).marcarDisparado(1L);
+        .when(alertas)
+        .marcarDisparado(1L);
+
         useCase.verificar(1L);
         useCase.verificar(1L);
 
@@ -87,11 +90,11 @@ class AlertaNotificacaoUseCaseTest {
 
     @ParameterizedTest
     @CsvSource({
-            "MAIOR,39,false", "MAIOR,40,false", "MAIOR,41,true",
-            "MAIOR_IGUAL,39,false", "MAIOR_IGUAL,40,true", "MAIOR_IGUAL,41,true",
-            "MENOR,39,true", "MENOR,40,false", "MENOR,41,false",
-            "MENOR_IGUAL,39,true", "MENOR_IGUAL,40,true", "MENOR_IGUAL,41,false",
-            "IGUAL,39,false", "IGUAL,40,true", "IGUAL,41,false"
+        "MAIOR,39,false", "MAIOR,40,false", "MAIOR,41,true",
+        "MAIOR_IGUAL,39,false", "MAIOR_IGUAL,40,true", "MAIOR_IGUAL,41,true",
+        "MENOR,39,true", "MENOR,40,false", "MENOR,41,false",
+        "MENOR_IGUAL,39,true", "MENOR_IGUAL,40,true", "MENOR_IGUAL,41,false",
+        "IGUAL,39,false", "IGUAL,40,true", "IGUAL,41,false"
     })
     void avaliaTodasAsCondicoes(TipoCondicaoAlertaEnum condicao, String preco, boolean dispara) {
         var alerta = alerta();
@@ -99,7 +102,8 @@ class AlertaNotificacaoUseCaseTest {
         var usuario = new UsuarioDomain();
         usuario.setIdConversaTelegram(55L);
         when(alertas.buscarParaAlteracao(1L)).thenReturn(Optional.of(alerta));
-        when(cotacoes.consultarUltimaPorAtivo(2L)).thenReturn(Optional.of(cotacao(preco, LocalDateTime.now())));
+        when(cotacoes.consultarUltimaPorAtivo(2L))
+                .thenReturn(Optional.of(cotacao(preco, LocalDateTime.now())));
         when(usuarios.buscarPorId(3L)).thenReturn(Optional.of(usuario));
         useCase.verificar(1L);
         verify(notificacoes, times(dispara ? 1 : 0)).enfileirar(eq(1L), eq(55L), anyString());
@@ -109,11 +113,14 @@ class AlertaNotificacaoUseCaseTest {
     @Test
     void falhaAoEnfileirarNaoMarcaAlertaComoDisparado() {
         when(alertas.buscarParaAlteracao(1L)).thenReturn(Optional.of(alerta()));
-        when(cotacoes.consultarUltimaPorAtivo(2L)).thenReturn(Optional.of(cotacao("40", LocalDateTime.now())));
+        when(cotacoes.consultarUltimaPorAtivo(2L))
+                .thenReturn(Optional.of(cotacao("40", LocalDateTime.now())));
         var usuario = new UsuarioDomain();
         usuario.setIdConversaTelegram(55L);
         when(usuarios.buscarPorId(3L)).thenReturn(Optional.of(usuario));
-        doThrow(new IllegalStateException()).when(notificacoes).enfileirar(anyLong(), anyLong(), anyString());
+        doThrow(new IllegalStateException())
+                .when(notificacoes)
+                .enfileirar(anyLong(), anyLong(), anyString());
         assertThrows(IllegalStateException.class, () -> useCase.verificar(1L));
         verify(alertas, never()).marcarDisparado(anyLong());
     }

@@ -10,6 +10,7 @@ import com.quantia.generated.model.CarteiraResponseDto;
 import com.quantia.generated.model.CriarCarteiraRequestDto;
 import com.quantia.generated.model.LancamentoRequestDto;
 import com.quantia.generated.model.LancamentoResponseDto;
+
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -28,9 +29,10 @@ public class CarteiraUsuarioController implements CarteiraApi {
 
     private final CarteiraDtoMapper mapper;
 
-    public CarteiraUsuarioController(CarteiraUsuarioUseCase useCase,
-                                     UsuarioTelegramUseCase usuarios,
-                                     CarteiraDtoMapper mapper) {
+    public CarteiraUsuarioController(
+            CarteiraUsuarioUseCase useCase,
+            UsuarioTelegramUseCase usuarios,
+            CarteiraDtoMapper mapper) {
         this.useCase = useCase;
         this.usuarios = usuarios;
         this.mapper = mapper;
@@ -76,8 +78,8 @@ public class CarteiraUsuarioController implements CarteiraApi {
     }
 
     @Override
-    public ResponseEntity<List<LancamentoResponseDto>> listarLancamentos(Long id, Long telegramId, String ticket,
-                                                                         Integer pagina, Integer tamanho) {
+    public ResponseEntity<List<LancamentoResponseDto>> listarLancamentos(Long id, Long telegramId,
+                                                                         String ticket, Integer pagina, Integer tamanho) {
         Long usuarioId = usuarios.buscarIdPorTelegram(telegramId);
         var lancamentos = useCase.listarLancamentos(usuarioId, id, ticket, pagina, tamanho);
         return ResponseEntity.ok(mapper.toLancamentos(lancamentos));
@@ -88,8 +90,9 @@ public class CarteiraUsuarioController implements CarteiraApi {
         Long idUsuario = usuarios.buscarIdPorTelegram(telegramId);
         TipoOperacaoEnum tipo = mapper.toTipoOperacao(request.getTipo());
         LocalDateTime data = mapper.toData(request.getData());
-        useCase.registrarLancamento(idUsuario, id, request.getTicket(), tipo,
-                request.getQuantidade(), request.getPrecoUnitario(), data);
+        useCase.registrarLancamento(idUsuario, id, request.getTicket(),
+                tipo, request.getQuantidade(), request.getPrecoUnitario(),
+                data);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 }

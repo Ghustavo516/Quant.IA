@@ -10,6 +10,7 @@ import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -19,7 +20,9 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Entity
-@Table(name = "cotacao_mercado", indexes = @Index(name = "ix_cotacao_ativo_data", columnList = "ativo_mercado_id,data,id"))
+@Table(
+        name = "cotacao_mercado",
+        indexes = @Index(name = "ix_cotacao_ativo_data", columnList = "ativo_mercado_id,data,id"))
 public class CotacaoMercadoEntity {
 
     @Id

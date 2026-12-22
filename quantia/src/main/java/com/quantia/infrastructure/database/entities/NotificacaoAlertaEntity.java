@@ -1,6 +1,7 @@
 package com.quantia.infrastructure.database.entities;
 
 import com.quantia.infrastructure.database.enums.StatusNotificacaoEnum;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -11,6 +12,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -19,8 +21,10 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Entity
-@Table(name = "notificacao_alerta",
-        uniqueConstraints = @UniqueConstraint(name = "uk_notificacao_alerta", columnNames = "alerta_id"),
+@Table(
+        name = "notificacao_alerta",
+        uniqueConstraints =
+                @UniqueConstraint(name = "uk_notificacao_alerta", columnNames = "alerta_id"),
         indexes = @Index(name = "ix_notificacao_pendente", columnList = "status,disponivel_em"))
 public class NotificacaoAlertaEntity {
 

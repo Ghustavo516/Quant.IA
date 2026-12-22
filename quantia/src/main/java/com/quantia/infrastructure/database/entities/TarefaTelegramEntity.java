@@ -1,5 +1,7 @@
 package com.quantia.infrastructure.database.entities;
 
+import com.quantia.infrastructure.database.enums.EstadoTarefaTelegramEnum;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -10,6 +12,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -18,9 +21,10 @@ import java.time.LocalDateTime;
 @Entity
 @Getter
 @Setter
-@Table(name = "tarefa_telegram", indexes = @Index(name = "idx_tarefa_pendente", columnList = "estado,rapida,id"))
+@Table(
+        name = "tarefa_telegram",
+        indexes = @Index(name = "idx_tarefa_pendente", columnList = "estado,rapida,id"))
 public class TarefaTelegramEntity {
-    public enum Estado {PENDENTE, EXECUTANDO, CONCLUIDA}
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -43,10 +47,9 @@ public class TarefaTelegramEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private Estado estado;
+    private EstadoTarefaTelegramEnum estado;
 
-    @Lob
-    private String resposta;
+    @Lob private String resposta;
 
     @Column(nullable = false)
     private boolean entregue;

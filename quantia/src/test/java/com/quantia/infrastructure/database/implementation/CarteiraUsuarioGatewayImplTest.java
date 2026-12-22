@@ -1,5 +1,9 @@
 package com.quantia.infrastructure.database.implementation;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.*;
+
 import com.quantia.domain.enums.TipoOperacaoEnum;
 import com.quantia.domain.enums.TipoVariavelEnum;
 import com.quantia.infrastructure.database.entities.AtivoMercadoEntity;
@@ -14,15 +18,12 @@ import com.quantia.infrastructure.database.repository.AtivoMercadoRepository;
 import com.quantia.infrastructure.database.repository.AtivoPosicaoRepository;
 import com.quantia.infrastructure.database.repository.CarteiraRepository;
 import com.quantia.infrastructure.database.repository.LancamentoRendaVariavelRepository;
+
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.argThat;
-import static org.mockito.Mockito.*;
 
 class CarteiraUsuarioGatewayImplTest {
 
@@ -35,14 +36,11 @@ class CarteiraUsuarioGatewayImplTest {
     private final LancamentoRendaVariavelRepository lancamentoRepository =
             mock(LancamentoRendaVariavelRepository.class);
 
-    private final CarteiraUsuarioGatewayImpl gateway = new CarteiraUsuarioGatewayImpl(
-            repository, ativoRepository, posicaoRepository, lancamentoRepository,
-            carteiraMapper());
+    private final CarteiraUsuarioGatewayImpl gateway = new CarteiraUsuarioGatewayImpl(repository,
+        ativoRepository, posicaoRepository, lancamentoRepository, carteiraMapper());
 
     private static CarteiraEntityMapper carteiraMapper() {
-        return new CarteiraEntityMapperImpl(
-                new AtivoEntityMapperImpl(),
-                new DataEntityMapper());
+        return new CarteiraEntityMapperImpl(new AtivoEntityMapperImpl(), new DataEntityMapper());
     }
 
     @Test
@@ -70,8 +68,11 @@ class CarteiraUsuarioGatewayImplTest {
         var resultado = gateway.buscar(1L, 9L).orElseThrow();
 
         assertEquals("PETR4", resultado.getAtivoPosicaoVariavelList().getFirst().getAtivoVariavel().getTicket());
-        assertEquals(10, resultado.getAtivoPosicaoVariavelList()
-                .getFirst().getAtivoLancamentoList().getFirst().getQuantidade());
+
+        var quantidade = resultado.getAtivoPosicaoVariavelList().getFirst()
+            .getAtivoLancamentoList().getFirst().getQuantidade();
+
+        assertEquals(10, quantidade);
         verify(repository).findByIdAndIdUsuario(9L, 1L);
         assertTrue(gateway.buscar(2L, 9L).isEmpty());
     }
@@ -81,6 +82,6 @@ class CarteiraUsuarioGatewayImplTest {
         when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
         gateway.criar(4L, "Principal");
         verify(repository).save(argThat(entity -> entity.getIdUsuario().equals(4L)
-                && entity.getNome().equals("Principal")));
+            && entity.getNome().equals("Principal")));
     }
 }

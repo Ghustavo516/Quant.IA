@@ -2,6 +2,7 @@ package com.quantia.domain.model;
 
 import com.quantia.domain.enums.StatusAlertaEnum;
 import com.quantia.domain.enums.TipoCondicaoAlertaEnum;
+
 import lombok.Getter;
 import lombok.Setter;
 

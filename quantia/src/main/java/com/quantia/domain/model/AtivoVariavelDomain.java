@@ -1,6 +1,7 @@
 package com.quantia.domain.model;
 
 import com.quantia.domain.enums.TipoVariavelEnum;
+
 import lombok.Getter;
 import lombok.Setter;
 

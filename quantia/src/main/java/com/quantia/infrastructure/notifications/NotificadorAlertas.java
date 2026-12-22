@@ -5,6 +5,7 @@ import com.quantia.application.usecase.cotacao.CotacaoMercadoUseCase;
 import com.quantia.domain.enums.StatusAlertaEnum;
 import com.quantia.domain.model.CotacaoDomain;
 import com.quantia.infrastructure.database.repository.AlertaUsuarioRepository;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,15 +42,22 @@ public class NotificadorAlertas {
     private final Map<String, Falha> reconexoes = new LinkedHashMap<>();
 
     @Autowired
-    public NotificadorAlertas(AlertaUsuarioRepository repository, AlertaNotificacaoUseCase useCase,
-                              CotacaoMercadoUseCase cotacoes,
-                              @Value("${quantia.alertas.coletar-brapi:true}") boolean coletarBrapi,
-                              @Value("${quantia.alertas.backoff-maximo-segundos:900}") long maximo) {
+    public NotificadorAlertas(
+            AlertaUsuarioRepository repository,
+            AlertaNotificacaoUseCase useCase,
+            CotacaoMercadoUseCase cotacoes,
+            @Value("${quantia.alertas.coletar-brapi:true}") boolean coletarBrapi,
+            @Value("${quantia.alertas.backoff-maximo-segundos:900}") long maximo) {
         this(repository, useCase, cotacoes, coletarBrapi, maximo, Clock.systemUTC());
     }
 
-    public NotificadorAlertas(AlertaUsuarioRepository repository, AlertaNotificacaoUseCase useCase,
-                              CotacaoMercadoUseCase cotacoes, boolean coletarBrapi, long maximo, Clock clock) {
+    public NotificadorAlertas(
+            AlertaUsuarioRepository repository,
+            AlertaNotificacaoUseCase useCase,
+            CotacaoMercadoUseCase cotacoes,
+            boolean coletarBrapi,
+            long maximo,
+            Clock clock) {
         if (maximo < 60 || maximo > 86400) {
             throw new IllegalArgumentException("Backoff de alertas inválido");
         }
@@ -75,7 +83,9 @@ public class NotificadorAlertas {
     private void verificarComBrapi() {
         Map<String, List<Long>> alertasPorTicket = new LinkedHashMap<>();
         for (Object[] alerta : repository.buscarIdsETicketsPorStatus(StatusAlertaEnum.ATIVO)) {
-            alertasPorTicket.computeIfAbsent((String) alerta[1], ticket -> new ArrayList<>()).add((Long) alerta[0]);
+            alertasPorTicket
+                    .computeIfAbsent((String) alerta[1], ticket -> new ArrayList<>())
+                    .add((Long) alerta[0]);
         }
         reconexoes.keySet().retainAll(alertasPorTicket.keySet());
 
@@ -89,7 +99,14 @@ public class NotificadorAlertas {
             CotacaoDomain cotacao;
             try {
                 cotacao = cotacoes.consultarCotacao(ticket);
-                cotacoes.registrar(ticket, cotacao.getPreco(), cotacao.getData().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime(), "BRAPI");
+                cotacoes.registrar(
+                        ticket,
+                        cotacao.getPreco(),
+                        cotacao.getData()
+                                .toInstant()
+                                .atZone(ZoneId.systemDefault())
+                                .toLocalDateTime(),
+                        "BRAPI");
                 reconexoes.remove(ticket);
             } catch (RuntimeException exception) {
                 registrarFalha(ticket, falha, exception);
@@ -100,7 +117,10 @@ public class NotificadorAlertas {
                 try {
                     useCase.verificar(id, cotacao);
                 } catch (RuntimeException exception) {
-                    log.warn("Não foi possível processar o alerta {}: {}", id, exception.getClass().getSimpleName());
+                    log.warn(
+                            "Não foi possível processar o alerta {}: {}",
+                            id,
+                            exception.getClass().getSimpleName());
                 }
             }
         }
@@ -113,17 +133,22 @@ public class NotificadorAlertas {
         if (reconexoes.size() > 2000) {
             reconexoes.remove(reconexoes.keySet().iterator().next());
         }
-        log.warn("Não foi possível atualizar a cotação de {}: {}", ticket, exception.getClass().getSimpleName());
+        log.warn(
+                "Não foi possível atualizar a cotação de {}: {}",
+                ticket,
+                exception.getClass().getSimpleName());
     }
 
-    private record Falha(int tentativas, long disponivelEm) {
-    }
+    private record Falha(int tentativas, long disponivelEm) {}
 
     private void verificarAlerta(Long id) {
         try {
             useCase.verificar(id);
         } catch (RuntimeException exception) {
-            log.warn("Não foi possível processar o alerta {}: {}", id, exception.getClass().getSimpleName());
+            log.warn(
+                    "Não foi possível processar o alerta {}: {}",
+                    id,
+                    exception.getClass().getSimpleName());
         }
     }
 }

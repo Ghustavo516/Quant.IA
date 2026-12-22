@@ -1,12 +1,13 @@
 package com.quantia.application.usecase.cotacao.implementation;
 
 import com.quantia.application.gateway.CotacaoMercadoGateway;
-import com.quantia.application.port.output.BrapiPort;
+import com.quantia.application.port.output.MercadoPort;
 import com.quantia.application.usecase.ValidadorPreco;
 import com.quantia.application.usecase.cotacao.CotacaoMercadoUseCase;
 import com.quantia.domain.exception.BadRequestException;
 import com.quantia.domain.exception.ResourceNotFoundException;
 import com.quantia.domain.model.CotacaoDomain;
+
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -17,24 +18,26 @@ import java.util.Locale;
 @Service
 public class CotacaoMercadoUseCaseImpl implements CotacaoMercadoUseCase {
 
-    private final BrapiPort brapi;
+    private final MercadoPort mercado;
 
     private final CotacaoMercadoGateway gateway;
 
-    public CotacaoMercadoUseCaseImpl(BrapiPort brapi, CotacaoMercadoGateway gateway) {
-        this.brapi = brapi;
+    public CotacaoMercadoUseCaseImpl(MercadoPort mercado, CotacaoMercadoGateway gateway) {
+        this.mercado = mercado;
         this.gateway = gateway;
     }
 
     @Override
     public CotacaoDomain consultarCotacao(String ticket) {
         String codigo = ticket(ticket);
-        var brapiDomain = brapi.consultarAtivo(codigo);
-        if (brapiDomain == null || !codigo.equalsIgnoreCase(brapiDomain.getAtivo())
-                || !ValidadorPreco.valido(brapiDomain.getValorAtual(), 4, 15) || brapiDomain.getData() == null) {
-            throw new ResourceNotFoundException("Cotação indisponível na Brapi para " + codigo);
+        var cotacao = mercado.consultarAtivo(codigo);
+        if (cotacao == null
+                || !codigo.equalsIgnoreCase(cotacao.getAtivo())
+                || !ValidadorPreco.valido(cotacao.getPreco(), 4, 15)
+                || cotacao.getData() == null) {
+            throw new ResourceNotFoundException("Cotação indisponível para " + codigo);
         }
-        return new CotacaoDomain(brapiDomain.getAtivo(), brapiDomain.getValorAtual(), brapiDomain.getData(), "BRAPI");
+        return cotacao;
     }
 
     @Override
@@ -44,11 +47,16 @@ public class CotacaoMercadoUseCaseImpl implements CotacaoMercadoUseCase {
     }
 
     @Override
-    public CotacaoDomain registrar(String ticket, BigDecimal preco, LocalDateTime data, String fonte) {
-        if (!ValidadorPreco.valido(preco, 4, 15) || fonte == null || fonte.isBlank() || fonte.trim().length() > 255) {
+    public CotacaoDomain registrar(
+            String ticket, BigDecimal preco, LocalDateTime data, String fonte) {
+        if (!ValidadorPreco.valido(preco, 4, 15)
+                || fonte == null
+                || fonte.isBlank()
+                || fonte.trim().length() > 255) {
             throw new BadRequestException("Informe preço e fonte válidos");
         }
-        LocalDateTime dataCotacao = (data == null ? LocalDateTime.now() : data).truncatedTo(ChronoUnit.MICROS);
+        LocalDateTime dataCotacao =
+                (data == null ? LocalDateTime.now() : data).truncatedTo(ChronoUnit.MICROS);
         if (dataCotacao.isAfter(LocalDateTime.now().plusMinutes(1))) {
             throw new BadRequestException("Data da cotação não pode estar no futuro");
         }
@@ -56,7 +64,10 @@ public class CotacaoMercadoUseCaseImpl implements CotacaoMercadoUseCase {
     }
 
     private String ticket(String ticket) {
-        if (ticket == null || ticket.isBlank() || ticket.trim().length() > 32 || !ticket.trim().matches("[a-zA-Z0-9.\\-]+")) {
+        if (ticket == null
+                || ticket.isBlank()
+                || ticket.trim().length() > 32
+                || !ticket.trim().matches("[a-zA-Z0-9.\\-]+")) {
             throw new BadRequestException("Informe um ticket válido");
         }
         return ticket.trim().toUpperCase(Locale.ROOT);

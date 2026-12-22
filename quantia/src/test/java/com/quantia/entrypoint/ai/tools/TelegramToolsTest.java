@@ -1,5 +1,8 @@
 package com.quantia.entrypoint.ai.tools;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 import com.quantia.application.usecase.alerta.AlertaUsuarioUseCase;
 import com.quantia.application.usecase.carteira.CarteiraUsuarioUseCase;
 import com.quantia.domain.enums.TipoCondicaoAlertaEnum;
@@ -15,22 +18,21 @@ import com.quantia.domain.model.CarteiraPosicoesDomain;
 import com.quantia.domain.model.PosicaoSaldoDomain;
 import com.quantia.infrastructure.database.repository.OperacaoExecutadaRepository;
 import com.quantia.infrastructure.idempotency.OperacoesIdempotentes;
+
 import org.junit.jupiter.api.Test;
-import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.ai.chat.model.ToolContext;
+import org.springframework.transaction.PlatformTransactionManager;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-
 class TelegramToolsTest {
 
-    private final OperacoesIdempotentes operacoes = new OperacoesIdempotentes(
-            mock(OperacaoExecutadaRepository.class), mock(PlatformTransactionManager.class));
-
+    private final OperacoesIdempotentes operacoes =
+            new OperacoesIdempotentes(
+                    mock(OperacaoExecutadaRepository.class),
+                    mock(PlatformTransactionManager.class));
 
     @Test
     void saldoAcumuladoNaoTransbordaLimiteDeInteiro() {
@@ -50,12 +52,21 @@ class TelegramToolsTest {
         var carteira = new CarteiraDomain();
         carteira.setNome("Principal");
         carteira.setAtivoPosicaoVariavelList(List.of(posicao));
-        when(useCase.consultarPosicoes(42L, 9L)).thenReturn(new CarteiraPosicoesDomain(9L,
-                "Principal", List.of(new PosicaoSaldoDomain("PETR4", "Petrobras",
-                TipoVariavelEnum.ACAO, new BigDecimal("4294967293")))));
+        when(useCase.consultarPosicoes(42L, 9L))
+                .thenReturn(
+                        new CarteiraPosicoesDomain(
+                                9L,
+                                "Principal",
+                                List.of(
+                                        new PosicaoSaldoDomain(
+                                                "PETR4",
+                                                "Petrobras",
+                                                TipoVariavelEnum.ACAO,
+                                                new BigDecimal("4294967293")))));
 
-        assertTrue(tools.consultar(9L, null, new ToolContext(Map.of("usuarioId", 42L)))
-                .contains("PETR4: 4294967293 unidade(s)"));
+        assertTrue(
+                tools.consultar(9L, null, new ToolContext(Map.of("usuarioId", 42L)))
+                        .contains("PETR4: 4294967293 unidade(s)"));
     }
 
     @Test
@@ -69,22 +80,38 @@ class TelegramToolsTest {
         when(useCase.criar(42L, "Principal")).thenReturn(carteira);
         when(useCase.renomear(42L, 9L, "Principal")).thenReturn(carteira);
         when(useCase.criar(42L, "Inválida")).thenThrow(new BadRequestException("Nome inválido"));
-        assertEquals("Nome inválido", tools.criar("Inválida", new ToolContext(Map.of("usuarioId", 42L))));
+        assertEquals(
+                "Nome inválido",
+                tools.criar("Inválida", new ToolContext(Map.of("usuarioId", 42L))));
 
         assertTrue(tools.criar("Principal", contexto).contains("9"));
         assertTrue(tools.renomear(9L, "Principal", contexto).contains("Principal"));
-        tools.registrar(9L, null, "PETR4", TipoOperacaoEnum.ENTRADA, 10, new BigDecimal("35.00"), null, contexto);
+        tools.registrar(
+                9L,
+                null,
+                "PETR4",
+                TipoOperacaoEnum.ENTRADA,
+                10,
+                new BigDecimal("35.00"),
+                null,
+                contexto);
         tools.excluir(9L, contexto);
 
         verify(useCase).criar(42L, "Principal");
         verify(useCase).renomear(42L, 9L, "Principal");
-        verify(useCase).registrarLancamento(42L, 9L, "PETR4", TipoOperacaoEnum.ENTRADA,
-                10, new BigDecimal("35.00"), null);
+        verify(useCase)
+                .registrarLancamento(
+                        42L,
+                        9L,
+                        "PETR4",
+                        TipoOperacaoEnum.ENTRADA,
+                        10,
+                        new BigDecimal("35.00"),
+                        null);
         verify(useCase).excluir(42L, 9L);
-        assertThrows(IllegalStateException.class, () -> tools.excluir(9L, new ToolContext(Map.of())));
+        assertThrows(
+                IllegalStateException.class, () -> tools.excluir(9L, new ToolContext(Map.of())));
     }
-
-
 
     @Test
     void alertaUsaUsuarioDoContextoERejeitaContextoAusente() {
@@ -96,10 +123,16 @@ class TelegramToolsTest {
         when(useCase.criar(42L, "PETR4", TipoCondicaoAlertaEnum.MAIOR_IGUAL, new BigDecimal("40")))
                 .thenReturn(alertaDomain);
 
-        assertTrue(tools.criar("PETR4", TipoCondicaoAlertaEnum.MAIOR_IGUAL,
-                new BigDecimal("40"), contexto).contains("8"));
+        assertTrue(
+                tools.criar(
+                                "PETR4",
+                                TipoCondicaoAlertaEnum.MAIOR_IGUAL,
+                                new BigDecimal("40"),
+                                contexto)
+                        .contains("8"));
         tools.cancelar(8L, contexto);
         verify(useCase).cancelar(42L, 8L);
-        assertThrows(IllegalStateException.class, () -> tools.cancelar(8L, new ToolContext(Map.of())));
+        assertThrows(
+                IllegalStateException.class, () -> tools.cancelar(8L, new ToolContext(Map.of())));
     }
 }

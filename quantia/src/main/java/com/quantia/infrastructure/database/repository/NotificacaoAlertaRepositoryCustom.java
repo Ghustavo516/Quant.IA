@@ -12,8 +12,8 @@ import java.util.Optional;
 
 public interface NotificacaoAlertaRepositoryCustom {
 
-    List<Long> buscarDisponiveis(LocalDateTime agora, Collection<StatusNotificacaoEnum> status,
-                                  Pageable pagina);
+    List<Long> buscarDisponiveis(
+            LocalDateTime agora, Collection<StatusNotificacaoEnum> status, Pageable pagina);
 
     Optional<NotificacaoAlertaEntity> bloquear(Long id);
 }

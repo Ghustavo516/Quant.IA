@@ -24,14 +24,17 @@ public class CotacaoMercadoRepositoryCustomImpl implements CotacaoMercadoReposit
 
     @Override
     public List<Long> buscarHistoricoExpirado(LocalDateTime limite, Pageable pagina) {
-        String jpql = """
+        String jpql =
+                """
                 select c.id from CotacaoMercadoEntity c where c.data < :limite
                 and exists (select n.id from CotacaoMercadoEntity n where n.ativo.id = c.ativo.id
                     and (n.data > c.data or (n.data = c.data and n.id > c.id))) order by c.id
                 """;
         Sort ordenacao = pagina == null ? Sort.unsorted() : pagina.getSort();
-        var consulta = entityManager.createQuery(QueryUtils.applySorting(jpql, ordenacao, "c"), Long.class)
-                .setParameter("limite", limite);
+        var consulta =
+                entityManager
+                        .createQuery(QueryUtils.applySorting(jpql, ordenacao, "c"), Long.class)
+                        .setParameter("limite", limite);
         if (pagina != null && pagina.isPaged()) {
             consulta.setFirstResult(PageableUtils.getOffsetAsInteger(pagina));
             consulta.setMaxResults(pagina.getPageSize());

@@ -11,6 +11,4 @@ public class QuantiaApplication {
     public static void main(String[] args) {
         SpringApplication.run(QuantiaApplication.class, args);
     }
-
 }
-

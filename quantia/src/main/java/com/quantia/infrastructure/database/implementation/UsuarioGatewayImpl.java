@@ -4,6 +4,7 @@ import com.quantia.application.gateway.UsuarioGateway;
 import com.quantia.domain.model.UsuarioDomain;
 import com.quantia.infrastructure.database.mappers.UsuarioEntityMapper;
 import com.quantia.infrastructure.database.repository.UsuarioTelegramRepository;
+
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;

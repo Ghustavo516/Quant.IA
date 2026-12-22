@@ -1,19 +1,17 @@
 package com.quantia.entrypoint.telegram.handler;
 
-import com.quantia.entrypoint.telegram.FilaTelegram;
-import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
+import com.quantia.application.port.output.FilaMensagensPort;
 
-/**
- * Handlers as funcionalidadse exibidas no bot ao utilizar carcter /
- */
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.stereotype.Component;
 
 @Component
 public class StatusCommandHandler implements TelegramCommandHandler {
+    private final ObjectProvider<FilaMensagensPort> filas;
 
-    @Autowired(required = false)
-    private ObjectProvider<FilaTelegram> filas;
+    public StatusCommandHandler(ObjectProvider<FilaMensagensPort> filas) {
+        this.filas = filas;
+    }
 
     @Override
     public String command() {
@@ -22,7 +20,7 @@ public class StatusCommandHandler implements TelegramCommandHandler {
 
     @Override
     public String execute(String arguments, Long userId, Long chatId) {
-        FilaTelegram fila = filas == null ? null : filas.getIfAvailable();
+        FilaMensagensPort fila = filas.getIfAvailable();
         return fila == null ? "Core ativo. Telegram desabilitado nesta execução." : fila.status();
     }
 }

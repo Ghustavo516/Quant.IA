@@ -29,6 +29,7 @@ public interface CarteiraUsuarioGateway {
 
     void excluir(Long usuarioId, Long carteiraId);
 
-    void registrarLancamento(Long usuarioId, Long carteiraId, String ticket, TipoOperacaoEnum tipo,
-                             int quantidade, BigDecimal precoUnitario, LocalDateTime data);
+    void registrarLancamento(Long usuarioId, Long carteiraId, String ticket,
+            TipoOperacaoEnum tipo, int quantidade, BigDecimal precoUnitario,
+            LocalDateTime data);
 }

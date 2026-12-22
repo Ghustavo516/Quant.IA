@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -16,7 +17,12 @@ import java.time.LocalDateTime;
 @Entity
 @Getter
 @Setter
-@Table(name = "operacao_executada", uniqueConstraints = @UniqueConstraint(name = "uk_operacao_requisicao", columnNames = {"atualizacao", "chave"}))
+@Table(
+        name = "operacao_executada",
+        uniqueConstraints =
+                @UniqueConstraint(
+                        name = "uk_operacao_requisicao",
+                        columnNames = {"atualizacao", "chave"}))
 public class OperacaoExecutadaEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

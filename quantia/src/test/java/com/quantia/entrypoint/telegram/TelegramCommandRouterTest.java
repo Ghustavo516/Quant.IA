@@ -1,12 +1,13 @@
 package com.quantia.entrypoint.telegram;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.*;
+
 import com.quantia.entrypoint.telegram.handler.TelegramCommandHandler;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.*;
 
 class TelegramCommandRouterTest {
 

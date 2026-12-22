@@ -1,16 +1,5 @@
 package com.quantia.infrastructure.notifications;
 
-import com.quantia.application.port.output.MessageSenderPort;
-import com.quantia.infrastructure.database.entities.NotificacaoAlertaEntity;
-import com.quantia.infrastructure.database.enums.StatusNotificacaoEnum;
-import com.quantia.infrastructure.database.repository.NotificacaoAlertaRepository;
-import org.junit.jupiter.api.Test;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.support.SimpleTransactionStatus;
-
-import java.time.LocalDateTime;
-import java.util.Optional;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.any;
@@ -22,6 +11,18 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+
+import com.quantia.application.port.output.MessageSenderPort;
+import com.quantia.infrastructure.database.entities.NotificacaoAlertaEntity;
+import com.quantia.infrastructure.database.enums.StatusNotificacaoEnum;
+import com.quantia.infrastructure.database.repository.NotificacaoAlertaRepository;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.SimpleTransactionStatus;
+
+import java.time.LocalDateTime;
+import java.util.Optional;
 
 class DespachanteNotificacoesTest {
     private final NotificacaoAlertaRepository repository = mock(NotificacaoAlertaRepository.class);
@@ -60,7 +61,9 @@ class DespachanteNotificacoesTest {
     void falhasRespeitamBackoffELimiteDeTentativas() {
         var despachante = despachante(2);
         var registro = pendente();
-        doThrow(new IllegalStateException("detalhe que não deve ser persistido")).when(sender).sendMessage(anyLong(), anyString());
+        doThrow(new IllegalStateException("detalhe que não deve ser persistido"))
+                .when(sender)
+                .sendMessage(anyLong(), anyString());
         despachante.enviar(1L);
         assertEquals(StatusNotificacaoEnum.PENDENTE, registro.getStatus());
         assertTrue(registro.getDisponivelEm().isAfter(LocalDateTime.now()));

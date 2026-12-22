@@ -1,9 +1,10 @@
 package com.quantia.infrastructure.database.mappers;
 
+import org.springframework.stereotype.Component;
+
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Date;
-import org.springframework.stereotype.Component;
 
 @Component
 public class DataEntityMapper {

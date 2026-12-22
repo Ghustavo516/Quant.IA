@@ -1,5 +1,6 @@
 package com.quantia.entrypoint.controllers.mappers;
 
+import com.quantia.domain.enums.TipoOperacaoEnum;
 import com.quantia.domain.model.AtivoLancamentoVariavelDomain;
 import com.quantia.domain.model.AtivoPosicaoVariavelDomain;
 import com.quantia.domain.model.CarteiraDomain;
@@ -7,7 +8,7 @@ import com.quantia.generated.model.CarteiraResponseDto;
 import com.quantia.generated.model.LancamentoResponseDto;
 import com.quantia.generated.model.PosicaoResponseDto;
 import com.quantia.generated.model.TipoOperacaoDto;
-import com.quantia.domain.enums.TipoOperacaoEnum;
+
 import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

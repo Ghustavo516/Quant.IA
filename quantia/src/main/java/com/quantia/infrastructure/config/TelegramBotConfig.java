@@ -1,6 +1,7 @@
 package com.quantia.infrastructure.config;
 
 import com.pengrad.telegrambot.TelegramBot;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -15,8 +16,6 @@ public class TelegramBotConfig {
         if (token == null || token.isBlank()) {
             throw new IllegalArgumentException("Configure TELEGRAM_TOKEN para habilitar o bot");
         }
-        return new TelegramBot.Builder(token)
-                .updateListenerSleep(1000)
-                .build();
+        return new TelegramBot.Builder(token).updateListenerSleep(1000).build();
     }
 }
