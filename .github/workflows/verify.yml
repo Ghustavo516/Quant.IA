@@ -21,7 +21,9 @@ jobs:
       - name: Verify application
         run: mvn --batch-mode --no-transfer-progress verify
       - name: Validate setup script
-        run: bash -n setup.sh
+        run: |
+          bash -n setup.sh
+          sh -n ollama/start.sh
       - name: Validate Compose configuration
         env:
           DB_PASSWORD: compose-validation-only
