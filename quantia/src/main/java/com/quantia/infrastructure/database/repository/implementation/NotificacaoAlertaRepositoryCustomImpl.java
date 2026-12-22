@@ -28,20 +28,15 @@ public class NotificacaoAlertaRepositoryCustomImpl implements NotificacaoAlertaR
     }
 
     @Override
-    public List<Long> buscarDisponiveis(
-            LocalDateTime agora, Collection<StatusNotificacaoEnum> status, Pageable pagina) {
-        String jpql =
-                """
+    public List<Long> buscarDisponiveis(LocalDateTime agora, Collection<StatusNotificacaoEnum> status, Pageable pagina) {
+        String jpql = """
                 select n.id from NotificacaoAlertaEntity n
                 where n.status in :status
                 and n.disponivelEm <= :agora order by n.id
                 """;
         Sort ordenacao = pagina == null ? Sort.unsorted() : pagina.getSort();
-        var consulta =
-                entityManager
-                        .createQuery(QueryUtils.applySorting(jpql, ordenacao, "n"), Long.class)
-                        .setParameter("status", status)
-                        .setParameter("agora", agora);
+        var consulta = entityManager.createQuery(QueryUtils.applySorting(jpql, ordenacao, "n"), Long.class)
+                .setParameter("status", status).setParameter("agora", agora);
         if (pagina != null && pagina.isPaged()) {
             consulta.setFirstResult(PageableUtils.getOffsetAsInteger(pagina));
             consulta.setMaxResults(pagina.getPageSize());
@@ -52,13 +47,8 @@ public class NotificacaoAlertaRepositoryCustomImpl implements NotificacaoAlertaR
     @Override
     public Optional<NotificacaoAlertaEntity> bloquear(Long id) {
         return entityManager
-                .createQuery(
-                        "select n from NotificacaoAlertaEntity n where n.id = :id",
-                        NotificacaoAlertaEntity.class)
-                .setParameter("id", id)
-                .setLockMode(LockModeType.PESSIMISTIC_WRITE)
-                .getResultList()
-                .stream()
+                .createQuery("select n from NotificacaoAlertaEntity n where n.id = :id", NotificacaoAlertaEntity.class)
+                .setParameter("id", id).setLockMode(LockModeType.PESSIMISTIC_WRITE).getResultList().stream()
                 .findFirst();
     }
 }

@@ -4,7 +4,8 @@ import java.math.BigDecimal;
 
 public final class ValidadorPreco {
 
-    private ValidadorPreco() {}
+    private ValidadorPreco() {
+    }
 
     public static boolean valido(BigDecimal preco, int casasDecimais, int digitosInteiros) {
         if (preco == null || preco.signum() <= 0) {

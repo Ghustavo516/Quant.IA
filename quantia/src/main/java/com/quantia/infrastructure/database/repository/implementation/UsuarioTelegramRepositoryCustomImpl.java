@@ -21,14 +21,8 @@ public class UsuarioTelegramRepositoryCustomImpl implements UsuarioTelegramRepos
 
     @Override
     public Optional<UsuarioEntity> buscarParaAlteracao(Long id) {
-        return entityManager
-                .createQuery(
-                        "select u from UsuarioEntity u where u.idUsuario = :id",
-                        UsuarioEntity.class)
-                .setParameter("id", id)
-                .setLockMode(LockModeType.PESSIMISTIC_WRITE)
-                .getResultList()
-                .stream()
+        return entityManager.createQuery("select u from UsuarioEntity u where u.idUsuario = :id", UsuarioEntity.class)
+                .setParameter("id", id).setLockMode(LockModeType.PESSIMISTIC_WRITE).getResultList().stream()
                 .findFirst();
     }
 }

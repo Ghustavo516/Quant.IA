@@ -36,8 +36,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.LongAdder;
 
 /**
- * Inbox durável. Uma inferência por vez, com uma via adicional para comandos e consultas
- * explícitas.
+ * Inbox durável. Uma inferência por vez, com uma via adicional para comandos e
+ * consultas explícitas.
  */
 @Service
 @ConditionalOnProperty(name = "telegram.enabled", havingValue = "true")
@@ -75,13 +75,8 @@ public class FilaTelegram implements FilaMensagensPort {
 
     private final LongAdder falhas = new LongAdder();
 
-    public FilaTelegram(
-            TarefaTelegramRepository tarefas,
-            OperacoesIdempotentes operacoes,
-            TelegramCommandRouter router,
-            ChatbotUseCase chatbot,
-            MessageSenderPort sender,
-            PlatformTransactionManager manager,
+    public FilaTelegram(TarefaTelegramRepository tarefas, OperacoesIdempotentes operacoes, TelegramCommandRouter router,
+            ChatbotUseCase chatbot, MessageSenderPort sender, PlatformTransactionManager manager,
             @Value("${quantia.telegram.fila-capacidade:100}") int capacidade,
             @Value("${telegram.secret:}") String token) {
         if (capacidade < 1) {
@@ -99,24 +94,14 @@ public class FilaTelegram implements FilaMensagensPort {
 
     @PostConstruct
     public void recuperar() {
-        tx.executeWithoutResult(
-                s ->
-                        tarefas.recuperarInterrompidas(
-                                null,
-                                botId + ":%",
-                                EstadoTarefaTelegramEnum.PENDENTE,
-                                EstadoTarefaTelegramEnum.EXECUTANDO));
+        tx.executeWithoutResult(s -> tarefas.recuperarInterrompidas(null, botId + ":%",
+            EstadoTarefaTelegramEnum.PENDENTE, EstadoTarefaTelegramEnum.EXECUTANDO));
     }
 
     /** Só confirma ao Telegram mensagens que já estão no banco. */
     @Override
-    public synchronized boolean receber(
-            Integer updateId, Long usuario, Long chat, String mensagem) {
-        if (encerrado
-                || updateId == null
-                || usuario == null
-                || chat == null
-                || mensagem == null
+    public synchronized boolean receber(Integer updateId, Long usuario, Long chat, String mensagem) {
+        if (encerrado || updateId == null || usuario == null || chat == null || mensagem == null
                 || mensagem.length() > 16000) {
             return false;
         }
@@ -124,9 +109,8 @@ public class FilaTelegram implements FilaMensagensPort {
         if (tarefas.existsByChave(chave)) {
             return true;
         }
-        if (tarefas.countByChaveStartingWithAndEstadoNot(
-                        botId + ":", EstadoTarefaTelegramEnum.CONCLUIDA)
-                >= capacidade) {
+        if (tarefas.countByChaveStartingWithAndEstadoNot(botId + ":",
+            EstadoTarefaTelegramEnum.CONCLUIDA) >= capacidade) {
             return false;
         }
         var tarefa = new TarefaTelegramEntity();
@@ -163,67 +147,42 @@ public class FilaTelegram implements FilaMensagensPort {
             return;
         }
         try {
-            workers.submit(
-                    () -> {
-                        try {
-                            tx.executeWithoutResult(
-                                    s ->
-                                            tarefas.recuperarInterrompidas(
-                                                    rapida,
-                                                    botId + ":%",
-                                                    EstadoTarefaTelegramEnum.PENDENTE,
-                                                    EstadoTarefaTelegramEnum.EXECUTANDO));
-                            while (!encerrado) {
-                                List<Long> ids =
-                                        tarefas.proximas(
-                                                botId + ":%",
-                                                rapida,
-                                                EstadoTarefaTelegramEnum.PENDENTE,
-                                                EstadoTarefaTelegramEnum.CONCLUIDA,
-                                                PageRequest.of(0, 1));
-                                if (ids.isEmpty()) {
-                                    break;
-                                }
-                                TarefaTelegramEntity tarefa =
-                                        tx.execute(
-                                                s -> {
-                                                    var t =
-                                                            tarefas.bloquear(ids.getFirst())
-                                                                    .orElseThrow();
-                                                    if (t.getEstado()
-                                                            != EstadoTarefaTelegramEnum.PENDENTE) {
-                                                        return null;
-                                                    }
-                                                    t.setEstado(
-                                                            EstadoTarefaTelegramEnum.EXECUTANDO);
-                                                    return tarefas.save(t);
-                                                });
-                                if (tarefa != null) {
-                                    executar(tarefa);
-                                    iniciar(!rapida, rapida ? normalOcupado : rapidoOcupado);
-                                }
-                            }
-                            if (!rapida) {
-                                reenviar();
-                            }
-                        } catch (RuntimeException exception) {
-                            log.warn(
-                                    "Falha no processamento da fila: {}",
-                                    exception.getClass().getSimpleName());
-                        } finally {
-                            ocupado.set(false);
-                            if (!encerrado
-                                    && !tarefas.proximas(
-                                                    botId + ":%",
-                                                    rapida,
-                                                    EstadoTarefaTelegramEnum.PENDENTE,
-                                                    EstadoTarefaTelegramEnum.CONCLUIDA,
-                                                    PageRequest.of(0, 1))
-                                            .isEmpty()) {
-                                iniciar(rapida, ocupado);
-                            }
+            workers.submit(() -> {
+                try {
+                    tx.executeWithoutResult(s -> tarefas.recuperarInterrompidas(rapida, botId + ":%",
+                        EstadoTarefaTelegramEnum.PENDENTE, EstadoTarefaTelegramEnum.EXECUTANDO));
+                    while (!encerrado) {
+                        List<Long> ids = tarefas.proximas(botId + ":%", rapida, EstadoTarefaTelegramEnum.PENDENTE,
+                            EstadoTarefaTelegramEnum.CONCLUIDA, PageRequest.of(0, 1));
+                        if (ids.isEmpty()) {
+                            break;
                         }
-                    });
+                        TarefaTelegramEntity tarefa = tx.execute(s -> {
+                            var t = tarefas.bloquear(ids.getFirst()).orElseThrow();
+                            if (t.getEstado() != EstadoTarefaTelegramEnum.PENDENTE) {
+                                return null;
+                            }
+                            t.setEstado(EstadoTarefaTelegramEnum.EXECUTANDO);
+                            return tarefas.save(t);
+                        });
+                        if (tarefa != null) {
+                            executar(tarefa);
+                            iniciar(!rapida, rapida ? normalOcupado : rapidoOcupado);
+                        }
+                    }
+                    if (!rapida) {
+                        reenviar();
+                    }
+                } catch (RuntimeException exception) {
+                    log.warn("Falha no processamento da fila: {}", exception.getClass().getSimpleName());
+                } finally {
+                    ocupado.set(false);
+                    if (!encerrado && !tarefas.proximas(botId + ":%", rapida, EstadoTarefaTelegramEnum.PENDENTE,
+                        EstadoTarefaTelegramEnum.CONCLUIDA, PageRequest.of(0, 1)).isEmpty()) {
+                        iniciar(rapida, ocupado);
+                    }
+                }
+            });
         } catch (RejectedExecutionException exception) {
             ocupado.set(false);
         }
@@ -237,61 +196,41 @@ public class FilaTelegram implements FilaMensagensPort {
             var anteriores = operacoes.resultados(tarefa.getChave());
             if (!anteriores.isEmpty()) {
                 // Não pedir ao modelo que planeje novamente uma tarefa parcialmente confirmada.
-                resposta =
-                        String.join("\n", anteriores)
-                                + "\n"
-                                + "Recuperei os resultados registrados. Se faltou alguma etapa,"
-                                + " informe o que deseja concluir.";
+                resposta = String.join("\n", anteriores) + "\n"
+                        + "Recuperei os resultados registrados. Se faltou alguma etapa,"
+                        + " informe o que deseja concluir.";
             } else {
-                resposta =
-                        tarefa.getMensagem().startsWith("/")
-                                ? router.execute(
-                                        tarefa.getMensagem(),
-                                        tarefa.getUsuarioTelegram(),
-                                        tarefa.getChatId())
-                                : chatbot.execute(
-                                        tarefa.getUsuarioTelegram(),
-                                        tarefa.getChatId(),
-                                        tarefa.getMensagem());
+                resposta = tarefa.getMensagem().startsWith("/")
+                    ? router.execute(tarefa.getMensagem(), tarefa.getUsuarioTelegram(), tarefa.getChatId())
+                    : chatbot.execute(tarefa.getUsuarioTelegram(), tarefa.getChatId(), tarefa.getMensagem());
             }
         } catch (RuntimeException exception) {
             falhas.increment();
             var resultados = operacoes.resultados(tarefa.getChave());
-            resposta =
-                    resultados.isEmpty()
-                            ? "Não foi possível concluir seu pedido agora. Tente novamente."
-                            : String.join("\n", resultados)
-                                    + "\n"
-                                    + "As etapas acima foram registradas; não consegui concluir o"
-                                    + " restante do pedido.";
-            log.warn(
-                    "Falha na tarefa {}: {}", tarefa.getId(), exception.getClass().getSimpleName());
+            resposta = resultados.isEmpty() ? "Não foi possível concluir seu pedido agora. Tente novamente."
+                : String.join("\n", resultados) + "\n" + "As etapas acima foram registradas; não consegui concluir o"
+                        + " restante do pedido.";
+            log.warn("Falha na tarefa {}: {}", tarefa.getId(), exception.getClass().getSimpleName());
         } finally {
             ContextoExecucao.limpar();
         }
-        final String texto =
-                resposta == null ? "Não obtive uma resposta. Pode tentar novamente?" : resposta;
-        tx.executeWithoutResult(
-                s -> {
-                    var atual = tarefas.bloquear(tarefa.getId()).orElseThrow();
-                    atual.setResposta(texto);
-                    atual.setEstado(EstadoTarefaTelegramEnum.CONCLUIDA);
-                    atual.setProximaTentativa(LocalDateTime.now());
-                    tarefas.save(atual);
-                });
+        final String texto = resposta == null ? "Não obtive uma resposta. Pode tentar novamente?" : resposta;
+        tx.executeWithoutResult(s -> {
+            var atual = tarefas.bloquear(tarefa.getId()).orElseThrow();
+            atual.setResposta(texto);
+            atual.setEstado(EstadoTarefaTelegramEnum.CONCLUIDA);
+            atual.setProximaTentativa(LocalDateTime.now());
+            tarefas.save(atual);
+        });
         concluidas.increment();
-        log.info(
-                "tarefa_concluida id={} duracao_ms={} via={}",
-                tarefa.getId(),
-                (System.nanoTime() - inicio) / 1_000_000,
-                tarefa.isRapida() ? "rapida" : "normal");
+        log.info("tarefa_concluida id={} duracao_ms={} via={}", tarefa.getId(),
+            (System.nanoTime() - inicio) / 1_000_000, tarefa.isRapida() ? "rapida" : "normal");
         entregar(tarefa.getId());
     }
 
     private void reenviar() {
-        for (var t :
-                tarefas.buscarRespostasPendentes(
-                        botId + ":", EstadoTarefaTelegramEnum.CONCLUIDA, 5, LocalDateTime.now())) {
+        for (var t : tarefas.buscarRespostasPendentes(botId + ":", EstadoTarefaTelegramEnum.CONCLUIDA, 5,
+            LocalDateTime.now())) {
             entregar(t.getId());
         }
     }
@@ -309,8 +248,7 @@ public class FilaTelegram implements FilaMensagensPort {
 
     private void entregarInterno(Long id) {
         var tarefa = tarefas.findById(id).orElseThrow();
-        if (tarefa.isEntregue()
-                || tarefa.getTentativasEnvio() >= 5
+        if (tarefa.isEntregue() || tarefa.getTentativasEnvio() >= 5
                 || tarefa.getProximaTentativa().isAfter(LocalDateTime.now())) {
             return;
         }
@@ -319,33 +257,23 @@ public class FilaTelegram implements FilaMensagensPort {
             sender.sendMessage(tarefa.getChatId(), tarefa.getResposta());
             entregue = true;
         } catch (RuntimeException exception) {
-            log.warn(
-                    "Resposta pendente para tarefa {}: {}",
-                    id,
-                    exception.getClass().getSimpleName());
+            log.warn("Resposta pendente para tarefa {}: {}", id, exception.getClass().getSimpleName());
         }
         boolean sucesso = entregue;
-        tx.executeWithoutResult(
-                s -> {
-                    var atual = tarefas.bloquear(id).orElseThrow();
-                    atual.setEntregue(sucesso);
-                    atual.setTentativasEnvio(atual.getTentativasEnvio() + 1);
-                    atual.setProximaTentativa(
-                            LocalDateTime.now()
-                                    .plusSeconds(Math.min(300, 5L << atual.getTentativasEnvio())));
-                    tarefas.save(atual);
-                });
+        tx.executeWithoutResult(s -> {
+            var atual = tarefas.bloquear(id).orElseThrow();
+            atual.setEntregue(sucesso);
+            atual.setTentativasEnvio(atual.getTentativasEnvio() + 1);
+            atual.setProximaTentativa(LocalDateTime.now().plusSeconds(Math.min(300, 5L << atual.getTentativasEnvio())));
+            tarefas.save(atual);
+        });
     }
 
     @Override
     public String status() {
         return "Core ativo. Pedidos na fila: "
-                + tarefas.countByChaveStartingWithAndEstadoNot(
-                        botId + ":", EstadoTarefaTelegramEnum.CONCLUIDA)
-                + ". Concluídos nesta execução: "
-                + concluidas.sum()
-                + ". Falhas: "
-                + falhas.sum()
+                + tarefas.countByChaveStartingWithAndEstadoNot(botId + ":", EstadoTarefaTelegramEnum.CONCLUIDA)
+                + ". Concluídos nesta execução: " + concluidas.sum() + ". Falhas: " + falhas.sum()
                 + ". Disponibilidade de Ollama/Brapi depende da última consulta; não é verificada"
                 + " por este comando.";
     }

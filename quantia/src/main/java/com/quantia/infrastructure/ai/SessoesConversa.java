@@ -27,8 +27,7 @@ public class SessoesConversa {
     private final Clock clock;
 
     @Autowired
-    public SessoesConversa(
-            @Value("${quantia.ia.memoria.max-conversas:200}") int limite,
+    public SessoesConversa(@Value("${quantia.ia.memoria.max-conversas:200}") int limite,
             @Value("${quantia.ia.memoria.ttl-minutos:30}") long minutos,
             @Value("${quantia.ia.memoria.max-mensagens:12}") int maxMensagens,
             @Value("${quantia.ia.memoria.max-caracteres:8000}") int maxCaracteres) {
@@ -36,11 +35,7 @@ public class SessoesConversa {
     }
 
     SessoesConversa(int limite, Duration ttl, int maxMensagens, int maxCaracteres, Clock clock) {
-        if (limite < 1
-                || ttl.isNegative()
-                || ttl.isZero()
-                || maxMensagens < 1
-                || maxCaracteres < 1) {
+        if (limite < 1 || ttl.isNegative() || ttl.isZero() || maxMensagens < 1 || maxCaracteres < 1) {
             throw new IllegalArgumentException("Limites de conversa inválidos");
         }
         this.limite = limite;
@@ -62,7 +57,8 @@ public class SessoesConversa {
         return sessao;
     }
 
-    private record Entrada(Sessao sessao, long acesso) {}
+    private record Entrada(Sessao sessao, long acesso) {
+    }
 
     static final class Sessao {
 
@@ -91,8 +87,7 @@ public class SessoesConversa {
             caracteres += (long) mensagem.length() + resposta.length();
             while (historico.size() > maxMensagens || caracteres > maxCaracteres) {
                 caracteres -=
-                        (long) historico.removeFirst().getText().length()
-                                + historico.removeFirst().getText().length();
+                        (long) historico.removeFirst().getText().length() + historico.removeFirst().getText().length();
             }
         }
     }

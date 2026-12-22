@@ -29,9 +29,7 @@ public class AlertaUsuarioGatewayImpl implements AlertaUsuarioGateway {
 
     private final AlertaEntityMapper mapper;
 
-    public AlertaUsuarioGatewayImpl(
-            AlertaUsuarioRepository repository,
-            AtivoMercadoRepository ativoRepository,
+    public AlertaUsuarioGatewayImpl(AlertaUsuarioRepository repository, AtivoMercadoRepository ativoRepository,
             AlertaEntityMapper mapper) {
         this.repository = repository;
         this.ativoRepository = ativoRepository;
@@ -46,12 +44,9 @@ public class AlertaUsuarioGatewayImpl implements AlertaUsuarioGateway {
 
     @Override
     @Transactional
-    public AlertaDomain criar(
-            Long usuarioId, String ticket, TipoCondicaoAlertaEnum condicao, BigDecimal precoAlvo) {
-        AtivoMercadoEntity ativo =
-                ativoRepository
-                        .findByCodigoIgnoreCase(ticket)
-                        .orElseThrow(() -> new ResourceNotFoundException("Ativo não encontrado"));
+    public AlertaDomain criar(Long usuarioId, String ticket, TipoCondicaoAlertaEnum condicao, BigDecimal precoAlvo) {
+        AtivoMercadoEntity ativo = ativoRepository.findByCodigoIgnoreCase(ticket)
+                .orElseThrow(() -> new ResourceNotFoundException("Ativo não encontrado"));
 
         AlertaUsuarioEntity entity = new AlertaUsuarioEntity();
         entity.setIdUsuario(usuarioId);
@@ -67,10 +62,8 @@ public class AlertaUsuarioGatewayImpl implements AlertaUsuarioGateway {
     @Transactional
     public void cancelar(Long usuarioId, Long alertaId) {
 
-        AlertaUsuarioEntity entity =
-                repository
-                        .findByIdAndIdUsuario(alertaId, usuarioId)
-                        .orElseThrow(() -> new ResourceNotFoundException("Alerta não encontrado"));
+        AlertaUsuarioEntity entity = repository.findByIdAndIdUsuario(alertaId, usuarioId)
+                .orElseThrow(() -> new ResourceNotFoundException("Alerta não encontrado"));
         if (entity.getStatus() != StatusAlertaEnum.ATIVO) {
             throw new BadRequestException("Somente alertas ativos podem ser cancelados");
         }
@@ -85,10 +78,8 @@ public class AlertaUsuarioGatewayImpl implements AlertaUsuarioGateway {
 
     @Override
     public void marcarDisparado(Long id) {
-        AlertaUsuarioEntity entity =
-                repository
-                        .buscarParaAlteracao(id)
-                        .orElseThrow(() -> new ResourceNotFoundException("Alerta não encontrado"));
+        AlertaUsuarioEntity entity = repository.buscarParaAlteracao(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Alerta não encontrado"));
         entity.setStatus(StatusAlertaEnum.DISPARADO);
         repository.save(entity);
     }

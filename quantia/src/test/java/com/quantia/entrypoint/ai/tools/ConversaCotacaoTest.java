@@ -29,19 +29,15 @@ class ConversaCotacaoTest {
     @Test
     void consultaTickerEFormataResultado() {
         when(cotacoes.consultarCotacao("PETR4"))
-                .thenReturn(
-                        new CotacaoDomain("PETR4", new BigDecimal("35.50"), new Date(), "BRAPI"));
+                .thenReturn(new CotacaoDomain("PETR4", new BigDecimal("35.50"), new Date(), "BRAPI"));
 
         assertTrue(ferramenta.consultarComContexto("PETR4", null).contains("R$ 35,50"));
     }
 
     @Test
     void nomeComEspacosPesquisaTickersDiretamente() {
-        when(brapi.buscarAtivos("Itaú Unibanco"))
-                .thenReturn(
-                        List.of(
-                                new AtivoEncontradoDomain("ITUB3", "Itaú ON"),
-                                new AtivoEncontradoDomain("ITUB4", "Itaú PN")));
+        when(brapi.buscarAtivos("Itaú Unibanco")).thenReturn(
+            List.of(new AtivoEncontradoDomain("ITUB3", "Itaú ON"), new AtivoEncontradoDomain("ITUB4", "Itaú PN")));
 
         String resposta = ferramenta.consultarComContexto("Itaú Unibanco", null);
 
@@ -53,9 +49,7 @@ class ConversaCotacaoTest {
 
     @Test
     void ativoAusenteRetornaErroClaro() {
-        when(cotacoes.consultarCotacao("ZZZZ3"))
-                .thenThrow(new ResourceNotFoundException("Sem cotação"));
-        assertTrue(
-                ferramenta.consultarComContexto("ZZZZ3", null).contains("Não encontrei cotação"));
+        when(cotacoes.consultarCotacao("ZZZZ3")).thenThrow(new ResourceNotFoundException("Sem cotação"));
+        assertTrue(ferramenta.consultarComContexto("ZZZZ3", null).contains("Não encontrei cotação"));
     }
 }

@@ -9,7 +9,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/** Fatos transitórios da conversa; a propriedade dos recursos continua validada no serviço. */
+/**
+ * Fatos transitórios da conversa; a propriedade dos recursos continua validada
+ * no serviço.
+ */
 public class EstadoConversa {
 
     private PendenciaConversaEnum pendente = PendenciaConversaEnum.NENHUMA;
@@ -91,8 +94,8 @@ public class EstadoConversa {
         return data;
     }
 
-    public synchronized void lancamento(
-            TipoOperacaoEnum tipo, Integer quantidade, BigDecimal preco, LocalDateTime data) {
+    public synchronized void lancamento(TipoOperacaoEnum tipo, Integer quantidade, BigDecimal preco,
+            LocalDateTime data) {
         if (tipo != null) {
             this.tipo = tipo;
         }
@@ -109,27 +112,18 @@ public class EstadoConversa {
     }
 
     public synchronized String contexto() {
-        if (pendente == PendenciaConversaEnum.NENHUMA
-                && carteiraId == null
-                && nomeCarteira == null
-                && ticket == null
-                && opcoesAtivos.isEmpty()) {
+        if (pendente == PendenciaConversaEnum.NENHUMA && carteiraId == null && nomeCarteira == null
+                && ticket == null && opcoesAtivos.isEmpty()) {
             return "";
         }
-        String contexto =
-                "Pendência: %s. Carteira: %s (%s). Ticker: %s"
-                        .formatted(pendente, carteiraId, nomeCarteira, ticket);
+        String contexto = "Pendência: %s. Carteira: %s (%s). Ticker: %s".formatted(pendente, carteiraId, nomeCarteira, ticket);
         if (pendente == PendenciaConversaEnum.LANCAMENTO) {
-            contexto +=
-                    ". Operação: %s, quantidade: %s, preço: %s, data: %s"
-                            .formatted(tipo, quantidade, preco, data);
+            contexto += ". Operação: %s, quantidade: %s, preço: %s, data: %s".formatted(tipo, quantidade, preco, data);
         }
         contexto += ". Campos nulos estão em aberto.";
         if (!opcoesAtivos.isEmpty()) {
-            String opcoes =
-                    opcoesAtivos.stream()
-                            .map(ativo -> ativo.ticket() + " (" + ativo.nome() + ")")
-                            .collect(Collectors.joining(", "));
+            String opcoes = opcoesAtivos.stream().map(ativo -> ativo.ticket() + " (" + ativo.nome() + ")")
+                    .collect(Collectors.joining(", "));
             contexto += "\nAtivos encontrados pela Brapi: " + opcoes + ".";
         }
         return contexto;

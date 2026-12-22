@@ -18,7 +18,10 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** Envio externo fora de transações de banco, com reserva temporária recuperável após queda. */
+/**
+ * Envio externo fora de transações de banco, com reserva temporária recuperável
+ * após queda.
+ */
 @Component
 @ConditionalOnProperty(name = "telegram.enabled", havingValue = "true")
 public class DespachanteNotificacoes {
@@ -33,11 +36,8 @@ public class DespachanteNotificacoes {
 
     private final int maxTentativas;
 
-    public DespachanteNotificacoes(
-            NotificacaoAlertaRepository repository,
-            MessageSenderPort sender,
-            PlatformTransactionManager manager,
-            @Value("${quantia.notificacoes.max-tentativas:5}") int maxTentativas) {
+    public DespachanteNotificacoes(NotificacaoAlertaRepository repository, MessageSenderPort sender,
+            PlatformTransactionManager manager, @Value("${quantia.notificacoes.max-tentativas:5}") int maxTentativas) {
         if (maxTentativas < 1 || maxTentativas > 20) {
             throw new IllegalArgumentException("Limite de tentativas inválido");
         }
@@ -49,22 +49,15 @@ public class DespachanteNotificacoes {
         this.transacao.setTimeout(10);
     }
 
-    @Scheduled(
-            fixedDelayString = "${quantia.notificacoes.intervalo-ms:5000}",
+    @Scheduled(fixedDelayString = "${quantia.notificacoes.intervalo-ms:5000}",
             initialDelayString = "${quantia.notificacoes.intervalo-ms:5000}")
     public void enviarPendentes() {
-        for (Long id :
-                repository.buscarDisponiveis(
-                        LocalDateTime.now(),
-                        List.of(StatusNotificacaoEnum.PENDENTE, StatusNotificacaoEnum.EM_ENVIO),
-                        PageRequest.of(0, 20))) {
+        for (Long id : repository.buscarDisponiveis(LocalDateTime.now(),
+            List.of(StatusNotificacaoEnum.PENDENTE, StatusNotificacaoEnum.EM_ENVIO), PageRequest.of(0, 20))) {
             try {
                 enviar(id);
             } catch (RuntimeException exception) {
-                log.warn(
-                        "Falha ao despachar notificação {}: {}",
-                        id,
-                        exception.getClass().getSimpleName());
+                log.warn("Falha ao despachar notificação {}: {}", id, exception.getClass().getSimpleName());
             }
         }
     }
@@ -77,8 +70,7 @@ public class DespachanteNotificacoes {
         try {
             sender.sendMessage(envio.chatId(), envio.mensagem());
         } catch (RuntimeException exception) {
-            transacao.executeWithoutResult(
-                    status -> concluir(envio, exception.getClass().getSimpleName()));
+            transacao.executeWithoutResult(status -> concluir(envio, exception.getClass().getSimpleName()));
             return;
         }
         transacao.executeWithoutResult(status -> concluir(envio, null));
@@ -102,14 +94,12 @@ public class DespachanteNotificacoes {
         registro.setStatus(StatusNotificacaoEnum.EM_ENVIO);
         registro.setDisponivelEm(agora.plusMinutes(2));
         repository.save(registro);
-        return new Envio(
-                id, registro.getChatId(), registro.getMensagem(), registro.getTentativas());
+        return new Envio(id, registro.getChatId(), registro.getMensagem(), registro.getTentativas());
     }
 
     private void concluir(Envio envio, String falha) {
         var registro = repository.bloquear(envio.id()).orElse(null);
-        if (registro == null
-                || registro.getStatus() != StatusNotificacaoEnum.EM_ENVIO
+        if (registro == null || registro.getStatus() != StatusNotificacaoEnum.EM_ENVIO
                 || registro.getTentativas() != envio.tentativa()) {
             return;
         }
@@ -118,17 +108,14 @@ public class DespachanteNotificacoes {
             registro.setStatus(StatusNotificacaoEnum.ENVIADA);
             registro.setEnviadaEm(LocalDateTime.now());
         } else {
-            registro.setStatus(
-                    registro.getTentativas() >= maxTentativas
-                            ? StatusNotificacaoEnum.FALHOU
-                            : StatusNotificacaoEnum.PENDENTE);
+            registro.setStatus(registro.getTentativas() >= maxTentativas ? StatusNotificacaoEnum.FALHOU
+                : StatusNotificacaoEnum.PENDENTE);
             registro.setDisponivelEm(
-                    LocalDateTime.now()
-                            .plusSeconds(
-                                    Math.min(900, 5L << Math.min(8, registro.getTentativas()))));
+                LocalDateTime.now().plusSeconds(Math.min(900, 5L << Math.min(8, registro.getTentativas()))));
         }
         repository.save(registro);
     }
 
-    private record Envio(Long id, Long chatId, String mensagem, int tentativa) {}
+    private record Envio(Long id, Long chatId, String mensagem, int tentativa) {
+    }
 }

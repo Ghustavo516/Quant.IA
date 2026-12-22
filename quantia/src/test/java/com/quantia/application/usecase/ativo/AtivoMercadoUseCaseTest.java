@@ -31,12 +31,7 @@ class AtivoMercadoUseCaseTest {
 
         assertNull(resultado.getId());
         assertEquals("PETR4", resultado.getTicket());
-        verify(gateway)
-                .salvar(
-                        argThat(
-                                salvo ->
-                                        salvo.getId() == null
-                                                && salvo.getTicket().equals("PETR4")));
+        verify(gateway).salvar(argThat(salvo -> salvo.getId() == null && salvo.getTicket().equals("PETR4")));
     }
 
     @Test

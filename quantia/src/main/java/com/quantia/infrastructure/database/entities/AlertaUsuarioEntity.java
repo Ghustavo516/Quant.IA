@@ -25,11 +25,9 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Entity
-@Table(name = "alerta_usuario",
-        indexes = {
-            @Index(name = "ix_alerta_status_ativo", columnList = "status,ativo_mercado_id"),
-            @Index(name = "ix_alerta_usuario", columnList = "id_usuario")
-        })
+@Table(name = "alerta_usuario", indexes = {
+    @Index(name = "ix_alerta_status_ativo", columnList = "status,ativo_mercado_id"),
+    @Index(name = "ix_alerta_usuario", columnList = "id_usuario")})
 public class AlertaUsuarioEntity {
 
     @Id

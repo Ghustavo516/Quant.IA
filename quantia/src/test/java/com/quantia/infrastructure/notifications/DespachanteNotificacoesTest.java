@@ -61,9 +61,8 @@ class DespachanteNotificacoesTest {
     void falhasRespeitamBackoffELimiteDeTentativas() {
         var despachante = despachante(2);
         var registro = pendente();
-        doThrow(new IllegalStateException("detalhe que não deve ser persistido"))
-                .when(sender)
-                .sendMessage(anyLong(), anyString());
+        doThrow(new IllegalStateException("detalhe que não deve ser persistido")).when(sender).sendMessage(anyLong(),
+            anyString());
         despachante.enviar(1L);
         assertEquals(StatusNotificacaoEnum.PENDENTE, registro.getStatus());
         assertTrue(registro.getDisponivelEm().isAfter(LocalDateTime.now()));

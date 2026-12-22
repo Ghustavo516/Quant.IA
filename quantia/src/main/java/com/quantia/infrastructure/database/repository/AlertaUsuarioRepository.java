@@ -10,8 +10,7 @@ import org.springframework.data.jpa.repository.Lock;
 import java.util.List;
 import java.util.Optional;
 
-public interface AlertaUsuarioRepository
-        extends JpaRepository<AlertaUsuarioEntity, Long>, AlertaUsuarioRepositoryCustom {
+public interface AlertaUsuarioRepository extends JpaRepository<AlertaUsuarioEntity, Long>, AlertaUsuarioRepositoryCustom {
 
     List<AlertaUsuarioEntity> findByIdUsuario(Long idUsuario);
 

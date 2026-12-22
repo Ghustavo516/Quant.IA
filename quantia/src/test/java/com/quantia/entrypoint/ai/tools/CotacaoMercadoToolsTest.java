@@ -30,10 +30,8 @@ class CotacaoMercadoToolsTest {
     @Test
     void pesquisaNomeEConsultaAtivoIdentificado() {
         when(cotacoes.consultarCotacao("EMBJ3"))
-                .thenReturn(
-                        new CotacaoDomain("EMBJ3", new BigDecimal("30.50"), new Date(), "BRAPI"));
-        when(brapi.buscarAtivos("embrar"))
-                .thenReturn(List.of(new AtivoEncontradoDomain("EMBJ3", "EMBRAER")));
+                .thenReturn(new CotacaoDomain("EMBJ3", new BigDecimal("30.50"), new Date(), "BRAPI"));
+        when(brapi.buscarAtivos("embrar")).thenReturn(List.of(new AtivoEncontradoDomain("EMBJ3", "EMBRAER")));
         String resposta = ferramentas.consultarComContexto("embrar", null);
         assertTrue(resposta.contains("EMBJ3"));
         assertTrue(resposta.contains("R$ 30,50"));
@@ -42,14 +40,10 @@ class CotacaoMercadoToolsTest {
 
     @Test
     void pesquisaIgnoraDuplicataFracionariaEProximaPerguntaUsaTickerSelecionado() {
-        when(brapi.buscarAtivos("Embraer"))
-                .thenReturn(
-                        List.of(
-                                new AtivoEncontradoDomain("EMBJ3", "EMBRAER S.A."),
-                                new AtivoEncontradoDomain("EMBJ3F", "EMBRAER S.A.")));
+        when(brapi.buscarAtivos("Embraer")).thenReturn(List.of(new AtivoEncontradoDomain("EMBJ3", "EMBRAER S.A."),
+            new AtivoEncontradoDomain("EMBJ3F", "EMBRAER S.A.")));
         when(cotacoes.consultarCotacao("EMBJ3"))
-                .thenReturn(
-                        new CotacaoDomain("EMBJ3", new BigDecimal("30.50"), new Date(), "BRAPI"));
+                .thenReturn(new CotacaoDomain("EMBJ3", new BigDecimal("30.50"), new Date(), "BRAPI"));
         var estado = new EstadoConversa();
         var contexto = new ToolContext(Map.of("estadoConversa", estado));
 
@@ -63,11 +57,8 @@ class CotacaoMercadoToolsTest {
     @Test
     void tickerNaoEncontradoNaoRepeteConsultaNemExigeContexto() {
         when(cotacoes.consultarCotacao("PETR4"))
-                .thenThrow(
-                        HttpClientErrorException.create(
-                                HttpStatus.NOT_FOUND, "ausente", null, new byte[0], null));
-        when(brapi.buscarAtivos("PETR4"))
-                .thenReturn(List.of(new AtivoEncontradoDomain("PETR4", "PETROBRAS")));
+                .thenThrow(HttpClientErrorException.create(HttpStatus.NOT_FOUND, "ausente", null, new byte[0], null));
+        when(brapi.buscarAtivos("PETR4")).thenReturn(List.of(new AtivoEncontradoDomain("PETR4", "PETROBRAS")));
 
         assertTrue(ferramentas.consultarComContexto("PETR4", null).contains("Confira o ticker"));
         verify(cotacoes, times(1)).consultarCotacao("PETR4");
@@ -75,17 +66,14 @@ class CotacaoMercadoToolsTest {
 
     @Test
     void limiteDeConsultasRetornaMensagemClara() {
-        when(cotacoes.consultarCotacao("PETR4"))
-                .thenThrow(
-                        HttpClientErrorException.create(
-                                HttpStatus.TOO_MANY_REQUESTS, "limite", null, new byte[0], null));
+        when(cotacoes.consultarCotacao("PETR4")).thenThrow(
+            HttpClientErrorException.create(HttpStatus.TOO_MANY_REQUESTS, "limite", null, new byte[0], null));
         assertTrue(ferramentas.consultarComContexto("PETR4", null).contains("limite de consultas"));
     }
 
     @Test
     void timeoutNaoExibeDetalhesDeRede() {
-        when(cotacoes.consultarCotacao("PETR4"))
-                .thenThrow(new ResourceAccessException("detalhe interno"));
+        when(cotacoes.consultarCotacao("PETR4")).thenThrow(new ResourceAccessException("detalhe interno"));
         String resposta = ferramentas.consultarComContexto("PETR4", null);
         assertTrue(resposta.contains("indisponível"));
         assertFalse(resposta.contains("detalhe interno"));

@@ -8,8 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
-public interface LancamentoRendaVariavelRepository
-        extends JpaRepository<LancamentoVariavelEntity, Long> {
+public interface LancamentoRendaVariavelRepository extends JpaRepository<LancamentoVariavelEntity, Long> {
 
     List<LancamentoVariavelEntity> findByPosicaoId(Long posicaoId);
 

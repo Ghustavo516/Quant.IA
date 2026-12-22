@@ -10,7 +10,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 
-/** Opt-in: remove histórico antigo em pequenos lotes e preserva a última cotação de cada ativo. */
+/**
+ * Opt-in: remove histórico antigo em pequenos lotes e preserva a última cotação
+ * de cada ativo.
+ */
 @Component
 public class RetencaoCotacoes {
 
@@ -18,8 +21,7 @@ public class RetencaoCotacoes {
 
     private final int dias;
 
-    public RetencaoCotacoes(
-            CotacaoMercadoRepository repository,
+    public RetencaoCotacoes(CotacaoMercadoRepository repository,
             @Value("${quantia.cotacoes.retencao-dias:0}") int dias) {
         if (dias < 0) {
             throw new IllegalArgumentException("Retenção de cotações inválida");
@@ -34,9 +36,7 @@ public class RetencaoCotacoes {
         if (dias == 0) {
             return;
         }
-        var ids =
-                repository.buscarHistoricoExpirado(
-                        LocalDateTime.now().minusDays(dias), PageRequest.of(0, 500));
+        var ids = repository.buscarHistoricoExpirado(LocalDateTime.now().minusDays(dias), PageRequest.of(0, 500));
         if (!ids.isEmpty()) {
             repository.deleteAllByIdInBatch(ids);
         }

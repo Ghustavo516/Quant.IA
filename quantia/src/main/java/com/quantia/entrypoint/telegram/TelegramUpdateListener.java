@@ -22,7 +22,9 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
-/** Recebe mensagens privadas e confirma atualizações após persistência na fila. */
+/**
+ * Recebe mensagens privadas e confirma atualizações após persistência na fila.
+ */
 @Component
 @ConditionalOnProperty(name = "telegram.enabled", havingValue = "true")
 public class TelegramUpdateListener {
@@ -39,8 +41,7 @@ public class TelegramUpdateListener {
 
     private final FilaMensagensPort fila;
 
-    public TelegramUpdateListener(
-            TelegramBot telegramBot, MessageSenderPort port, FilaMensagensPort fila) {
+    public TelegramUpdateListener(TelegramBot telegramBot, MessageSenderPort port, FilaMensagensPort fila) {
         this.telegramBot = telegramBot;
         this.port = port;
         this.fila = fila;
@@ -55,26 +56,20 @@ public class TelegramUpdateListener {
     void tratarFalha(TelegramException exception) {
         BaseResponse response = exception.response();
         if (response != null && (response.errorCode() == 401 || response.errorCode() == 404)) {
-            log.error(
-                    "Telegram recusou o acesso ao bot. Verifique o token configurado e reinicie o"
-                            + " core.");
+            log.error("Telegram recusou o acesso ao bot. Verifique o token configurado e reinicie o" + " core.");
             stop();
             return;
         }
         if (response != null && response.errorCode() == 409) {
-            log.error(
-                    "Conflito no recebimento do Telegram. Mantenha apenas uma instância do bot e"
-                            + " verifique se existe webhook ativo.");
+            log.error("Conflito no recebimento do Telegram. Mantenha apenas uma instância do bot e"
+                    + " verifique se existe webhook ativo.");
             stop();
             return;
         }
 
         long espera = calcularEspera(exception);
         if (response != null) {
-            log.warn(
-                    "Telegram retornou HTTP {}. Nova tentativa em {} segundo(s).",
-                    response.errorCode(),
-                    espera);
+            log.warn("Telegram retornou HTTP {}. Nova tentativa em {} segundo(s).", response.errorCode(), espera);
         } else {
             log.warn("Falha de conexão com o Telegram. Nova tentativa em {} segundo(s).", espera);
         }
@@ -84,9 +79,7 @@ public class TelegramUpdateListener {
     long calcularEspera(TelegramException exception) {
         esperaReconexao = Math.min(30, esperaReconexao * 2);
         BaseResponse response = exception.response();
-        if (response != null
-                && response.parameters() != null
-                && response.parameters().retryAfter() != null
+        if (response != null && response.parameters() != null && response.parameters().retryAfter() != null
                 && response.parameters().retryAfter() > 0) {
             return response.parameters().retryAfter();
         }
@@ -122,11 +115,8 @@ public class TelegramUpdateListener {
     }
 
     boolean processUpdate(Update update) {
-        if (update == null
-                || update.message() == null
-                || update.message().text() == null
-                || update.message().from() == null
-                || update.message().chat() == null) {
+        if (update == null || update.message() == null || update.message().text() == null
+                || update.message().from() == null || update.message().chat() == null) {
             return true;
         }
 

@@ -18,9 +18,7 @@ class ChatbotUseCaseImplTest {
         usuario.setIdUsuario(10L);
         when(usuarios.obterOuCriar(200L, 300L)).thenReturn(usuario);
         when(ai.conversation(10L, 300L, "minhas carteiras")).thenReturn("carteira");
-        assertEquals(
-                "carteira",
-                new ChatbotUseCaseImpl(ai, usuarios).execute(200L, 300L, "minhas carteiras"));
+        assertEquals("carteira", new ChatbotUseCaseImpl(ai, usuarios).execute(200L, 300L, "minhas carteiras"));
         verify(ai).conversation(10L, 300L, "minhas carteiras");
     }
 }

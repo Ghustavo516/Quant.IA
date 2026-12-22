@@ -18,8 +18,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "ativo_mercado",
-       uniqueConstraints = @UniqueConstraint(name = "uk_ativo_codigo", columnNames = "codigo"))
+@Table(name = "ativo_mercado", uniqueConstraints = @UniqueConstraint(name = "uk_ativo_codigo", columnNames = "codigo"))
 public class AtivoMercadoEntity {
 
     @Id

@@ -8,14 +8,12 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
-public interface CotacaoMercadoRepository
-        extends JpaRepository<CotacaoMercadoEntity, Long>, CotacaoMercadoRepositoryCustom {
+public interface CotacaoMercadoRepository extends JpaRepository<CotacaoMercadoEntity, Long>, CotacaoMercadoRepositoryCustom {
 
     Optional<CotacaoMercadoEntity> findFirstByAtivoIdOrderByDataDescIdDesc(Long ativoId);
 
-    Optional<CotacaoMercadoEntity> findFirstByAtivoCodigoIgnoreCaseOrderByDataDescIdDesc(
-            String codigo);
+    Optional<CotacaoMercadoEntity> findFirstByAtivoCodigoIgnoreCaseOrderByDataDescIdDesc(String codigo);
 
-    Optional<CotacaoMercadoEntity> findFirstByAtivoIdAndDataAndFonteAndPreco(
-            Long ativoId, LocalDateTime data, String fonte, BigDecimal preco);
+    Optional<CotacaoMercadoEntity> findFirstByAtivoIdAndDataAndFonteAndPreco(Long ativoId, LocalDateTime data,
+            String fonte, BigDecimal preco);
 }

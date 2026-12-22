@@ -26,14 +26,11 @@ public class UsuarioTelegramUseCaseImpl implements UsuarioTelegramUseCase {
         if (telegramId == null || telegramId <= 0 || chatId == null || chatId <= 0) {
             throw new BadRequestException("Usuário do Telegram não identificado");
         }
-        UsuarioDomain usuario =
-                gateway.buscarPorTelegram(telegramId)
-                        .orElseGet(
-                                () -> {
-                                    UsuarioDomain novo = new UsuarioDomain();
-                                    novo.setIdTelegramUsuario(telegramId);
-                                    return novo;
-                                });
+        UsuarioDomain usuario = gateway.buscarPorTelegram(telegramId).orElseGet(() -> {
+            UsuarioDomain novo = new UsuarioDomain();
+            novo.setIdTelegramUsuario(telegramId);
+            return novo;
+        });
         if (usuario.getIdUsuario() == null || !chatId.equals(usuario.getIdConversaTelegram())) {
             usuario.setIdConversaTelegram(chatId);
             usuario = gateway.salvar(usuario);
@@ -47,10 +44,8 @@ public class UsuarioTelegramUseCaseImpl implements UsuarioTelegramUseCase {
         if (telegramId == null || telegramId <= 0) {
             throw new BadRequestException("Usuário do Telegram não identificado");
         }
-        return gateway.buscarPorTelegram(telegramId)
-                .map(UsuarioDomain::getIdUsuario)
-                .orElseThrow(
-                        () -> new ResourceNotFoundException("Usuário do Telegram não encontrado"));
+        return gateway.buscarPorTelegram(telegramId).map(UsuarioDomain::getIdUsuario)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuário do Telegram não encontrado"));
     }
 
     @Transactional(readOnly = true)

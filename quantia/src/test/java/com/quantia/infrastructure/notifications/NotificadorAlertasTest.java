@@ -39,23 +39,22 @@ class NotificadorAlertasTest {
     @Test
     void falhaRepetidaAguardaAntesDeConsultarNovamente() {
         var instante = new AtomicReference<>(Instant.parse("2026-01-01T00:00:00Z"));
-        var clock =
-                new Clock() {
-                    public ZoneId getZone() {
-                        return ZoneOffset.UTC;
-                    }
+        var clock = new Clock() {
+            public ZoneId getZone() {
+                return ZoneOffset.UTC;
+            }
 
-                    public Clock withZone(ZoneId zona) {
-                        return this;
-                    }
+            public Clock withZone(ZoneId zona) {
+                return this;
+            }
 
-                    public Instant instant() {
-                        return instante.get();
-                    }
-                };
+            public Instant instant() {
+                return instante.get();
+            }
+        };
         var comEspera = new NotificadorAlertas(repository, alertas, cotacoes, true, 900, clock);
         when(repository.buscarIdsETicketsPorStatus(StatusAlertaEnum.ATIVO))
-                .thenReturn(Collections.singletonList(new Object[] {1L, "PETR4"}));
+                .thenReturn(Collections.singletonList(new Object[]{1L, "PETR4"}));
         when(cotacoes.consultarCotacao("PETR4")).thenThrow(new IllegalStateException());
         comEspera.verificar();
         comEspera.verificar();
@@ -71,17 +70,14 @@ class NotificadorAlertasTest {
     @Test
     void coletaUmaVezPorAtivoEVerificaTodosOsAlertas() {
         when(repository.buscarIdsETicketsPorStatus(StatusAlertaEnum.ATIVO))
-                .thenReturn(List.of(new Object[] {1L, "PETR4"}, new Object[] {2L, "PETR4"}));
+                .thenReturn(List.of(new Object[]{1L, "PETR4"}, new Object[]{2L, "PETR4"}));
         when(cotacoes.consultarCotacao("PETR4"))
-                .thenReturn(
-                        new CotacaoDomain(
-                                "PETR4", new BigDecimal("40"), Date.from(Instant.now()), "BRAPI"));
+                .thenReturn(new CotacaoDomain("PETR4", new BigDecimal("40"), Date.from(Instant.now()), "BRAPI"));
 
         notificador.verificar();
 
         verify(cotacoes, times(1)).consultarCotacao("PETR4");
-        verify(cotacoes, times(1))
-                .registrar(eq("PETR4"), eq(new BigDecimal("40")), any(), eq("BRAPI"));
+        verify(cotacoes, times(1)).registrar(eq("PETR4"), eq(new BigDecimal("40")), any(), eq("BRAPI"));
         verify(alertas).verificar(eq(1L), any(CotacaoDomain.class));
         verify(alertas).verificar(eq(2L), any(CotacaoDomain.class));
     }
@@ -89,16 +85,10 @@ class NotificadorAlertasTest {
     @Test
     void falhaDaBrapiNaoDisparaAlertaComCotacaoAntigaNemImpedeOutrosAtivos() {
         when(repository.buscarIdsETicketsPorStatus(StatusAlertaEnum.ATIVO))
-                .thenReturn(
-                        List.of(
-                                new Object[] {1L, "PETR4"},
-                                new Object[] {2L, "PETR4"},
-                                new Object[] {3L, "VALE3"}));
+                .thenReturn(List.of(new Object[]{1L, "PETR4"}, new Object[]{2L, "PETR4"}, new Object[]{3L, "VALE3"}));
         when(cotacoes.consultarCotacao("PETR4")).thenThrow(new IllegalStateException());
         when(cotacoes.consultarCotacao("VALE3"))
-                .thenReturn(
-                        new CotacaoDomain(
-                                "VALE3", new BigDecimal("60"), Date.from(Instant.now()), "BRAPI"));
+                .thenReturn(new CotacaoDomain("VALE3", new BigDecimal("60"), Date.from(Instant.now()), "BRAPI"));
 
         notificador.verificar();
 

@@ -11,24 +11,14 @@ import java.util.Optional;
 
 public interface TarefaTelegramRepositoryCustom {
 
-    List<TarefaTelegramEntity> buscarRespostasPendentes(
-            String prefixo,
-            EstadoTarefaTelegramEnum estado,
-            int limiteTentativas,
-            LocalDateTime agora);
+    List<TarefaTelegramEntity> buscarRespostasPendentes(String prefixo, EstadoTarefaTelegramEnum estado,
+            int limiteTentativas, LocalDateTime agora);
 
-    List<Long> proximas(
-            String prefixo,
-            boolean rapida,
-            EstadoTarefaTelegramEnum pendente,
-            EstadoTarefaTelegramEnum concluida,
-            Pageable page);
+    List<Long> proximas(String prefixo, boolean rapida, EstadoTarefaTelegramEnum pendente,
+            EstadoTarefaTelegramEnum concluida, Pageable page);
 
     Optional<TarefaTelegramEntity> bloquear(Long id);
 
-    int recuperarInterrompidas(
-            Boolean rapida,
-            String prefixo,
-            EstadoTarefaTelegramEnum pendente,
+    int recuperarInterrompidas(Boolean rapida, String prefixo, EstadoTarefaTelegramEnum pendente,
             EstadoTarefaTelegramEnum executando);
 }

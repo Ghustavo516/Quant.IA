@@ -8,8 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.util.Optional;
 
-public interface AtivoPosicaoRepository
-        extends JpaRepository<AtivoPosicaoEntity, Long>, AtivoPosicaoRepositoryCustom {
+public interface AtivoPosicaoRepository extends JpaRepository<AtivoPosicaoEntity, Long>, AtivoPosicaoRepositoryCustom {
 
     Optional<AtivoPosicaoEntity> findByCarteiraIdAndAtivoMercadoId(Long carteiraId, Long ativoId);
 

@@ -6,4 +6,5 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record BrapiAtivoDto(String symbol, BigDecimal regularMarketPrice, Instant regularMarketTime) {}
+public record BrapiAtivoDto(String symbol, BigDecimal regularMarketPrice, Instant regularMarketTime) {
+}

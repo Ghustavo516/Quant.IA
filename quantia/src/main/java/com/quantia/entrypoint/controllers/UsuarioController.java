@@ -19,10 +19,7 @@ public class UsuarioController implements UsuarioApi {
     private final UsuarioTelegramUseCase usuarios;
     private final UsuarioDtoMapper mapper;
 
-    public UsuarioController(
-            ConsultaUsuarioUseCase useCase,
-            UsuarioTelegramUseCase usuarios,
-            UsuarioDtoMapper mapper) {
+    public UsuarioController(ConsultaUsuarioUseCase useCase, UsuarioTelegramUseCase usuarios, UsuarioDtoMapper mapper) {
         this.useCase = useCase;
         this.usuarios = usuarios;
         this.mapper = mapper;

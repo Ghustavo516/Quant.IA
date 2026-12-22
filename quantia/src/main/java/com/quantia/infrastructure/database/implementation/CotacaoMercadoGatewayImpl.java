@@ -24,9 +24,7 @@ public class CotacaoMercadoGatewayImpl implements CotacaoMercadoGateway {
 
     private final CotacaoEntityMapper mapper;
 
-    public CotacaoMercadoGatewayImpl(
-            CotacaoMercadoRepository repository,
-            AtivoMercadoRepository ativoRepository,
+    public CotacaoMercadoGatewayImpl(CotacaoMercadoRepository repository, AtivoMercadoRepository ativoRepository,
             CotacaoEntityMapper mapper) {
         this.repository = repository;
         this.ativoRepository = ativoRepository;
@@ -36,23 +34,16 @@ public class CotacaoMercadoGatewayImpl implements CotacaoMercadoGateway {
     @Override
     @Transactional(readOnly = true)
     public Optional<CotacaoDomain> consultarUltima(String ticket) {
-        return repository
-                .findFirstByAtivoCodigoIgnoreCaseOrderByDataDescIdDesc(ticket)
-                .map(mapper::toDomain);
+        return repository.findFirstByAtivoCodigoIgnoreCaseOrderByDataDescIdDesc(ticket).map(mapper::toDomain);
     }
 
     @Override
     @Transactional
-    public CotacaoDomain registrar(
-            String ticket, BigDecimal preco, LocalDateTime data, String fonte) {
+    public CotacaoDomain registrar(String ticket, BigDecimal preco, LocalDateTime data, String fonte) {
 
-        var ativo =
-                ativoRepository
-                        .findByCodigoIgnoreCase(ticket)
-                        .orElseThrow(() -> new ResourceNotFoundException("Ativo não encontrado"));
-        var existente =
-                repository.findFirstByAtivoIdAndDataAndFonteAndPreco(
-                        ativo.getId(), data, fonte, preco);
+        var ativo = ativoRepository.findByCodigoIgnoreCase(ticket)
+                .orElseThrow(() -> new ResourceNotFoundException("Ativo não encontrado"));
+        var existente = repository.findFirstByAtivoIdAndDataAndFonteAndPreco(ativo.getId(), data, fonte, preco);
         if (existente.isPresent()) {
             return mapper.toDomain(existente.get());
         }

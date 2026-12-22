@@ -21,11 +21,8 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Entity
-@Table(
-        name = "notificacao_alerta",
-        uniqueConstraints =
-                @UniqueConstraint(name = "uk_notificacao_alerta", columnNames = "alerta_id"),
-        indexes = @Index(name = "ix_notificacao_pendente", columnList = "status,disponivel_em"))
+@Table(name = "notificacao_alerta", uniqueConstraints = @UniqueConstraint(name = "uk_notificacao_alerta",
+        columnNames = "alerta_id"), indexes = @Index(name = "ix_notificacao_pendente", columnList = "status,disponivel_em"))
 public class NotificacaoAlertaEntity {
 
     @Id

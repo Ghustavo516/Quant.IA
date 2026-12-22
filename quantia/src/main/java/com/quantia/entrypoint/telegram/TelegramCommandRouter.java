@@ -11,8 +11,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Responsavel por obter o comando informado na mensagem enviado pelo telegram e direcionar para o
- * handler
+ * Responsavel por obter o comando informado na mensagem enviado pelo telegram e
+ * direcionar para o handler
  */
 @Component
 public class TelegramCommandRouter {
@@ -20,11 +20,8 @@ public class TelegramCommandRouter {
     private final Map<String, TelegramCommandHandler> handlers;
 
     public TelegramCommandRouter(List<TelegramCommandHandler> handlers) {
-        this.handlers =
-                handlers.stream()
-                        .collect(
-                                Collectors.toUnmodifiableMap(
-                                        TelegramCommandHandler::command, Function.identity()));
+        this.handlers = handlers.stream()
+                .collect(Collectors.toUnmodifiableMap(TelegramCommandHandler::command, Function.identity()));
     }
 
     public String execute(String message, Long userId, Long chatId) {

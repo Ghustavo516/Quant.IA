@@ -21,9 +21,7 @@ class OrcamentoConversaTest {
         var sessao = sessoes.obter("a");
         sessao.registrar("oi", "resposta anterior");
         sessao.registrar("agora", "resposta");
-        assertEquals(
-                List.of("agora", "resposta"),
-                sessao.historico().stream().map(Message::getText).toList());
+        assertEquals(List.of("agora", "resposta"), sessao.historico().stream().map(Message::getText).toList());
         sessao.registrar("x".repeat(31), "resposta");
         assertTrue(sessao.historico().isEmpty());
     }

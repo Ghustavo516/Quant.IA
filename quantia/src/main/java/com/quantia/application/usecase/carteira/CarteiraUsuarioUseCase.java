@@ -19,8 +19,8 @@ public interface CarteiraUsuarioUseCase {
 
     CarteiraPosicoesDomain consultarPosicoes(Long usuarioId, Long carteiraId);
 
-    List<AtivoLancamentoVariavelDomain> listarLancamentos(
-            Long usuarioId, Long carteiraId, String ticket, int pagina, int tamanho);
+    List<AtivoLancamentoVariavelDomain> listarLancamentos(Long usuarioId, Long carteiraId, String ticket,
+            int pagina, int tamanho);
 
     CarteiraDomain criar(Long usuarioId, String nome);
 
@@ -28,12 +28,6 @@ public interface CarteiraUsuarioUseCase {
 
     void excluir(Long usuarioId, Long carteiraId);
 
-    void registrarLancamento(
-            Long usuarioId,
-            Long carteiraId,
-            String ticket,
-            TipoOperacaoEnum tipo,
-            Integer quantidade,
-            BigDecimal precoUnitario,
-            LocalDateTime data);
+    void registrarLancamento(Long usuarioId, Long carteiraId, String ticket, TipoOperacaoEnum tipo, Integer quantidade,
+            BigDecimal precoUnitario, LocalDateTime data);
 }

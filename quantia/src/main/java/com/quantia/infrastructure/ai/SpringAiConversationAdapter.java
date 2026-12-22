@@ -21,12 +21,9 @@ import java.util.stream.Collectors;
 public class SpringAiConversationAdapter implements AiConversationPort {
 
     private static final Logger log = LoggerFactory.getLogger(SpringAiConversationAdapter.class);
-    private static final String SEM_RESPOSTA =
-            "Não foi possível obter uma resposta agora. Tente novamente.";
-    private static final String LIMITE_ATINGIDO =
-            "Parei esta tarefa porque ela exigiu chamadas demais. Confira o que já foi concluído.";
-    private static final String INSTRUCOES =
-            """
+    private static final String SEM_RESPOSTA = "Não foi possível obter uma resposta agora. Tente novamente.";
+    private static final String LIMITE_ATINGIDO = "Parei esta tarefa porque ela exigiu chamadas demais. Confira o que já foi concluído.";
+    private static final String INSTRUCOES = """
             Você é o assistente financeiro do Quant.IA. Responda em português brasileiro, em até três frases, \
             salvo pedido de detalhes. Não prometa retornos.
             Para perguntas conceituais ou exemplos hipotéticos, explique diretamente. Para consultar ou alterar \
@@ -72,8 +69,7 @@ public class SpringAiConversationAdapter implements AiConversationPort {
             return "Pode me contar o que você quer fazer?";
         }
         if (mensagem.length() > 16000) {
-            return "Sua mensagem ficou muito longa. Envie em partes menores para eu acompanhar os"
-                    + " detalhes.";
+            return "Sua mensagem ficou muito longa. Envie em partes menores para eu acompanhar os" + " detalhes.";
         }
 
         var sessao = sessoes.obter("telegram:" + chatId + ":usuario:" + usuarioId);
@@ -86,21 +82,10 @@ public class SpringAiConversationAdapter implements AiConversationPort {
 
     private String responder(Long usuarioId, String mensagem, SessoesConversa.Sessao sessao) {
         long inicio = System.nanoTime();
-        var resposta =
-                chatClient
-                        .prompt()
-                        .system(
-                                INSTRUCOES
-                                        + "Hoje: "
-                                        + LocalDate.now()
-                                        + ".\n"
-                                        + sessao.estado().contexto())
-                        .messages(sessao.historico())
-                        .user(mensagem)
-                        .toolContext(
-                                Map.of("usuarioId", usuarioId, "estadoConversa", sessao.estado()))
-                        .call()
-                        .chatResponse();
+        var resposta = chatClient.prompt()
+                .system(INSTRUCOES + "Hoje: " + LocalDate.now() + ".\n" + sessao.estado().contexto())
+                .messages(sessao.historico()).user(mensagem)
+                .toolContext(Map.of("usuarioId", usuarioId, "estadoConversa", sessao.estado())).call().chatResponse();
         if (resposta == null) {
             return SEM_RESPOSTA;
         }
@@ -109,48 +94,29 @@ public class SpringAiConversationAdapter implements AiConversationPort {
         var uso = metadados.getUsage();
         Duration geracao = metadados.get("eval-duration");
         Integer tokensSaida = uso == null ? null : uso.getCompletionTokens();
-        Double tokensPorSegundo =
-                geracao == null || !geracao.isPositive() || tokensSaida == null
-                        ? null
-                        : tokensSaida / (geracao.toNanos() / 1_000_000_000.0);
+        Double tokensPorSegundo = geracao == null || !geracao.isPositive() || tokensSaida == null ? null
+            : tokensSaida / (geracao.toNanos() / 1_000_000_000.0);
 
-        log.info(
-                "Conversa processada: totalMs={}, tokensEntrada={}, tokensSaida={},"
-                        + " tokensPorSegundo={}",
-                (System.nanoTime() - inicio) / 1_000_000,
-                uso == null ? null : uso.getPromptTokens(),
-                tokensSaida,
-                tokensPorSegundo);
+        log.info("Conversa processada: totalMs={}, tokensEntrada={}, tokensSaida={}," + " tokensPorSegundo={}",
+            (System.nanoTime() - inicio) / 1_000_000, uso == null ? null : uso.getPromptTokens(), tokensSaida,
+            tokensPorSegundo);
 
-        String texto =
-                resposta.getResults().stream()
-                        .map(this::textoDaGeracao)
-                        .filter(Objects::nonNull)
-                        .filter(t -> !t.isBlank())
-                        .distinct()
-                        .collect(Collectors.joining("\n\n"));
+        String texto = resposta.getResults().stream().map(this::textoDaGeracao).filter(Objects::nonNull)
+                .filter(t -> !t.isBlank()).distinct().collect(Collectors.joining("\n\n"));
         return texto.isBlank() ? SEM_RESPOSTA : texto;
     }
 
     private String textoDaGeracao(Generation geracao) {
-        if (ToolCallLimitExceededException.FINISH_REASON.equals(
-                geracao.getMetadata().getFinishReason())) {
-            List<ToolResponse> parciais =
-                    geracao.getMetadata()
-                            .getOrDefault(
-                                    ToolCallLimitExceededException.METADATA_PARTIAL_TOOL_RESPONSES,
-                                    List.of());
+        if (ToolCallLimitExceededException.FINISH_REASON.equals(geracao.getMetadata().getFinishReason())) {
+            List<ToolResponse> parciais = geracao.getMetadata()
+                    .getOrDefault(ToolCallLimitExceededException.METADATA_PARTIAL_TOOL_RESPONSES, List.of());
 
-            String resultados =
-                    parciais.stream()
-                            .map(ToolResponse::responseData)
-                            .collect(Collectors.joining("\n\n"));
+            String resultados = parciais.stream().map(ToolResponse::responseData).collect(Collectors.joining("\n\n"));
 
             return resultados.isBlank() ? LIMITE_ATINGIDO : resultados + "\n\n" + LIMITE_ATINGIDO;
         }
         if ("length".equals(geracao.getMetadata().getFinishReason())) {
-            return geracao.getOutput().getText()
-                    + "\n\nA resposta atingiu o limite de tamanho. Peça para continuar.";
+            return geracao.getOutput().getText() + "\n\nA resposta atingiu o limite de tamanho. Peça para continuar.";
         }
         return geracao.getOutput().getText();
     }

@@ -16,9 +16,7 @@ public class ConsultaUsuarioUseCaseImpl implements ConsultaUsuarioUseCase {
     private final CarteiraUsuarioUseCase carteiras;
     private final AlertaUsuarioUseCase alertas;
 
-    public ConsultaUsuarioUseCaseImpl(
-            UsuarioTelegramUseCase telegram,
-            CarteiraUsuarioUseCase carteiras,
+    public ConsultaUsuarioUseCaseImpl(UsuarioTelegramUseCase telegram, CarteiraUsuarioUseCase carteiras,
             AlertaUsuarioUseCase alertas) {
         this.telegram = telegram;
         this.carteiras = carteiras;

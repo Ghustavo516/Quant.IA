@@ -30,31 +30,32 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-@SpringBootTest(
-        properties = {
-            "spring.datasource.url=jdbc:h2:mem:backend-performance;MODE=MySQL;DB_CLOSE_DELAY=-1",
-            "spring.datasource.username=sa",
-            "spring.datasource.password=",
-            "spring.datasource.driver-class-name=org.h2.Driver",
-            "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
-            "spring.jpa.hibernate.ddl-auto=create-drop",
-            "telegram.enabled=false"
-        })
+@SpringBootTest(properties = {"spring.datasource.url=jdbc:h2:mem:backend-performance;MODE=MySQL;DB_CLOSE_DELAY=-1",
+    "spring.datasource.username=sa", "spring.datasource.password=", "spring.datasource.driver-class-name=org.h2.Driver",
+    "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
+    "spring.jpa.hibernate.ddl-auto=create-drop", "telegram.enabled=false"})
 @Transactional
 class BackendPerformanceIntegrationTest {
-    @MockitoBean private AiConversationPort ia;
+    @MockitoBean
+    private AiConversationPort ia;
 
-    @Autowired private CarteiraUsuarioUseCase carteiras;
+    @Autowired
+    private CarteiraUsuarioUseCase carteiras;
 
-    @Autowired private AtivoMercadoUseCase ativos;
+    @Autowired
+    private AtivoMercadoUseCase ativos;
 
-    @Autowired private CotacaoMercadoUseCase cotacoes;
+    @Autowired
+    private CotacaoMercadoUseCase cotacoes;
 
-    @Autowired private CotacaoMercadoRepository cotacaoRepository;
+    @Autowired
+    private CotacaoMercadoRepository cotacaoRepository;
 
-    @Autowired private EntityManager entityManager;
+    @Autowired
+    private EntityManager entityManager;
 
-    @Autowired private AtivoMercadoRepository ativoRepository;
+    @Autowired
+    private AtivoMercadoRepository ativoRepository;
 
     private void cadastrar(String ticket) {
         var ativo = new AtivoVariavelDomain();
@@ -71,9 +72,7 @@ class BackendPerformanceIntegrationTest {
         duplicado.setCodigo("TEST3");
         duplicado.setNome("Outro nome");
         duplicado.setTipoVariavelEnum(TipoVariavelEnum.ACAO);
-        assertThrows(
-                DataIntegrityViolationException.class,
-                () -> ativoRepository.saveAndFlush(duplicado));
+        assertThrows(DataIntegrityViolationException.class, () -> ativoRepository.saveAndFlush(duplicado));
     }
 
     @Test
@@ -82,17 +81,15 @@ class BackendPerformanceIntegrationTest {
         var carteira = carteiras.criar(1L, "Principal");
         var data = LocalDateTime.now().minusDays(10);
         for (int i = 0; i < 10; i++) {
-            carteiras.registrarLancamento(1L, carteira.getId(), "TEST3", TipoOperacaoEnum.ENTRADA,
-                    10, BigDecimal.TEN, data.plusHours(i));
+            carteiras.registrarLancamento(1L, carteira.getId(), "TEST3", TipoOperacaoEnum.ENTRADA, 10, BigDecimal.TEN,
+                data.plusHours(i));
         }
-        carteiras.registrarLancamento(1L, carteira.getId(), "TEST3", TipoOperacaoEnum.SAIDA,
-                3, BigDecimal.TEN, data.plusDays(1));
+        carteiras.registrarLancamento(1L, carteira.getId(), "TEST3", TipoOperacaoEnum.SAIDA, 3, BigDecimal.TEN,
+            data.plusDays(1));
         entityManager.flush();
         entityManager.clear();
 
-        var estatisticas = entityManager.getEntityManagerFactory()
-                        .unwrap(SessionFactory.class)
-                        .getStatistics();
+        var estatisticas = entityManager.getEntityManagerFactory().unwrap(SessionFactory.class).getStatistics();
         boolean habilitado = estatisticas.isStatisticsEnabled();
         estatisticas.setStatisticsEnabled(true);
         estatisticas.clear();
@@ -113,15 +110,15 @@ class BackendPerformanceIntegrationTest {
         var carteira = carteiras.criar(1L, "Principal");
         var data = LocalDateTime.now().minusDays(10);
         for (int i = 1; i <= 5; i++) {
-            carteiras.registrarLancamento(1L, carteira.getId(), "TEST3",
-                    TipoOperacaoEnum.ENTRADA, i, BigDecimal.TEN,
-                    data.plusHours(i));
+            carteiras.registrarLancamento(1L, carteira.getId(), "TEST3", TipoOperacaoEnum.ENTRADA, i, BigDecimal.TEN,
+                data.plusHours(i));
         }
         var pagina = carteiras.listarLancamentos(1L, carteira.getId(), "TEST3", 1, 2);
         assertEquals(2, pagina.size());
         assertEquals(3, pagina.getFirst().getQuantidade());
         assertEquals(2, pagina.getLast().getQuantidade());
-        assertThrows(ResourceNotFoundException.class, () -> carteiras.listarLancamentos(2L, carteira.getId(), "TEST3", 0, 2));
+        assertThrows(ResourceNotFoundException.class,
+            () -> carteiras.listarLancamentos(2L, carteira.getId(), "TEST3", 0, 2));
     }
 
     @Test
@@ -129,23 +126,19 @@ class BackendPerformanceIntegrationTest {
         cadastrar("TEST3");
         for (int i = 0; i < 4; i++) {
             var carteira = carteiras.criar(1L, "Carteira " + i);
-            carteiras.registrarLancamento(1L, carteira.getId(), "TEST3",
-                    TipoOperacaoEnum.ENTRADA, 1, BigDecimal.TEN,
-                    LocalDateTime.now());
+            carteiras.registrarLancamento(1L, carteira.getId(), "TEST3", TipoOperacaoEnum.ENTRADA, 1, BigDecimal.TEN,
+                LocalDateTime.now());
         }
         entityManager.flush();
         entityManager.clear();
-        var estatisticas =
-                entityManager.getEntityManagerFactory()
-                        .unwrap(SessionFactory.class)
-                        .getStatistics();
+        var estatisticas = entityManager.getEntityManagerFactory().unwrap(SessionFactory.class).getStatistics();
         boolean habilitado = estatisticas.isStatisticsEnabled();
         estatisticas.setStatisticsEnabled(true);
         estatisticas.clear();
         try {
             assertEquals(4, carteiras.listar(1L).size());
             assertTrue(estatisticas.getPrepareStatementCount() <= 3,
-                    "Consultas SQL: " + estatisticas.getPrepareStatementCount());
+                "Consultas SQL: " + estatisticas.getPrepareStatementCount());
         } finally {
             estatisticas.setStatisticsEnabled(habilitado);
         }

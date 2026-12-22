@@ -37,40 +37,40 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Date;
 
-@SpringBootTest(
-        properties = {
-            "spring.datasource.url=jdbc:h2:mem:integracoes;MODE=MySQL;DB_CLOSE_DELAY=-1",
-            "spring.datasource.username=sa",
-            "spring.datasource.password=",
-            "spring.datasource.driver-class-name=org.h2.Driver",
-            "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
-            "spring.jpa.hibernate.ddl-auto=create-drop",
-            "spring.jpa.show-sql=false",
-            "spring.ai.ollama.chat.model=qwen3:1.7b",
-            "telegram.enabled=true",
-            "telegram.secret=nao-usado-no-teste",
-            "quantia.alertas.intervalo-ms=3600000",
-            "quantia.notificacoes.intervalo-ms=3600000"
-        })
+@SpringBootTest(properties = {"spring.datasource.url=jdbc:h2:mem:integracoes;MODE=MySQL;DB_CLOSE_DELAY=-1",
+    "spring.datasource.username=sa", "spring.datasource.password=", "spring.datasource.driver-class-name=org.h2.Driver",
+    "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
+    "spring.jpa.hibernate.ddl-auto=create-drop", "spring.jpa.show-sql=false", "spring.ai.ollama.chat.model=qwen3:1.7b",
+    "telegram.enabled=true", "telegram.secret=nao-usado-no-teste", "quantia.alertas.intervalo-ms=3600000",
+    "quantia.notificacoes.intervalo-ms=3600000"})
 class IntegracoesHabilitadasTest {
 
-    @MockitoBean private TelegramBot bot;
+    @MockitoBean
+    private TelegramBot bot;
 
-    @MockitoBean private MercadoPort brapi;
+    @MockitoBean
+    private MercadoPort brapi;
 
-    @Autowired private NotificadorAlertas notificador;
+    @Autowired
+    private NotificadorAlertas notificador;
 
-    @Autowired private DespachanteNotificacoes despachante;
+    @Autowired
+    private DespachanteNotificacoes despachante;
 
-    @Autowired private NotificacaoAlertaRepository notificacoes;
+    @Autowired
+    private NotificacaoAlertaRepository notificacoes;
 
-    @Autowired private UsuarioTelegramUseCase vinculo;
+    @Autowired
+    private UsuarioTelegramUseCase vinculo;
 
-    @Autowired private AtivoMercadoUseCase ativos;
+    @Autowired
+    private AtivoMercadoUseCase ativos;
 
-    @Autowired private CotacaoMercadoUseCase cotacoes;
+    @Autowired
+    private CotacaoMercadoUseCase cotacoes;
 
-    @Autowired private AlertaUsuarioUseCase alertas;
+    @Autowired
+    private AlertaUsuarioUseCase alertas;
 
     @Test
     void iniciaComponentesComTelegramHabilitado() {
@@ -82,14 +82,11 @@ class IntegracoesHabilitadasTest {
     void enviaAlertaParaConversaVinculadaUmaVez() {
         SendResponse resposta = mock(SendResponse.class);
         when(resposta.isOk()).thenReturn(true);
-        when(bot.execute(any(SendMessage.class)))
-                .thenAnswer(
-                        invocation -> {
-                            assertFalse(
-                                    TransactionSynchronizationManager.isActualTransactionActive(),
-                                    "Envio ao Telegram não deve manter transação de banco aberta");
-                            return resposta;
-                        });
+        when(bot.execute(any(SendMessage.class))).thenAnswer(invocation -> {
+            assertFalse(TransactionSynchronizationManager.isActualTransactionActive(),
+                "Envio ao Telegram não deve manter transação de banco aberta");
+            return resposta;
+        });
         AtivoVariavelDomain ativo = new AtivoVariavelDomain();
         ativo.setTicket("PETR4");
         ativo.setNome("Petrobras");

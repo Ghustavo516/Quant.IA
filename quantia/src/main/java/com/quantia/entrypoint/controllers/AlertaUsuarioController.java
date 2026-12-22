@@ -24,9 +24,7 @@ public class AlertaUsuarioController implements AlertaApi {
     private final UsuarioTelegramUseCase usuarios;
     private final MercadoDtoMapper mapper;
 
-    public AlertaUsuarioController(
-            AlertaUsuarioUseCase useCase,
-            UsuarioTelegramUseCase usuarios,
+    public AlertaUsuarioController(AlertaUsuarioUseCase useCase, UsuarioTelegramUseCase usuarios,
             MercadoDtoMapper mapper) {
         this.useCase = useCase;
         this.usuarios = usuarios;
@@ -45,8 +43,7 @@ public class AlertaUsuarioController implements AlertaApi {
     public ResponseEntity<AlertaDto> criarAlerta(Long telegramId, CriarAlertaRequestDto request) {
         Long idUsuario = usuarios.buscarIdPorTelegram(telegramId);
         TipoCondicaoAlertaEnum condicao = mapper.toCondicao(request.getCondicao());
-        AlertaDomain alerta =
-                useCase.criar(idUsuario, request.getTicket(), condicao, request.getPrecoAlvo());
+        AlertaDomain alerta = useCase.criar(idUsuario, request.getTicket(), condicao, request.getPrecoAlvo());
         AlertaDto response = mapper.toResponse(alerta);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }

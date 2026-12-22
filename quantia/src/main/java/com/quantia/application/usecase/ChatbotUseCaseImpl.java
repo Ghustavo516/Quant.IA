@@ -19,8 +19,7 @@ public class ChatbotUseCaseImpl implements ChatbotUseCase {
     private final AiConversationPort aiConversationPort;
     private final UsuarioTelegramUseCase usuarioTelegram;
 
-    public ChatbotUseCaseImpl(
-            AiConversationPort aiConversationPort, UsuarioTelegramUseCase usuarioTelegram) {
+    public ChatbotUseCaseImpl(AiConversationPort aiConversationPort, UsuarioTelegramUseCase usuarioTelegram) {
         this.aiConversationPort = aiConversationPort;
         this.usuarioTelegram = usuarioTelegram;
     }
@@ -30,13 +29,8 @@ public class ChatbotUseCaseImpl implements ChatbotUseCase {
         Long usuarioId = usuarioTelegram.obterOuCriar(userId, chatId).getIdUsuario();
 
         if (message != null
-                && SAUDACOES.contains(
-                        message.strip()
-                                .toLowerCase(Locale.ROOT)
-                                .replaceAll("[.!?]+$", "")
-                                .strip())) {
-            return "Olá! Posso ajudar com carteiras, cotações e alertas. Envie /ajuda para ver"
-                    + " exemplos.";
+                && SAUDACOES.contains(message.strip().toLowerCase(Locale.ROOT).replaceAll("[.!?]+$", "").strip())) {
+            return "Olá! Posso ajudar com carteiras, cotações e alertas. Envie /ajuda para ver" + " exemplos.";
         }
         return aiConversationPort.conversation(usuarioId, chatId, message);
     }

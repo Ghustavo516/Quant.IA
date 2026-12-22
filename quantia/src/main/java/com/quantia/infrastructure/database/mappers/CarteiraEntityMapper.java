@@ -14,10 +14,8 @@ import org.mapstruct.ReportingPolicy;
 
 import java.math.BigDecimal;
 
-@Mapper(componentModel = "spring",
-        injectionStrategy = InjectionStrategy.CONSTRUCTOR,
-        uses = {AtivoEntityMapper.class, DataEntityMapper.class},
-        unmappedTargetPolicy = ReportingPolicy.ERROR)
+@Mapper(componentModel = "spring", injectionStrategy = InjectionStrategy.CONSTRUCTOR, uses = {AtivoEntityMapper.class,
+    DataEntityMapper.class}, unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface CarteiraEntityMapper {
 
     @Mapping(target = "ativoPosicaoVariavelList", ignore = true)

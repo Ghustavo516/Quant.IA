@@ -57,8 +57,7 @@ class TelegramUpdateListenerTest {
         when(fila.receber(anyInt(), eq(20L), eq(10L), eq("minha carteira")))
                 .thenThrow(new IllegalStateException("falha simulada"));
 
-        int resultado =
-                listener.processUpdates(List.of(update(Chat.Type.Private, "minha carteira")));
+        int resultado = listener.processUpdates(List.of(update(Chat.Type.Private, "minha carteira")));
 
         Assertions.assertEquals(UpdatesListener.CONFIRMED_UPDATES_NONE, resultado);
         verifyNoInteractions(sender);
@@ -89,9 +88,7 @@ class TelegramUpdateListenerTest {
     void iniciaRecebimentoComLongPolling() {
         listener.start();
         ArgumentCaptor<GetUpdates> request = ArgumentCaptor.forClass(GetUpdates.class);
-        verify(bot)
-                .setUpdatesListener(
-                        any(UpdatesListener.class), any(ExceptionHandler.class), request.capture());
+        verify(bot).setUpdatesListener(any(UpdatesListener.class), any(ExceptionHandler.class), request.capture());
         Assertions.assertEquals(30, request.getValue().getTimeoutSeconds());
         Assertions.assertEquals(50, request.getValue().getLimit());
     }
@@ -113,8 +110,7 @@ class TelegramUpdateListenerTest {
             Assertions.assertEquals(espera, listener.calcularEspera(exception));
         }
         listener.processUpdates(List.of());
-        Assertions.assertEquals(
-                2, listener.calcularEspera(new TelegramException(new SocketTimeoutException())));
+        Assertions.assertEquals(2, listener.calcularEspera(new TelegramException(new SocketTimeoutException())));
     }
 
     @Test

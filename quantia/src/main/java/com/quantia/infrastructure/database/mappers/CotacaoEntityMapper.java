@@ -8,11 +8,8 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
 
-@Mapper(
-        componentModel = "spring",
-        injectionStrategy = InjectionStrategy.CONSTRUCTOR,
-        uses = {AtivoEntityMapper.class, DataEntityMapper.class},
-        unmappedTargetPolicy = ReportingPolicy.ERROR)
+@Mapper(componentModel = "spring", injectionStrategy = InjectionStrategy.CONSTRUCTOR, uses = {AtivoEntityMapper.class,
+    DataEntityMapper.class}, unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface CotacaoEntityMapper {
 
     @Mapping(target = "ativo", source = "ativo.codigo")

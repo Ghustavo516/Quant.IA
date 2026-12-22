@@ -21,9 +21,7 @@ import java.time.LocalDateTime;
 @Entity
 @Getter
 @Setter
-@Table(
-        name = "tarefa_telegram",
-        indexes = @Index(name = "idx_tarefa_pendente", columnList = "estado,rapida,id"))
+@Table(name = "tarefa_telegram", indexes = @Index(name = "idx_tarefa_pendente", columnList = "estado,rapida,id"))
 public class TarefaTelegramEntity {
 
     @Id
@@ -49,7 +47,8 @@ public class TarefaTelegramEntity {
     @Column(nullable = false, length = 20)
     private EstadoTarefaTelegramEnum estado;
 
-    @Lob private String resposta;
+    @Lob
+    private String resposta;
 
     @Column(nullable = false)
     private boolean entregue;

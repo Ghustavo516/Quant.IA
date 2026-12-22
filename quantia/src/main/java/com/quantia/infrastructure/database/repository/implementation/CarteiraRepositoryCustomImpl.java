@@ -23,25 +23,16 @@ public class CarteiraRepositoryCustomImpl implements CarteiraRepositoryCustom {
     @Override
     public Optional<CarteiraEntity> buscarParaAlteracao(Long id, Long usuarioId) {
         return entityManager
-                .createQuery(
-                        "select c from CarteiraEntity c where c.id = :id and c.idUsuario ="
-                                + " :usuarioId",
-                        CarteiraEntity.class)
-                .setParameter("id", id)
-                .setParameter("usuarioId", usuarioId)
-                .setLockMode(LockModeType.PESSIMISTIC_WRITE)
-                .getResultList()
-                .stream()
-                .findFirst();
+                .createQuery("select c from CarteiraEntity c where c.id = :id and c.idUsuario =" + " :usuarioId",
+                    CarteiraEntity.class)
+                .setParameter("id", id).setParameter("usuarioId", usuarioId).setLockMode(LockModeType.PESSIMISTIC_WRITE)
+                .getResultList().stream().findFirst();
     }
 
     @Override
     public List<CarteiraEntity> buscarPorUsuario(Long idUsuario) {
         return entityManager
-                .createQuery(
-                        "select c from CarteiraEntity c where c.idUsuario = :idUsuario",
-                        CarteiraEntity.class)
-                .setParameter("idUsuario", idUsuario)
-                .getResultList();
+                .createQuery("select c from CarteiraEntity c where c.idUsuario = :idUsuario", CarteiraEntity.class)
+                .setParameter("idUsuario", idUsuario).getResultList();
     }
 }

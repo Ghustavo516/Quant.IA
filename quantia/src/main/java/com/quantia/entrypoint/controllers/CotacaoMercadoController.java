@@ -35,9 +35,7 @@ public class CotacaoMercadoController implements CotacaoApi {
     @Override
     public ResponseEntity<CotacaoDto> registrarCotacao(RegistrarCotacaoRequestDto request) {
         LocalDateTime data = mapper.toData(request.getData());
-        CotacaoDomain cotacao =
-                useCase.registrar(
-                        request.getTicket(), request.getPreco(), data, request.getFonte());
+        CotacaoDomain cotacao = useCase.registrar(request.getTicket(), request.getPreco(), data, request.getFonte());
         return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toResponse(cotacao));
     }
 }

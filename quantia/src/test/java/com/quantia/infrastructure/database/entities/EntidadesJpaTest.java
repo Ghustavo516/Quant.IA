@@ -13,27 +13,25 @@ class EntidadesJpaTest {
     @Test
     void metodosDeObjetoNaoPercorremAssociacoesLazy() {
         var carteira = new CarteiraEntity();
-        carteira.setPosicoes(
-                new AbstractList<>() {
-                    @Override
-                    public AtivoPosicaoEntity get(int index) {
-                        throw new AssertionError("Associação lazy foi acessada");
-                    }
+        carteira.setPosicoes(new AbstractList<>() {
+            @Override
+            public AtivoPosicaoEntity get(int index) {
+                throw new AssertionError("Associação lazy foi acessada");
+            }
 
-                    @Override
-                    public int size() {
-                        throw new AssertionError("Associação lazy foi acessada");
-                    }
-                });
+            @Override
+            public int size() {
+                throw new AssertionError("Associação lazy foi acessada");
+            }
+        });
         var lancamento = new LancamentoVariavelEntity();
         lancamento.setCarteira(carteira);
-        assertDoesNotThrow(
-                () -> {
-                    carteira.toString();
-                    carteira.hashCode();
-                    lancamento.toString();
-                    lancamento.hashCode();
-                });
+        assertDoesNotThrow(() -> {
+            carteira.toString();
+            carteira.hashCode();
+            lancamento.toString();
+            lancamento.hashCode();
+        });
     }
 
     @Test

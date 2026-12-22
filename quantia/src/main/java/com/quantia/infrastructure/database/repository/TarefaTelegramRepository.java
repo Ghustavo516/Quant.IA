@@ -5,8 +5,8 @@ import com.quantia.infrastructure.database.enums.EstadoTarefaTelegramEnum;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface TarefaTelegramRepository
-        extends JpaRepository<TarefaTelegramEntity, Long>, TarefaTelegramRepositoryCustom {
+public interface TarefaTelegramRepository extends JpaRepository<TarefaTelegramEntity, Long>, TarefaTelegramRepositoryCustom {
+
     boolean existsByChave(String chave);
 
     long countByChaveStartingWithAndEstadoNot(String prefixo, EstadoTarefaTelegramEnum estado);

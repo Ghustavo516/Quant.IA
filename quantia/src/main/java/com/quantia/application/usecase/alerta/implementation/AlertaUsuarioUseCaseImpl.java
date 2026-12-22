@@ -29,17 +29,12 @@ public class AlertaUsuarioUseCaseImpl implements AlertaUsuarioUseCase {
     }
 
     @Override
-    public AlertaDomain criar(
-            Long usuarioId, String ticket, TipoCondicaoAlertaEnum condicao, BigDecimal precoAlvo) {
+    public AlertaDomain criar(Long usuarioId, String ticket, TipoCondicaoAlertaEnum condicao, BigDecimal precoAlvo) {
         validarUsuario(usuarioId);
-        if (ticket == null
-                || ticket.isBlank()
-                || condicao == null
-                || !ValidadorPreco.valido(precoAlvo, 4, 15)) {
+        if (ticket == null || ticket.isBlank() || condicao == null || !ValidadorPreco.valido(precoAlvo, 4, 15)) {
             throw new BadRequestException("Informe ticket, condição e preço alvo válidos");
         }
-        return gateway.criar(
-                usuarioId, ticket.trim().toUpperCase(Locale.ROOT), condicao, precoAlvo);
+        return gateway.criar(usuarioId, ticket.trim().toUpperCase(Locale.ROOT), condicao, precoAlvo);
     }
 
     @Override

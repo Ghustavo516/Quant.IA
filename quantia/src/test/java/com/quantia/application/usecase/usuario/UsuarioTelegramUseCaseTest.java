@@ -19,13 +19,11 @@ class UsuarioTelegramUseCaseTest {
 
     @Test
     void criaUsuarioNaPrimeiraMensagem() {
-        when(gateway.salvar(any()))
-                .thenAnswer(
-                        invocation -> {
-                            UsuarioDomain usuario = invocation.getArgument(0);
-                            usuario.setIdUsuario(7L);
-                            return usuario;
-                        });
+        when(gateway.salvar(any())).thenAnswer(invocation -> {
+            UsuarioDomain usuario = invocation.getArgument(0);
+            usuario.setIdUsuario(7L);
+            return usuario;
+        });
         var usuario = useCase.obterOuCriar(55L, 56L);
         assertEquals(7L, usuario.getIdUsuario());
         assertEquals(55L, usuario.getIdTelegramUsuario());

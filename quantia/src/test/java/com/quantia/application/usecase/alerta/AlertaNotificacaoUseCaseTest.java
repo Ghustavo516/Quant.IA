@@ -63,9 +63,7 @@ class AlertaNotificacaoUseCaseTest {
         doAnswer(invocation -> {
             alerta.setStatus(StatusAlertaEnum.DISPARADO);
             return null;
-        })
-        .when(alertas)
-        .marcarDisparado(1L);
+        }).when(alertas).marcarDisparado(1L);
 
         useCase.verificar(1L);
         useCase.verificar(1L);
@@ -89,21 +87,16 @@ class AlertaNotificacaoUseCaseTest {
     }
 
     @ParameterizedTest
-    @CsvSource({
-        "MAIOR,39,false", "MAIOR,40,false", "MAIOR,41,true",
-        "MAIOR_IGUAL,39,false", "MAIOR_IGUAL,40,true", "MAIOR_IGUAL,41,true",
-        "MENOR,39,true", "MENOR,40,false", "MENOR,41,false",
-        "MENOR_IGUAL,39,true", "MENOR_IGUAL,40,true", "MENOR_IGUAL,41,false",
-        "IGUAL,39,false", "IGUAL,40,true", "IGUAL,41,false"
-    })
+    @CsvSource({"MAIOR,39,false", "MAIOR,40,false", "MAIOR,41,true", "MAIOR_IGUAL,39,false", "MAIOR_IGUAL,40,true",
+        "MAIOR_IGUAL,41,true", "MENOR,39,true", "MENOR,40,false", "MENOR,41,false", "MENOR_IGUAL,39,true",
+        "MENOR_IGUAL,40,true", "MENOR_IGUAL,41,false", "IGUAL,39,false", "IGUAL,40,true", "IGUAL,41,false"})
     void avaliaTodasAsCondicoes(TipoCondicaoAlertaEnum condicao, String preco, boolean dispara) {
         var alerta = alerta();
         alerta.setCondicao(condicao);
         var usuario = new UsuarioDomain();
         usuario.setIdConversaTelegram(55L);
         when(alertas.buscarParaAlteracao(1L)).thenReturn(Optional.of(alerta));
-        when(cotacoes.consultarUltimaPorAtivo(2L))
-                .thenReturn(Optional.of(cotacao(preco, LocalDateTime.now())));
+        when(cotacoes.consultarUltimaPorAtivo(2L)).thenReturn(Optional.of(cotacao(preco, LocalDateTime.now())));
         when(usuarios.buscarPorId(3L)).thenReturn(Optional.of(usuario));
         useCase.verificar(1L);
         verify(notificacoes, times(dispara ? 1 : 0)).enfileirar(eq(1L), eq(55L), anyString());
@@ -113,14 +106,11 @@ class AlertaNotificacaoUseCaseTest {
     @Test
     void falhaAoEnfileirarNaoMarcaAlertaComoDisparado() {
         when(alertas.buscarParaAlteracao(1L)).thenReturn(Optional.of(alerta()));
-        when(cotacoes.consultarUltimaPorAtivo(2L))
-                .thenReturn(Optional.of(cotacao("40", LocalDateTime.now())));
+        when(cotacoes.consultarUltimaPorAtivo(2L)).thenReturn(Optional.of(cotacao("40", LocalDateTime.now())));
         var usuario = new UsuarioDomain();
         usuario.setIdConversaTelegram(55L);
         when(usuarios.buscarPorId(3L)).thenReturn(Optional.of(usuario));
-        doThrow(new IllegalStateException())
-                .when(notificacoes)
-                .enfileirar(anyLong(), anyLong(), anyString());
+        doThrow(new IllegalStateException()).when(notificacoes).enfileirar(anyLong(), anyLong(), anyString());
         assertThrows(IllegalStateException.class, () -> useCase.verificar(1L));
         verify(alertas, never()).marcarDisparado(anyLong());
     }

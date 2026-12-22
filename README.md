@@ -200,7 +200,14 @@ QUANTIA_TEST_OLLAMA=true ./mvnw -pl quantia   -Dtest=ConversaOllamaIntegrationTe
 
 A pipeline em [.github/workflows/verify.yml](.github/workflows/verify.yml) executa `verify`, valida os scripts e verifica o Compose. A presença da pipeline não substitui um resultado de execução.
 
-Os fontes Java seguem indentação de quatro espaços, formatados com google-java-format 1.31.0 no modo AOSP. A [.editorconfig](.editorconfig) registra as convenções básicas. Arquivos gerados ficam em `target` e não devem ser editados manualmente.
+Os fontes Java usam quatro espaços, linhas de até 120 caracteres e continuação de oito espaços. Os parâmetros são agrupados até o limite da linha. O perfil [formatter.xml](config/formatter.xml) pode ser importado pela IDE e é usado pelo formatter Maven.
+
+```bash
+./mvnw -pl quantia formatter:format
+./mvnw -pl quantia formatter:validate
+```
+
+A [.editorconfig](.editorconfig) registra as convenções básicas. Os arquivos gerados ficam em `target`.
 
 ## Operação
 

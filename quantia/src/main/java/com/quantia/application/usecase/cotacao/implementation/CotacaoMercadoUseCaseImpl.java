@@ -31,10 +31,8 @@ public class CotacaoMercadoUseCaseImpl implements CotacaoMercadoUseCase {
     public CotacaoDomain consultarCotacao(String ticket) {
         String codigo = ticket(ticket);
         var cotacao = mercado.consultarAtivo(codigo);
-        if (cotacao == null
-                || !codigo.equalsIgnoreCase(cotacao.getAtivo())
-                || !ValidadorPreco.valido(cotacao.getPreco(), 4, 15)
-                || cotacao.getData() == null) {
+        if (cotacao == null || !codigo.equalsIgnoreCase(cotacao.getAtivo())
+                || !ValidadorPreco.valido(cotacao.getPreco(), 4, 15) || cotacao.getData() == null) {
             throw new ResourceNotFoundException("Cotação indisponível para " + codigo);
         }
         return cotacao;
@@ -47,16 +45,11 @@ public class CotacaoMercadoUseCaseImpl implements CotacaoMercadoUseCase {
     }
 
     @Override
-    public CotacaoDomain registrar(
-            String ticket, BigDecimal preco, LocalDateTime data, String fonte) {
-        if (!ValidadorPreco.valido(preco, 4, 15)
-                || fonte == null
-                || fonte.isBlank()
-                || fonte.trim().length() > 255) {
+    public CotacaoDomain registrar(String ticket, BigDecimal preco, LocalDateTime data, String fonte) {
+        if (!ValidadorPreco.valido(preco, 4, 15) || fonte == null || fonte.isBlank() || fonte.trim().length() > 255) {
             throw new BadRequestException("Informe preço e fonte válidos");
         }
-        LocalDateTime dataCotacao =
-                (data == null ? LocalDateTime.now() : data).truncatedTo(ChronoUnit.MICROS);
+        LocalDateTime dataCotacao = (data == null ? LocalDateTime.now() : data).truncatedTo(ChronoUnit.MICROS);
         if (dataCotacao.isAfter(LocalDateTime.now().plusMinutes(1))) {
             throw new BadRequestException("Data da cotação não pode estar no futuro");
         }
@@ -64,9 +57,7 @@ public class CotacaoMercadoUseCaseImpl implements CotacaoMercadoUseCase {
     }
 
     private String ticket(String ticket) {
-        if (ticket == null
-                || ticket.isBlank()
-                || ticket.trim().length() > 32
+        if (ticket == null || ticket.isBlank() || ticket.trim().length() > 32
                 || !ticket.trim().matches("[a-zA-Z0-9.\\-]+")) {
             throw new BadRequestException("Informe um ticket válido");
         }

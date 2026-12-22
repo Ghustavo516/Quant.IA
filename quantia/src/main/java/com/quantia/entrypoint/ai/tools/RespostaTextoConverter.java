@@ -4,7 +4,10 @@ import org.springframework.ai.tool.execution.ToolCallResultConverter;
 
 import java.lang.reflect.Type;
 
-/** Mantém o texto produzido pelas ferramentas legível quando devolvido diretamente ao usuário. */
+/**
+ * Mantém o texto produzido pelas ferramentas legível quando devolvido
+ * diretamente ao usuário.
+ */
 public class RespostaTextoConverter implements ToolCallResultConverter {
 
     @Override
