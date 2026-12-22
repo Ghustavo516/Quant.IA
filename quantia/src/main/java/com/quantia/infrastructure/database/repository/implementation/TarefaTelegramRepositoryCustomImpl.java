@@ -10,6 +10,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.query.QueryUtils;
 import org.springframework.data.jpa.support.PageableUtils;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;

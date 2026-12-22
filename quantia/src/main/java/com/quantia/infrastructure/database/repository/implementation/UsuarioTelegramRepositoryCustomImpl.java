@@ -5,6 +5,7 @@ import com.quantia.infrastructure.database.repository.UsuarioTelegramRepositoryC
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
+import org.springframework.stereotype.Repository;
 
 
 import java.util.Optional;

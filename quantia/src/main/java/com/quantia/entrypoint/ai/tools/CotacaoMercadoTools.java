@@ -35,12 +35,12 @@ public class CotacaoMercadoTools {
 
     @Tool(name = "consultarCotacao", returnDirect = true, resultConverter = RespostaTextoConverter.class,
             description = "Consulta a cotação do ticker informado. Se receber um nome, pesquisa os tickers disponíveis.")
-    public String consultarComContexto(@ToolParam(description = "Ticker ou nome informado pela pessoa") String ativo,
+    public String consultarComContexto(@ToolParam(description = "Ticker ou nome informado pela pessoa") String ticket,
                                        ToolContext contexto) {
-        if (ativo == null || ativo.isBlank()) {
+        if (ticket == null || ticket.isBlank()) {
             return "Informe o ticker ou nome da empresa.";
         }
-        String termo = ativo.strip();
+        String termo = ticket.strip();
         if (termo.codePoints().anyMatch(Character::isWhitespace)) {
             return pesquisar(termo);
         }

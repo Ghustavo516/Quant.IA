@@ -140,12 +140,14 @@ O projeto não inclui `setup.bat`; o script de inicialização é `setup.sh`.
 O script valida o arquivo `.env` e a configuração do Compose, constrói a imagem da aplicação e inicia os serviços nesta ordem:
 
 1. **MySQL:** banco de dados da aplicação.
-2. **Ollama.** O serviço baixa o modelo definido por `LLM_MODEL` se ele ainda não estiver no volume. O modelo entra em memória na primeira conversa.
+2. **Ollama.** No primeiro uso, o serviço prepara o modelo definido por `LLM_MODEL` no volume. Os pesos entram na GPU na primeira conversa.
 3. **Core:** API HTTP e chatbot do Telegram.
 
-`LLM_NUM_GPU` define quantas camadas do modelo rodam na GPU. O padrão de 22 camadas mantém o restante na RAM. `LLM_NUM_BATCH=128` reduz os buffers usados ao processar o contexto. Confira o uso de VRAM do Ollama com `nvidia-smi` durante uma resposta, pois ele depende do modelo e do tamanho do contexto. O teto de CPU do contêiner é configurável por `OLLAMA_CPUS`, com padrão de oito CPUs.
+O perfil `quantia-qwen3:fast` usa o Qwen3 4B Instruct 2507 com pesos `IQ3_XS`. O [Modelfile](ollama/Modelfile) usa o formato de chamadas de ferramentas do Qwen. O perfil usa as 37 camadas da inferência na GPU, contexto de 3.840 tokens, lote de 64 e cache de atenção `q4_0`. Confira o pico de VRAM com `nvidia-smi` durante uma resposta.
 
-`OLLAMA_KEEP_ALIVE=1m` libera o modelo após um minuto sem uso. A próxima pergunta carrega os pesos novamente, aumentando o tempo até a resposta. Ao alterar o comando ou as variáveis do Ollama, aplique o Compose com `docker compose up -d --no-deps ollama` para recriar o contêiner com a configuração atual.
+`OLLAMA_KEEP_ALIVE=1m` libera o modelo após um minuto sem uso. Os kernels compilados pelo CUDA ficam no volume para o próximo carregamento. O log da aplicação expõe a duração total da conversa e a taxa de geração calculada com os tempos do Ollama. Ao mudar as variáveis do Ollama, recrie o serviço com `docker compose up -d --no-deps ollama`.
+
+`OLLAMA_SPEC_TYPE=ngram-cache` ativa a decodificação especulativa por sequências de tokens já observadas, sem carregar um modelo auxiliar. O ganho costuma aparecer nas chamadas de ferramentas que compartilham trechos de saída. O cache cresce enquanto o modelo está carregado. O padrão é `none`.
 
 ### Acessar e acompanhar
 
@@ -222,7 +224,7 @@ O caminho mais simples usa Docker para MySQL e Ollama e executa somente o Java n
 
 4. Acesse a API em [http://localhost:8080/ms-quantia/swagger-ui.html](http://localhost:8080/ms-quantia/swagger-ui.html). O bot só recebe mensagens se `TELEGRAM_ENABLED=true` e `TELEGRAM_TOKEN` estiverem definidos.
 
-O perfil local importa o `.env` na inicialização. Os serviços locais do Compose e a aplicação Java compartilham os mesmos valores e volumes. Se preferir executar também o MySQL e o Ollama instalados na máquina, ajuste `DB_HOST` e `OLLAMA_URL` no `.env` para os endereços correspondentes.
+O perfil local importa o `.env` na inicialização. Os serviços do Compose e a aplicação Java usam essa configuração. Se executar MySQL e Ollama fora do Compose, ajuste `DB_HOST` e `OLLAMA_URL` para os endereços correspondentes. Para usar `quantia-qwen3:fast` no Ollama instalado na máquina, inicie o servidor com `OLLAMA_GO_TEMPLATE=1`, baixe o modelo indicado em `FROM` e crie o alias com `ollama create quantia-qwen3:fast -f ollama/Modelfile`.
 
 Para rodar apenas o backend, os serviços necessários dependem dos recursos usados: MySQL é necessário para persistência; Ollama para o chatbot; Brapi e Telegram dependem das integrações habilitadas. Não inicie simultaneamente o serviço `core` no Compose e a aplicação local, pois ambos tentam usar a porta 8080.
 

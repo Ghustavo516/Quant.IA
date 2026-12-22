@@ -4,6 +4,7 @@ import com.quantia.domain.model.PosicaoSaldoDomain;
 import com.quantia.infrastructure.database.repository.AtivoPosicaoRepositoryCustom;
 
 import jakarta.persistence.EntityManager;
+import org.springframework.stereotype.Repository;
 
 
 import java.util.List;

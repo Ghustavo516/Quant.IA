@@ -102,6 +102,9 @@ public class EstadoConversa {
     }
 
     public synchronized String contexto() {
+        if (pendente == Pendente.NENHUMA && carteiraId == null && nomeCarteira == null && ticket == null) {
+            return "";
+        }
         return "Pendência: " + pendente + ". Carteira: " + carteiraId + " (" + nomeCarteira + "). Ticker: " + ticket
                 + (pendente == Pendente.LANCAMENTO
                 ? ". Operação: " + tipo + ", quantidade: " + quantidade + ", preço: " + preco + ", data: " + data

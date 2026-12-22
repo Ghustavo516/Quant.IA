@@ -14,7 +14,7 @@ final class ContextoFerramenta {
     }
 
     static EstadoConversa estado(ToolContext contexto) {
-        if(contexto != null && contexto.getContext().get("estadoConversa") instanceof EstadoConversa estado){
+        if (contexto != null && contexto.getContext().get("estadoConversa") instanceof EstadoConversa estado) {
             return estado;
         }
         return null;

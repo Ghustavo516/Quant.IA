@@ -41,10 +41,9 @@ public class AlertaUsuarioTools {
             resultConverter = RespostaTextoConverter.class,
             description = "Cria um alerta quando o usuário solicitar e informar ativo, condição e preço alvo.")
     public String criar(@ToolParam(required = false, description = "Ticker informado ou já selecionado na conversa") String ticket,
-                        @ToolParam(description = "Condição: MAIOR, MAIOR_IGUAL, MENOR, MENOR_IGUAL ou IGUAL")
-                        TipoCondicaoAlertaEnum condicao,
-                        @ToolParam(description = "Preço alvo em reais") BigDecimal precoAlvo,
-                        ToolContext context) {
+                        @ToolParam(description = "Compare o preço do ativo com o alvo: menos de = MENOR, mais de = MAIOR, "
+                                + "no máximo = MENOR_IGUAL, no mínimo = MAIOR_IGUAL, exatamente = IGUAL.") TipoCondicaoAlertaEnum condicao,
+                        @ToolParam(description = "Preço alvo em reais") BigDecimal precoAlvo, ToolContext context) {
 
         var estado = ContextoFerramenta.estado(context);
         String codigo = ticket == null && estado != null ? estado.ticket() : ticket;

@@ -4,11 +4,12 @@ import com.quantia.application.port.output.AiConversationPort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.messages.ToolResponseMessage.ToolResponse;
+import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.model.tool.ToolCallLimitExceededException;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -20,28 +21,31 @@ public class SpringAiConversationAdapter implements AiConversationPort {
 
     private static final Logger log = LoggerFactory.getLogger(SpringAiConversationAdapter.class);
     private static final String SEM_RESPOSTA = "Não foi possível obter uma resposta agora. Tente novamente.";
-    private static final String LIMITE_ATINGIDO = "Parei esta tarefa porque ela exigiu chamadas demais. Confira o que já foi concluído.";
+    private static final String LIMITE_ATINGIDO =
+            "Parei esta tarefa porque ela exigiu chamadas demais. Confira o que já foi concluído.";
     private static final String INSTRUCOES = """
-            Você é o assistente financeiro do Quant.IA. Responda em português brasileiro e seja breve.
-            Para explicações simples, use até três frases. Amplie quando a pessoa pedir detalhes.
-            Quando alguém pedir uma consulta ou alteração, chame a ferramenta correspondente antes de responder.
-            O histórico descreve pedidos anteriores. Cada novo pedido de alteração exige nova chamada de ferramenta.
-            Emita a chamada de função. Nunca simule sua execução com texto, mesmo que já tenha executado uma ação parecida.
-            Só altere dados com pedido explícito. Preserve os nomes, tickers, valores, IDs e datas informados.
-            Para renomear carteira, excluir carteira ou cancelar alerta, chame renomearMinhaCarteira,
-            excluirMinhaCarteira ou cancelarMeuAlerta com o ID informado.
-            Se a pessoa pedir para criar uma carteira sem nome, chame criarCarteira sem nome. Quando responder com o nome,
-            chame a ferramenta novamente. Se mudar de assunto, siga o novo pedido.
-            Para registrar compra, venda ou adicionar ativo à carteira, chame registrarLancamentoCarteira
-            uma vez por operação, mesmo que faltem dados. Use ENTRADA para compra e SAIDA para venda.
-            Se houver um lançamento pendente e a pessoa enviar dados complementares, chame registrarLancamentoCarteira
-            novamente para completar o lançamento. Passe nomes no argumento nomeCarteira e IDs numéricos
-            no argumento carteiraId. Omita carteiraId quando o usuário só informar o nome.
-            cadastrarAtivoMercado serve só para pedidos explícitos de cadastro no catálogo. Nunca use essa ferramenta
-            para adicionar ativos à carteira. Nunca invente ticker, quantidade, preço, carteira ou data.
-            Para cotações, passe o nome ou ticker exatamente como foi informado.
-            Em pedidos com várias ações explícitas, solicite todas as chamadas cujos dados já estiverem disponíveis na mesma rodada.
-            Compras e vendas são registros de carteira. Explique investimentos sem prometer retornos.
+            Você é o assistente financeiro do Quant.IA. Responda em português brasileiro, em até três frases, salvo \
+            pedido de detalhes. Não prometa retornos.
+            Para perguntas conceituais ou exemplos hipotéticos, explique diretamente. Para consultar ou alterar dados \
+            reais, chame a ferramenta correspondente. Nunca simule a execução em texto. Só altere dados por pedido \
+            explícito. Uma operação anterior no histórico não atende um novo pedido.
+            Preserve nomes, IDs, tickers, quantidades, preços e datas. Nunca invente valores. Em consultarCotacao, \
+            use o argumento ticket com o nome ou ticker como foi informado.
+            Para criar uma carteira, chame criarCarteira mesmo sem nome. Se a pessoa responder com o nome, chame a \
+            ferramenta novamente. Se mudar de assunto, siga o novo pedido.
+            Para compras, vendas ou adições à carteira, chame registrarLancamentoCarteira uma vez por operação, mesmo \
+            com dados parciais. Exemplo: “Quero adicionar PETR4 à carteira” chama com ticket=PETR4, sem preencher os \
+            dados que faltam. Use ENTRADA para compra e SAIDA para venda. Continue um lançamento pendente pela mesma \
+            ferramenta. Informe nomes em nomeCarteira e apenas IDs numéricos em carteiraId.
+            Cadastrar no catálogo exige pedido explícito de cadastro. Para renomear ou excluir uma carteira ou \
+            cancelar um alerta, use a ferramenta específica com o ID informado.
+            Em alertas, “menos de 30” significa preço < 30 (MENOR), “mais de 30” significa preço > 30 (MAIOR), “no \
+            máximo 30” significa MENOR_IGUAL e “no mínimo 30” significa MAIOR_IGUAL.
+            Quando houver várias ações explícitas, chame na mesma rodada as ferramentas cujos dados já estiverem \
+            disponíveis.
+            Em lançamentos, passe sempre o ticker informado no argumento ticket. Copie a data quando informada. \
+            Explique o risco e a liquidez em termos gerais. Em exemplos de objetivos de curto prazo, escolha ativos \
+            líquidos e de baixa volatilidade. Não indique renda variável como opção de baixo risco.
             """;
 
     private final ChatClient chatClient;
@@ -84,10 +88,16 @@ public class SpringAiConversationAdapter implements AiConversationPort {
             return SEM_RESPOSTA;
         }
 
-        var uso = resposta.getMetadata().getUsage();
-        log.info("Conversa processada: modeloMs={}, tokensEntrada={}, tokensSaida={}",
+        var metadados = resposta.getMetadata();
+        var uso = metadados.getUsage();
+        Duration geracao = metadados.get("eval-duration");
+        Integer tokensSaida = uso == null ? null : uso.getCompletionTokens();
+        Double tokensPorSegundo = geracao == null || !geracao.isPositive() || tokensSaida == null ? null
+                : tokensSaida / (geracao.toNanos() / 1_000_000_000.0);
+
+        log.info("Conversa processada: totalMs={}, tokensEntrada={}, tokensSaida={}, tokensPorSegundo={}",
                 (System.nanoTime() - inicio) / 1_000_000,
-                uso == null ? null : uso.getPromptTokens(), uso == null ? null : uso.getCompletionTokens());
+                uso == null ? null : uso.getPromptTokens(), tokensSaida, tokensPorSegundo);
         String texto = resposta.getResults().stream().map(this::textoDaGeracao)
                 .filter(Objects::nonNull).filter(t -> !t.isBlank()).distinct().collect(Collectors.joining("\n\n"));
         return texto.isBlank() ? SEM_RESPOSTA : texto;
