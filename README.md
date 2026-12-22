@@ -140,14 +140,17 @@ O projeto não inclui `setup.bat`; o script de inicialização é `setup.sh`.
 O script valida o arquivo `.env` e a configuração do Compose, constrói a imagem da aplicação e inicia os serviços nesta ordem:
 
 1. **MySQL:** banco de dados da aplicação.
-2. **Ollama:** servidor do modelo local; o script aguarda o serviço e baixa o modelo definido por `LLM_MODEL`.
+2. **Ollama.** O serviço baixa o modelo definido por `LLM_MODEL` se ele ainda não estiver no volume. O modelo entra em memória na primeira conversa.
 3. **Core:** API HTTP e chatbot do Telegram.
+
+`LLM_NUM_GPU` define quantas camadas do modelo rodam na GPU. O padrão de 22 camadas mantém o restante na RAM. `LLM_NUM_BATCH=128` reduz os buffers usados ao processar o contexto. Confira o uso de VRAM do Ollama com `nvidia-smi` durante uma resposta, pois ele depende do modelo e do tamanho do contexto. O teto de CPU do contêiner é configurável por `OLLAMA_CPUS`, com padrão de oito CPUs.
+
+`OLLAMA_KEEP_ALIVE=1m` libera o modelo após um minuto sem uso. A próxima pergunta carrega os pesos novamente, aumentando o tempo até a resposta. Ao alterar o comando ou as variáveis do Ollama, aplique o Compose com `docker compose up -d --no-deps ollama` para recriar o contêiner com a configuração atual.
 
 ### Acessar e acompanhar
 
 Quando a inicialização terminar:
 
-- Swagger da API: [http://localhost:8080/ms-quantia/swagger-ui.html](http://localhost:8080/ms-quantia/swagger-ui.html)
 - Chatbot: envie `/start` ao bot, se o Telegram estiver configurado no `.env`.
 
 Os comandos abaixo usam o plugin `docker compose`. Se sua instalação usa o executável independente, troque por `docker-compose`.
