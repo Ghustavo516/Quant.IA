@@ -47,3 +47,8 @@ generated/
 .cache/
 dist/
 build/
+
+# Agents AI
+.aws
+.agents
+ollama
