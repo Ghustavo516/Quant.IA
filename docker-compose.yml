@@ -71,7 +71,7 @@ services:
         max-file: "3"
 
   core:
-    build: ./quantia
+    build: .
     restart: unless-stopped
     mem_limit: "${CORE_MEMORY_LIMIT:-1g}"
     cpus: "${CORE_CPUS:-2.0}"

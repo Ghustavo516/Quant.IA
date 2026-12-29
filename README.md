@@ -81,7 +81,7 @@ A pesquisa de preços aceita nome da empresa ou ticker. Quando há um único ati
 
 ## API HTTP
 
-O contrato está em [swagger.yaml](quantia/src/main/resources/swagger-ui/swagger.yaml). O OpenAPI Generator cria interfaces e DTOs em `quantia/target/generated-sources/swagger` durante `generate-sources`. Edite o contrato de origem para alterar a API.
+O contrato está em [swagger.yaml](src/main/resources/swagger-ui/swagger.yaml). O OpenAPI Generator cria interfaces e DTOs em `target/generated-sources/swagger` durante `generate-sources`. Edite o contrato de origem para alterar a API.
 
 As operações pessoais usam `X-Telegram-User-Id`, com o identificador de um usuário cadastrado pelo bot.
 
@@ -178,7 +178,7 @@ Instale JDK 21. O repositório inclui Maven Wrapper.
 cp .env.example .env
 # Preencha as credenciais antes de continuar.
 docker compose up -d mysql ollama
-./mvnw -pl quantia spring-boot:run -Dspring-boot.run.profiles=local
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local
 ```
 
 O perfil `local` importa o `.env` da raiz. O backend deve ser iniciado com o diretório de trabalho na raiz do repositório. Seus endereços de banco e Ollama apontam para `localhost`. O Compose fornece os nomes internos dos serviços ao core.
@@ -188,23 +188,23 @@ Execute o backend pelo Compose ou pela IDE. Duas instâncias na mesma porta entr
 ## Build e verificações
 
 ```bash
-./mvnw -pl quantia package
-./mvnw -pl quantia test
+./mvnw package
+./mvnw test
 ```
 
 A suíte usa H2 e integrações simuladas. A avaliação opcional do modelo real usa Ollama e pode ser iniciada explicitamente.
 
 ```bash
-QUANTIA_TEST_OLLAMA=true ./mvnw -pl quantia   -Dtest=ConversaOllamaIntegrationTest test
+QUANTIA_TEST_OLLAMA=true ./mvnw -Dtest=ConversaOllamaIntegrationTest test
 ```
 
-A pipeline em [.github/workflows/verify.yml](.github/workflows/verify.yml) executa `verify`, valida os scripts e verifica o Compose. A presença da pipeline não substitui um resultado de execução.
+Use `./mvnw verify` para executar os testes e empacotar a aplicação.
 
 Os fontes Java usam quatro espaços, linhas de até 120 caracteres e continuação de oito espaços. Os parâmetros são agrupados até o limite da linha. O perfil [formatter.xml](config/formatter.xml) pode ser importado pela IDE e é usado pelo formatter Maven.
 
 ```bash
-./mvnw -pl quantia formatter:format
-./mvnw -pl quantia formatter:validate
+./mvnw formatter:format
+./mvnw formatter:validate
 ```
 
 A [.editorconfig](.editorconfig) registra as convenções básicas. Os arquivos gerados ficam em `target`.
