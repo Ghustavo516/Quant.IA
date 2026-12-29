@@ -5,5 +5,6 @@ public enum TipoCondicaoAlertaEnum {
     MAIOR_IGUAL,
     MENOR,
     MENOR_IGUAL,
-    IGUAL
+    IGUAL,
+    ENTRE
 }

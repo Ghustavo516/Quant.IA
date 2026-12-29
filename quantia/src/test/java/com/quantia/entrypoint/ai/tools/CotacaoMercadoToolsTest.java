@@ -48,7 +48,7 @@ class CotacaoMercadoToolsTest {
         var contexto = new ToolContext(Map.of("estadoConversa", estado));
 
         assertTrue(ferramentas.consultarComContexto("Embraer", contexto).contains("R$ 30,50"));
-        assertEquals("EMBJ3", estado.ticket());
+        assertEquals("EMBJ3", estado.ticketMercado());
         assertTrue(ferramentas.consultarComContexto(null, contexto).contains("R$ 30,50"));
         verify(brapi, times(1)).buscarAtivos("Embraer");
         verify(cotacoes, times(2)).consultarCotacao("EMBJ3");

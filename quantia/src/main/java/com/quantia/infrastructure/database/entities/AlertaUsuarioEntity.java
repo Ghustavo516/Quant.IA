@@ -47,6 +47,12 @@ public class AlertaUsuarioEntity {
     @Column(precision = 19, scale = 4)
     private BigDecimal precoAlvo;
 
+    @Column(precision = 19, scale = 4)
+    private BigDecimal precoMaximo;
+
+    @Column(length = 3)
+    private String moeda = "BRL";
+
     @Enumerated(EnumType.STRING)
     private StatusAlertaEnum status;
 

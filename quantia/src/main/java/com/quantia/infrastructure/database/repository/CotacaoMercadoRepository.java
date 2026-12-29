@@ -14,6 +14,6 @@ public interface CotacaoMercadoRepository extends JpaRepository<CotacaoMercadoEn
 
     Optional<CotacaoMercadoEntity> findFirstByAtivoCodigoIgnoreCaseOrderByDataDescIdDesc(String codigo);
 
-    Optional<CotacaoMercadoEntity> findFirstByAtivoIdAndDataAndFonteAndPreco(Long ativoId, LocalDateTime data,
-            String fonte, BigDecimal preco);
+    Optional<CotacaoMercadoEntity> findFirstByAtivoIdAndDataAndFonteAndPrecoAndMoeda(Long ativoId, LocalDateTime data,
+            String fonte, BigDecimal preco, String moeda);
 }

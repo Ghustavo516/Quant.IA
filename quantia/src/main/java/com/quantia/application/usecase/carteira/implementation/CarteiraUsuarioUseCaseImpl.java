@@ -91,10 +91,14 @@ public class CarteiraUsuarioUseCaseImpl implements CarteiraUsuarioUseCase {
     public void registrarLancamento(Long usuarioId, Long carteiraId, String ticket, TipoOperacaoEnum tipo,
             Integer quantidade, BigDecimal precoUnitario, LocalDateTime data) {
         validarUsuario(usuarioId);
-        if (carteiraId == null || carteiraId <= 0 || ticket == null || ticket.isBlank() || tipo == null
+        if (carteiraId == null || carteiraId <= 0 || ticket == null
+                || !ticket.trim().matches("[a-zA-Z0-9.\\-]{1,32}") || tipo == null
                 || quantidade == null || quantidade <= 0 || !ValidadorPreco.valido(precoUnitario, 2, 36)) {
             throw new BadRequestException(
                 "Informe carteira, ticket, tipo e quantidade válidos e preço com até duas casas" + " decimais");
+        }
+        if (data != null && data.isAfter(LocalDateTime.now().plusMinutes(1))) {
+            throw new BadRequestException("Data do lançamento não pode estar no futuro");
         }
         gateway.registrarLancamento(usuarioId, carteiraId, ticket.trim().toUpperCase(Locale.ROOT), tipo, quantidade,
             precoUnitario, data == null ? LocalDateTime.now() : data);

@@ -45,6 +45,13 @@ public class AlertaUsuarioGatewayImpl implements AlertaUsuarioGateway {
     @Override
     @Transactional
     public AlertaDomain criar(Long usuarioId, String ticket, TipoCondicaoAlertaEnum condicao, BigDecimal precoAlvo) {
+        return criar(usuarioId, ticket, condicao, precoAlvo, null, "BRL");
+    }
+
+    @Override
+    @Transactional
+    public AlertaDomain criar(Long usuarioId, String ticket, TipoCondicaoAlertaEnum condicao, BigDecimal precoAlvo,
+            BigDecimal precoMaximo, String moeda) {
         AtivoMercadoEntity ativo = ativoRepository.findByCodigoIgnoreCase(ticket)
                 .orElseThrow(() -> new ResourceNotFoundException("Ativo não encontrado"));
 
@@ -53,6 +60,8 @@ public class AlertaUsuarioGatewayImpl implements AlertaUsuarioGateway {
         entity.setAtivo(ativo);
         entity.setCondicao(condicao);
         entity.setPrecoAlvo(precoAlvo);
+        entity.setPrecoMaximo(precoMaximo);
+        entity.setMoeda(moeda);
         entity.setStatus(StatusAlertaEnum.ATIVO);
         entity.setDataCriacao(LocalDateTime.now());
         return mapper.toDomain(repository.save(entity));

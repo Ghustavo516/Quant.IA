@@ -46,7 +46,7 @@ import java.util.concurrent.atomic.AtomicReference;
     "spring.datasource.username=sa", "spring.datasource.password=", "spring.datasource.driver-class-name=org.h2.Driver",
     "spring.jpa.hibernate.ddl-auto=create-drop",
     "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
-    "spring.ai.ollama.chat.model=${QUANTIA_TEST_OLLAMA_MODEL:quantia-qwen3:fast}", "telegram.enabled=true",
+    "spring.ai.ollama.chat.model=${QUANTIA_TEST_OLLAMA_MODEL:qwen3:4b-instruct-2507-q4_K_M}", "telegram.enabled=true",
     "telegram.secret=100000:teste-isolado", "quantia.alertas.intervalo-ms=3600000",
     "quantia.notificacoes.intervalo-ms=3600000"})
 class ChatbotCompletoOllamaIntegrationTest {

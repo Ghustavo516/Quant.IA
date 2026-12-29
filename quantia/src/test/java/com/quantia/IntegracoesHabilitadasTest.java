@@ -95,10 +95,8 @@ class IntegracoesHabilitadasTest {
         Long usuarioId = vinculo.obterOuCriar(20L, 30L).getIdUsuario();
         alertas.criar(usuarioId, "PETR4", TipoCondicaoAlertaEnum.MAIOR_IGUAL, new BigDecimal("40"));
         cotacoes.registrar("PETR4", new BigDecimal("10"), LocalDateTime.now(), "teste");
-        CotacaoDomain respostaBrapi = mock(CotacaoDomain.class);
-        when(respostaBrapi.getAtivo()).thenReturn("PETR4");
-        when(respostaBrapi.getPreco()).thenReturn(new BigDecimal("40"));
-        when(respostaBrapi.getData()).thenReturn(new Date());
+        CotacaoDomain respostaBrapi = new CotacaoDomain("PETR4", new BigDecimal("40"), new Date(), "BRAPI");
+        respostaBrapi.setMoeda("BRL");
         when(brapi.consultarAtivo("PETR4")).thenReturn(respostaBrapi);
 
         notificador.verificar();
@@ -107,6 +105,8 @@ class IntegracoesHabilitadasTest {
         despachante.enviarPendentes();
         despachante.enviarPendentes();
 
+        assertEquals("BRL", cotacoes.consultarUltima("PETR4").getMoeda());
+        assertEquals("BRAPI", cotacoes.consultarUltima("PETR4").getFonte());
         assertEquals(StatusAlertaEnum.DISPARADO, alertas.listar(usuarioId).getFirst().getStatus());
         verify(bot, times(1)).execute(any(SendMessage.class));
         verify(brapi, times(1)).consultarAtivo("PETR4");

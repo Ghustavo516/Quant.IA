@@ -89,8 +89,12 @@ public class NotificadorAlertas {
             CotacaoDomain cotacao;
             try {
                 cotacao = cotacoes.consultarCotacao(ticket);
-                cotacoes.registrar(ticket, cotacao.getPreco(),
-                    cotacao.getData().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime(), "BRAPI");
+                var data = cotacao.getData().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
+                if ("BRL".equals(cotacao.getMoeda())) {
+                    cotacoes.registrar(ticket, cotacao.getPreco(), data, cotacao.getFonte());
+                } else {
+                    cotacoes.registrarComMoeda(ticket, cotacao.getPreco(), data, cotacao.getFonte(), cotacao.getMoeda());
+                }
                 reconexoes.remove(ticket);
             } catch (RuntimeException exception) {
                 registrarFalha(ticket, falha, exception);

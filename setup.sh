@@ -9,6 +9,13 @@ if (( $# > 0 )); then
     exit 1
 fi
 
+for file in ollama/start.sh ollama/Modelfile; do
+    if [[ ! -f "$file" || ! -s "$file" ]]; then
+        echo "Erro: $file deve ser um arquivo não vazio. Restaure-o do Git antes de iniciar."
+        exit 1
+    fi
+done
+
 if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
     COMPOSE=(docker compose)
 elif command -v docker-compose >/dev/null 2>&1; then
@@ -26,4 +33,10 @@ fi
 COMPOSE+=(--env-file "$PROJECT_ROOT/.env" -f "$PROJECT_ROOT/docker-compose.yml")
 "${COMPOSE[@]}" config --quiet
 "${COMPOSE[@]}" build core
-"${COMPOSE[@]}" up -d core
+if ! "${COMPOSE[@]}" up -d core; then
+    echo "Erro ao iniciar os serviços. Estado dos contêineres:"
+    "${COMPOSE[@]}" ps --all || true
+    echo "Últimos logs de Ollama e core:"
+    "${COMPOSE[@]}" logs --no-color --tail=100 ollama core || true
+    exit 1
+fi

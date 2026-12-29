@@ -13,5 +13,8 @@ import org.mapstruct.ReportingPolicy;
 public interface CotacaoEntityMapper {
 
     @Mapping(target = "ativo", source = "ativo.codigo")
+    @Mapping(target = "bolsa", ignore = true)
+    @Mapping(target = "fusoHorario", ignore = true)
+    @Mapping(target = "unidade", ignore = true)
     CotacaoDomain toDomain(CotacaoMercadoEntity entity);
 }

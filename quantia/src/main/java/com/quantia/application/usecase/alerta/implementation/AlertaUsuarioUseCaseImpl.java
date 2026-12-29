@@ -30,11 +30,41 @@ public class AlertaUsuarioUseCaseImpl implements AlertaUsuarioUseCase {
 
     @Override
     public AlertaDomain criar(Long usuarioId, String ticket, TipoCondicaoAlertaEnum condicao, BigDecimal precoAlvo) {
+        return criar(usuarioId, ticket, condicao, precoAlvo, null, null);
+    }
+
+    @Override
+    public AlertaDomain criar(Long usuarioId, String ticket, TipoCondicaoAlertaEnum condicao, BigDecimal precoAlvo,
+            BigDecimal precoMaximo, String moeda) {
         validarUsuario(usuarioId);
-        if (ticket == null || ticket.isBlank() || condicao == null || !ValidadorPreco.valido(precoAlvo, 4, 15)) {
-            throw new BadRequestException("Informe ticket, condição e preço alvo válidos");
+        if (ticket == null || !ticket.trim().matches("[a-zA-Z0-9.\\-]{1,32}") || condicao == null
+                || !ValidadorPreco.valido(precoAlvo, 4, 15)) {
+            throw new BadRequestException("Informe ticker, condição e preço alvo válidos");
         }
-        return gateway.criar(usuarioId, ticket.trim().toUpperCase(Locale.ROOT), condicao, precoAlvo);
+        String codigo = ticket.trim().toUpperCase(Locale.ROOT);
+        String divisa = moeda == null || moeda.isBlank() ? null : moeda.trim().toUpperCase(Locale.ROOT);
+        if (divisa == null) {
+            if (!codigo.matches("[A-Z]{4}[0-9]{1,2}F?(\\.SA)?")) {
+                throw new BadRequestException("Informe a moeda do alerta, por exemplo USD para ações dos EUA.");
+            }
+            divisa = "BRL";
+        }
+        try {
+            java.util.Currency.getInstance(divisa);
+        } catch (IllegalArgumentException exception) {
+            throw new BadRequestException("Informe uma moeda válida, como BRL ou USD.");
+        }
+        if (condicao == TipoCondicaoAlertaEnum.ENTRE) {
+            if (!ValidadorPreco.valido(precoMaximo, 4, 15) || precoMaximo.compareTo(precoAlvo) < 0) {
+                throw new BadRequestException("Informe a faixa com preço mínimo e máximo válidos, em ordem crescente.");
+            }
+        } else if (precoMaximo != null) {
+            throw new BadRequestException("Preço máximo só se aplica à condição ENTRE.");
+        }
+        if (condicao != TipoCondicaoAlertaEnum.ENTRE && "BRL".equals(divisa)) {
+            return gateway.criar(usuarioId, codigo, condicao, precoAlvo);
+        }
+        return gateway.criar(usuarioId, codigo, condicao, precoAlvo, precoMaximo, divisa);
     }
 
     @Override

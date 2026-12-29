@@ -13,4 +13,5 @@ public interface CotacaoMercadoGateway {
     Optional<CotacaoDomain> consultarUltimaPorAtivo(Long ativoId);
 
     CotacaoDomain registrar(String ticket, BigDecimal preco, LocalDateTime data, String fonte);
+    CotacaoDomain registrar(String ticket, BigDecimal preco, LocalDateTime data, String fonte, String moeda);
 }

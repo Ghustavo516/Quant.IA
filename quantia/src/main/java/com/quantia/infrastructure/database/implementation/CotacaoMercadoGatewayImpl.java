@@ -41,9 +41,15 @@ public class CotacaoMercadoGatewayImpl implements CotacaoMercadoGateway {
     @Transactional
     public CotacaoDomain registrar(String ticket, BigDecimal preco, LocalDateTime data, String fonte) {
 
+        return registrar(ticket, preco, data, fonte, "BRL");
+    }
+
+    @Override
+    @Transactional
+    public CotacaoDomain registrar(String ticket, BigDecimal preco, LocalDateTime data, String fonte, String moeda) {
         var ativo = ativoRepository.findByCodigoIgnoreCase(ticket)
                 .orElseThrow(() -> new ResourceNotFoundException("Ativo não encontrado"));
-        var existente = repository.findFirstByAtivoIdAndDataAndFonteAndPreco(ativo.getId(), data, fonte, preco);
+        var existente = repository.findFirstByAtivoIdAndDataAndFonteAndPrecoAndMoeda(ativo.getId(), data, fonte, preco, moeda);
         if (existente.isPresent()) {
             return mapper.toDomain(existente.get());
         }
@@ -52,6 +58,7 @@ public class CotacaoMercadoGatewayImpl implements CotacaoMercadoGateway {
         entity.setPreco(preco);
         entity.setData(data);
         entity.setFonte(fonte);
+        entity.setMoeda(moeda);
         return mapper.toDomain(repository.save(entity));
     }
 
