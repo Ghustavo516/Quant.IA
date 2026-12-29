@@ -207,7 +207,7 @@ Os fontes Java usam quatro espaços, linhas de até 120 caracteres e continuaç�
 ./mvnw formatter:validate
 ```
 
-A [.editorconfig](.editorconfig) registra as convenções básicas. Os arquivos gerados ficam em `target`.
+Os arquivos gerados ficam em `target`.
 
 ## Operação
 
