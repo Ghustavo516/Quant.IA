@@ -37,4 +37,7 @@ public class CotacaoMercadoEntity {
     private LocalDateTime data;
 
     private String fonte;
+
+    @Column(length = 3)
+    private String moeda = "BRL";
 }

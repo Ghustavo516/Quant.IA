@@ -17,5 +17,8 @@ public interface AlertaUsuarioGateway {
 
     void marcarDisparado(Long id);
 
+    AlertaDomain criar(Long usuarioId, String ticket, TipoCondicaoAlertaEnum condicao, BigDecimal precoAlvo,
+            BigDecimal precoMaximo, String moeda);
+
     void cancelar(Long usuarioId, Long alertaId);
 }

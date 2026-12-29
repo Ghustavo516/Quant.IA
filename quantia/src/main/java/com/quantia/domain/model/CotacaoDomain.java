@@ -17,6 +17,10 @@ public class CotacaoDomain {
     private BigDecimal preco;
     private Date data;
     private String fonte;
+    private String moeda = "BRL";
+    private String bolsa;
+    private String fusoHorario = "America/Sao_Paulo";
+    private String unidade = "MOEDA";
 
     public CotacaoDomain(String ativo, BigDecimal preco, Date data, String fonte) {
         this.ativo = ativo;

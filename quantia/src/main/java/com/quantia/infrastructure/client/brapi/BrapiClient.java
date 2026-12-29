@@ -40,8 +40,9 @@ public class BrapiClient implements MercadoPort {
     private record Busca(List<AtivoEncontradoDomain> ativos, long criadaEm) {
     }
 
-    public BrapiClient(RestClient.Builder builder, @Value("${brapi.url}") String url,
-            @Value("${brapi.token}") String token) {
+    public BrapiClient(RestClient.Builder builder,
+                       @Value("${brapi.url}") String url,
+                       @Value("${brapi.token}") String token) {
 
         this.restClient = builder.baseUrl(url).defaultHeaders(headers -> {
             if (token != null && !token.isBlank()) {
@@ -60,11 +61,14 @@ public class BrapiClient implements MercadoPort {
             return null;
         }
         var cotacao = response.results().getFirst();
-        return new CotacaoDomain(
+        var resultado = new CotacaoDomain(
             cotacao.symbol(),
             cotacao.regularMarketPrice(),
             cotacao.regularMarketTime() == null ? null : Date.from(cotacao.regularMarketTime()),
             "BRAPI");
+        resultado.setMoeda(cotacao.currency() == null ? "BRL" : cotacao.currency());
+        resultado.setBolsa("B3");
+        return resultado;
     }
 
     @Override

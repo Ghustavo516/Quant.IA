@@ -23,6 +23,16 @@ public class EstadoConversa {
 
     private String ticket;
 
+    private String ticketMercado;
+
+    private String termoMercado;
+
+    private String consultaMercado;
+
+    private String dataMercado;
+
+    private String bolsaMercado;
+
     private List<AtivoEncontradoDomain> opcoesAtivos = List.of();
 
     private TipoOperacaoEnum tipo;
@@ -61,6 +71,44 @@ public class EstadoConversa {
         return ticket;
     }
 
+    public synchronized String ticketMercado() {
+        return ticketMercado;
+    }
+
+    public synchronized void ticketMercado(String valor) {
+        ticketMercado = valor;
+        opcoesAtivos = List.of();
+    }
+
+    public synchronized String termoMercado() {
+        return termoMercado;
+    }
+
+    public synchronized void termoMercado(String valor) {
+        termoMercado = valor;
+    }
+
+    public synchronized void consultaMercado(String tipo, String data) {
+        consultaMercado = tipo;
+        dataMercado = data;
+    }
+
+    public synchronized String consultaMercado() {
+        return consultaMercado;
+    }
+
+    public synchronized String dataMercado() {
+        return dataMercado;
+    }
+
+    public synchronized String bolsaMercado() {
+        return bolsaMercado;
+    }
+
+    public synchronized void bolsaMercado(String valor) {
+        bolsaMercado = valor;
+    }
+
     public synchronized void carteira(Long id, String nome) {
         carteiraId = id;
         nomeCarteira = nome;
@@ -69,13 +117,12 @@ public class EstadoConversa {
     public synchronized void ticket(String valor) {
         if (valor != null) {
             ticket = valor;
-            opcoesAtivos = List.of();
         }
     }
 
     public synchronized void opcoesAtivos(List<AtivoEncontradoDomain> ativos) {
         opcoesAtivos = ativos.stream().limit(5).toList();
-        ticket = ativos.size() == 1 ? ativos.getFirst().ticket() : null;
+        ticketMercado = ativos.size() == 1 ? ativos.getFirst().ticket() : null;
     }
 
     public synchronized TipoOperacaoEnum tipo() {
@@ -113,18 +160,20 @@ public class EstadoConversa {
 
     public synchronized String contexto() {
         if (pendente == PendenciaConversaEnum.NENHUMA && carteiraId == null && nomeCarteira == null
-                && ticket == null && opcoesAtivos.isEmpty()) {
+                && ticket == null && ticketMercado == null && termoMercado == null && opcoesAtivos.isEmpty()) {
             return "";
         }
-        String contexto = "Pendência: %s. Carteira: %s (%s). Ticker: %s".formatted(pendente, carteiraId, nomeCarteira, ticket);
+        String contexto = "Pendência: %s. Carteira: %s (%s). Ticker do lançamento: %s".formatted(pendente, carteiraId, nomeCarteira, ticket);
         if (pendente == PendenciaConversaEnum.LANCAMENTO) {
             contexto += ". Operação: %s, quantidade: %s, preço: %s, data: %s".formatted(tipo, quantidade, preco, data);
         }
         contexto += ". Campos nulos estão em aberto.";
+        contexto += "\nPesquisa de mercado: %s. Ativo de mercado selecionado: %s."
+                .formatted(termoMercado, ticketMercado);
         if (!opcoesAtivos.isEmpty()) {
             String opcoes = opcoesAtivos.stream().map(ativo -> ativo.ticket() + " (" + ativo.nome() + ")")
                     .collect(Collectors.joining(", "));
-            contexto += "\nAtivos encontrados pela Brapi: " + opcoes + ".";
+            contexto += "\nAtivos encontrados nas fontes de mercado: " + opcoes + ".";
         }
         return contexto;
     }

@@ -43,7 +43,8 @@ public class AlertaUsuarioController implements AlertaApi {
     public ResponseEntity<AlertaDto> criarAlerta(Long telegramId, CriarAlertaRequestDto request) {
         Long idUsuario = usuarios.buscarIdPorTelegram(telegramId);
         TipoCondicaoAlertaEnum condicao = mapper.toCondicao(request.getCondicao());
-        AlertaDomain alerta = useCase.criar(idUsuario, request.getTicket(), condicao, request.getPrecoAlvo());
+        AlertaDomain alerta = useCase.criar(idUsuario, request.getTicket(), condicao, request.getPrecoAlvo(),
+            request.getPrecoMaximo(), request.getMoeda());
         AlertaDto response = mapper.toResponse(alerta);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }

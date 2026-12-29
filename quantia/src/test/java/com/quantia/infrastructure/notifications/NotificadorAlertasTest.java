@@ -83,6 +83,19 @@ class NotificadorAlertasTest {
     }
 
     @Test
+    void coletaEstrangeiraPreservaMoedaEFonteNoHistorico() {
+        when(repository.buscarIdsETicketsPorStatus(StatusAlertaEnum.ATIVO))
+                .thenReturn(Collections.singletonList(new Object[]{1L, "GOOGL"}));
+        var cotacao = new CotacaoDomain("GOOGL", new BigDecimal("200"), Date.from(Instant.now()), "Yahoo Finance");
+        cotacao.setMoeda("USD");
+        when(cotacoes.consultarCotacao("GOOGL")).thenReturn(cotacao);
+        notificador.verificar();
+        verify(cotacoes).registrarComMoeda(eq("GOOGL"), eq(new BigDecimal("200")), any(), eq("Yahoo Finance"), eq("USD"));
+        verify(cotacoes, never()).registrar(any(), any(), any(), any());
+        verify(alertas).verificar(1L, cotacao);
+    }
+
+    @Test
     void falhaDaBrapiNaoDisparaAlertaComCotacaoAntigaNemImpedeOutrosAtivos() {
         when(repository.buscarIdsETicketsPorStatus(StatusAlertaEnum.ATIVO))
                 .thenReturn(List.of(new Object[]{1L, "PETR4"}, new Object[]{2L, "PETR4"}, new Object[]{3L, "VALE3"}));

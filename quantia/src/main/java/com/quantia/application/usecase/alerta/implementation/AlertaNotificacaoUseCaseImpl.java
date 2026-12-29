@@ -5,6 +5,7 @@ import com.quantia.application.gateway.CotacaoMercadoGateway;
 import com.quantia.application.gateway.NotificacaoAlertaGateway;
 import com.quantia.application.gateway.UsuarioGateway;
 import com.quantia.application.usecase.alerta.AlertaNotificacaoUseCase;
+import com.quantia.application.usecase.ValidadorPreco;
 import com.quantia.domain.enums.StatusAlertaEnum;
 import com.quantia.domain.model.AlertaDomain;
 import com.quantia.domain.model.CotacaoDomain;
@@ -64,12 +65,13 @@ public class AlertaNotificacaoUseCaseImpl implements AlertaNotificacaoUseCase {
         }
         var cotacao = cotacaoInformada != null ? cotacaoInformada
             : cotacoes.consultarUltimaPorAtivo(alerta.getAtivo().getId()).orElse(null);
-        if (cotacao == null || cotacao.getData() == null || cotacao.getPreco() == null
+        if (cotacao == null || cotacao.getData() == null || !ValidadorPreco.valido(cotacao.getPreco(), 4, 15)
                 || (cotacaoInformada != null && !alerta.getAtivo().getTicket().equalsIgnoreCase(cotacao.getAtivo()))
                 || cotacao.getData().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime()
                         .isBefore(LocalDateTime.now().minusMinutes(maximoMinutosCotacao))
                 || cotacao.getData().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime()
                         .isAfter(LocalDateTime.now().plusMinutes(1))
+                || !moeda(alerta.getMoeda()).equals(moeda(cotacao.getMoeda()))
                 || !atingiu(alerta, cotacao.getPreco())) {
             return;
         }
@@ -77,10 +79,18 @@ public class AlertaNotificacaoUseCaseImpl implements AlertaNotificacaoUseCase {
         if (usuario == null || usuario.getIdConversaTelegram() == null) {
             return;
         }
+        String alvo = alerta.getCondicao() == com.quantia.domain.enums.TipoCondicaoAlertaEnum.ENTRE
+            ? "faixa inclusiva: " + alerta.getPrecoAlvo().toPlainString() + " a " + alerta.getPrecoMaximo().toPlainString()
+            : "condição: " + alerta.getCondicao() + " " + alerta.getPrecoAlvo().toPlainString();
         notificacoes.enfileirar(alertaId, usuario.getIdConversaTelegram(),
-            String.format("Alerta: %s está em R$ %s (preço alvo: R$ %s).", alerta.getAtivo().getTicket(),
-                cotacao.getPreco().toPlainString(), alerta.getPrecoAlvo().toPlainString()));
+            String.format("Alerta: %s está em %s %s (%s %s). Fonte: %s. Cotação: %s.",
+                alerta.getAtivo().getTicket(), moeda(alerta.getMoeda()), cotacao.getPreco().toPlainString(),
+                alvo, moeda(alerta.getMoeda()), cotacao.getFonte(), cotacao.getData().toInstant()));
         alertas.marcarDisparado(alertaId);
+    }
+
+    private String moeda(String valor) {
+        return valor == null || valor.isBlank() ? "BRL" : valor;
     }
 
     private boolean atingiu(AlertaDomain alerta, BigDecimal preco) {
@@ -91,6 +101,8 @@ public class AlertaNotificacaoUseCaseImpl implements AlertaNotificacaoUseCase {
             case MENOR -> comparacao < 0;
             case MENOR_IGUAL -> comparacao <= 0;
             case IGUAL -> comparacao == 0;
+            case ENTRE -> alerta.getPrecoMaximo() != null && comparacao >= 0
+                    && preco.compareTo(alerta.getPrecoMaximo()) <= 0;
         };
     }
 }

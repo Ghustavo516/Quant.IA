@@ -18,6 +18,10 @@ public class AlertaDomain {
     private AtivoVariavelDomain ativo;
     private TipoCondicaoAlertaEnum condicao;
     private BigDecimal precoAlvo;
+
+    private BigDecimal precoMaximo;
+
+    private String moeda = "BRL";
     private StatusAlertaEnum status;
     private Date dataCriacao;
 }

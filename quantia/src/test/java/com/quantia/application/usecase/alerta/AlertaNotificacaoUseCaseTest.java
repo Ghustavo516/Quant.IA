@@ -127,6 +127,53 @@ class AlertaNotificacaoUseCaseTest {
         verifyNoInteractions(notificacoes);
     }
 
+    @ParameterizedTest
+    @CsvSource({"29.99,false", "30,true", "35,true", "40,true", "40.01,false"})
+    void faixaIncluiAmbosOsLimitesSemDispararFora(String preco, boolean dispara) {
+        var alerta = alerta();
+        alerta.setCondicao(TipoCondicaoAlertaEnum.ENTRE);
+        alerta.setPrecoAlvo(new BigDecimal("30"));
+        alerta.setPrecoMaximo(new BigDecimal("40"));
+        var usuario = new UsuarioDomain();
+        usuario.setIdConversaTelegram(55L);
+        when(alertas.buscarParaAlteracao(1L)).thenReturn(Optional.of(alerta));
+        when(cotacoes.consultarUltimaPorAtivo(2L)).thenReturn(Optional.of(cotacao(preco, LocalDateTime.now())));
+        when(usuarios.buscarPorId(3L)).thenReturn(Optional.of(usuario));
+        useCase.verificar(1L);
+        verify(notificacoes, times(dispara ? 1 : 0)).enfileirar(eq(1L), eq(55L), contains("faixa inclusiva"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"-1", "0", "30.00001", "9999999999999999"})
+    void precoInvalidoNaoDisparaAlertaMenor(String preco) {
+        var alerta = alerta();
+        alerta.setCondicao(TipoCondicaoAlertaEnum.MENOR);
+        when(alertas.buscarParaAlteracao(1L)).thenReturn(Optional.of(alerta));
+        var cotacao = cotacao(preco, LocalDateTime.now());
+        cotacao.setAtivo("PETR4");
+        useCase.verificar(1L, cotacao);
+        verifyNoInteractions(notificacoes);
+    }
+
+    @Test
+    void moedaDiferenteNaoDisparaENotificacaoEmUsdMantemFonte() {
+        var alerta = alerta();
+        alerta.setMoeda("USD");
+        var usuario = new UsuarioDomain();
+        usuario.setIdConversaTelegram(55L);
+        when(alertas.buscarParaAlteracao(1L)).thenReturn(Optional.of(alerta));
+        when(usuarios.buscarPorId(3L)).thenReturn(Optional.of(usuario));
+        var cotacao = cotacao("40", LocalDateTime.now());
+        cotacao.setAtivo("PETR4");
+        cotacao.setFonte("Yahoo Finance");
+        useCase.verificar(1L, cotacao);
+        verifyNoInteractions(notificacoes);
+        cotacao.setMoeda("USD");
+        useCase.verificar(1L, cotacao);
+        verify(notificacoes).enfileirar(eq(1L), eq(55L), contains("USD 40"));
+        verify(notificacoes).enfileirar(eq(1L), eq(55L), contains("Yahoo Finance"));
+    }
+
     private AlertaDomain alerta() {
         AtivoVariavelDomain ativo = new AtivoVariavelDomain();
         ativo.setId(2L);

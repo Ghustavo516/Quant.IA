@@ -9,6 +9,7 @@ import org.springframework.ai.chat.messages.ToolResponseMessage.ToolResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.model.tool.ToolCallLimitExceededException;
 import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.Duration;
 import java.time.LocalDate;
@@ -16,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.regex.Pattern;
 
 @Component
 public class SpringAiConversationAdapter implements AiConversationPort {
@@ -23,13 +25,21 @@ public class SpringAiConversationAdapter implements AiConversationPort {
     private static final Logger log = LoggerFactory.getLogger(SpringAiConversationAdapter.class);
     private static final String SEM_RESPOSTA = "Não foi possível obter uma resposta agora. Tente novamente.";
     private static final String LIMITE_ATINGIDO = "Parei esta tarefa porque ela exigiu chamadas demais. Confira o que já foi concluído.";
+    private static final Pattern DADO_SEM_FONTE = Pattern.compile(
+        "(?iu)(?:R\\$|US\\$|USD|BRL)\\s*\\d|\\b[A-Z][A-Z0-9]{3}[0-9]{1,2}\\b"
+        + "|\\b(?:registrei|cadastrei|criei|excluí|cancelei|renomeei|negociad[oa]s?|listad[oa]s?|ticker)\\b"
+        + "|\\b(?:carteira|alerta|ativo|compra|venda|operação)\\b.{0,30}\\b(?:criad[oa]|cadastrad[oa]|registrad[oa]|cancelad[oa]|excluíd[oa])\\b");
+    private static final Pattern DADO_NUMERICO = Pattern.compile("(?iu)(?:R\\$|US\\$|USD|BRL)\\s*\\d|\\b[A-Z][A-Z0-9]{3}[0-9]{1,2}\\b|\\d+(?:[,.]\\d+)?\\s*%");
     private static final String INSTRUCOES = """
             Você é o assistente financeiro do Quant.IA. Responda em português brasileiro, em até três frases, \
             salvo pedido de detalhes. Não prometa retornos.
-            Para perguntas conceituais ou exemplos hipotéticos, explique diretamente. Para consultar ou alterar \
-            dados reais, chame a ferramenta correspondente. Nunca simule a execução em texto. Só altere dados \
+            Para perguntas conceituais ou exemplos hipotéticos, explique diretamente. \
+            Em explicações conceituais não acrescente tickers ou cotações reais desnecessários. \
+            Para consultar ou alterar dados reais, chame a ferramenta correspondente. Nunca simule a execução em texto. Só altere dados \
             por pedido explícito. Uma operação anterior no histórico não atende um novo pedido.
-            Preserve nomes, IDs, tickers, quantidades, preços e datas. Nunca invente valores. Em \
+            Preserve nomes, IDs, tickers, quantidades, preços e datas. Nunca invente valores ou tickers. \
+            Não afirme que um ativo é inválido sem consulta. Empresas podem ter ações no exterior e BDRs no Brasil. \
+            Use pesquisarAtivosMercado para empresas, não consultarAtivoMercado (catálogo interno). Em \
             consultarCotacao, use o argumento nomeOuTicker com o nome ou ticker como foi informado.
             Para criar uma carteira, chame criarCarteira mesmo sem nome. Se a pessoa responder com o nome, chame \
             a ferramenta novamente. Se mudar de assunto, siga o novo pedido.
@@ -47,17 +57,39 @@ public class SpringAiConversationAdapter implements AiConversationPort {
             Explique o risco e a liquidez em termos gerais. Para objetivos de curto prazo, destaque liquidez e \
             baixa volatilidade.
             Para alertas existentes, chame listarMeusAlertas e mantenha os valores retornados. Para preço do \
-            ativo já selecionado no contexto, chame consultarCotacao omitindo nomeOuTicker.
+            ativo já selecionado no contexto, chame consultarCotacao omitindo nomeOuTicker. Execute a consulta \
+            solicitada imediatamente; não peça confirmação para leitura. Para fechamento, use consultarFechamento \
+            com data=hoje quando pedirem hoje. Nunca use preço lembrado do histórico como preço atual. \
+            Entre X e Y em alertas significa ENTRE, precoAlvo=X, precoMaximo=Y, limites inclusivos. \
+            Alertas do exterior exigem moeda explícita; nunca confunda USD com BRL. \
             IPCA é calculado pelo IBGE. Tesouro IPCA+ combina a variação do índice com uma taxa contratada. \
             Venda antecipada pode gerar perdas.
             """;
 
     private final ChatClient chatClient;
     private final SessoesConversa sessoes;
+    private final ConsultasMercadoConversa consultas;
+    private final CarteirasConversa carteirasConversa;
+    private final AlertasConversa alertasConversa;
+    private final RecuperacaoFerramentas recuperacao;
 
     public SpringAiConversationAdapter(ChatClient chatClient, SessoesConversa sessoes) {
+        this(chatClient, sessoes, null);
+    }
+
+    public SpringAiConversationAdapter(ChatClient chatClient, SessoesConversa sessoes, ConsultasMercadoConversa consultas) {
+        this(chatClient, sessoes, consultas, null, null, null);
+    }
+
+    @Autowired
+    public SpringAiConversationAdapter(ChatClient chatClient, SessoesConversa sessoes, ConsultasMercadoConversa consultas,
+            CarteirasConversa carteirasConversa, AlertasConversa alertasConversa, RecuperacaoFerramentas recuperacao) {
         this.chatClient = chatClient;
         this.sessoes = sessoes;
+        this.consultas = consultas;
+        this.carteirasConversa = carteirasConversa;
+        this.alertasConversa = alertasConversa;
+        this.recuperacao = recuperacao;
     }
 
     @Override
@@ -81,11 +113,35 @@ public class SpringAiConversationAdapter implements AiConversationPort {
     }
 
     private String responder(Long usuarioId, String mensagem, SessoesConversa.Sessao sessao) {
+        var registro = new RegistroFerramentas();
+        var contexto = Map.<String, Object>of("usuarioId", usuarioId, "estadoConversa", sessao.estado(),
+            "mensagemOriginal", mensagem, "registroFerramentas", registro);
+        var contextoFerramenta = new org.springframework.ai.chat.model.ToolContext(contexto);
+        if (carteirasConversa != null) {
+            var resultado = carteirasConversa.responder(mensagem, sessao.estado(), contextoFerramenta);
+            if (resultado.isPresent()) {
+                sessao.estado().consultaMercado(null, null);
+                return resultado.get();
+            }
+        }
+        if (alertasConversa != null) {
+            var resultado = alertasConversa.responder(mensagem, sessao.estado(), contextoFerramenta);
+            if (resultado.isPresent()) {
+                sessao.estado().consultaMercado(null, null);
+                return resultado.get();
+            }
+        }
+        if (consultas != null) {
+            var resultado = consultas.responder(mensagem, sessao.estado(), contextoFerramenta);
+            if (resultado.isPresent()) {
+                return resultado.get();
+            }
+        }
         long inicio = System.nanoTime();
         var resposta = chatClient.prompt()
                 .system(INSTRUCOES + "Hoje: " + LocalDate.now() + ".\n" + sessao.estado().contexto())
                 .messages(sessao.historico()).user(mensagem)
-                .toolContext(Map.of("usuarioId", usuarioId, "estadoConversa", sessao.estado())).call().chatResponse();
+                .toolContext(contexto).call().chatResponse();
         if (resposta == null) {
             return SEM_RESPOSTA;
         }
@@ -103,6 +159,23 @@ public class SpringAiConversationAdapter implements AiConversationPort {
 
         String texto = resposta.getResults().stream().map(this::textoDaGeracao).filter(Objects::nonNull)
                 .filter(t -> !t.isBlank()).distinct().collect(Collectors.joining("\n\n"));
+        if (recuperacao != null && !registro.executou() && !texto.isBlank()) {
+            var resultado = recuperacao.recuperar(texto, contextoFerramenta);
+            if (resultado.isPresent()) {
+                return resultado.get();
+            }
+        }
+        boolean conceitoSemDadoReal = mensagem.toLowerCase(java.util.Locale.ROOT)
+                .matches(".*(?:o que [ée]|o que s[ãa]o|como funciona|explique o conceito).*")
+                && !DADO_NUMERICO.matcher(texto).find();
+        boolean envelopeSemExecucao = texto.strip().startsWith("{") || texto.contains("<tool_call>");
+        if (consultas != null && !registro.executou() && (envelopeSemExecucao
+                || DADO_SEM_FONTE.matcher(texto).find() && !conceitoSemDadoReal)
+                && !ConsultasMercadoConversa.hipotetico(mensagem)) {
+            log.warn("Resposta com dado ou execução sem ferramenta foi bloqueada.");
+            return "Não confirmei esses dados nem executei uma operação. Informe o nome da empresa, ticker ou"
+                    + " operação desejada para eu consultar a ferramenta correspondente.";
+        }
         return texto.isBlank() ? SEM_RESPOSTA : texto;
     }
 

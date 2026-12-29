@@ -285,7 +285,7 @@ components:
       enum: [ENTRADA, SAIDA]
     TipoCondicaoAlerta:
       type: string
-      enum: [MAIOR, MAIOR_IGUAL, MENOR, MENOR_IGUAL, IGUAL]
+      enum: [MAIOR, MAIOR_IGUAL, MENOR, MENOR_IGUAL, IGUAL, ENTRE]
     StatusAlerta:
       type: string
       enum: [ATIVO, EXECUTADO, DISPARADO, CANCELADO, EXPIRADO]
@@ -343,7 +343,9 @@ components:
       properties:
         ticket: { type: string }
         condicao: { $ref: '#/components/schemas/TipoCondicaoAlerta' }
-        precoAlvo: { type: number }
+        precoAlvo: { type: number, description: "Preço alvo ou limite inferior inclusivo para ENTRE" }
+        precoMaximo: { type: number, description: "Limite superior inclusivo, obrigatório para ENTRE" }
+        moeda: { type: string, description: "Código ISO 4217. Padrão BRL apenas para ativos B3", example: BRL }
     Alerta:
       type: object
       properties:
@@ -351,7 +353,9 @@ components:
         idUsuario: { type: integer, format: int64 }
         ativo: { $ref: '#/components/schemas/Ativo' }
         condicao: { $ref: '#/components/schemas/TipoCondicaoAlerta' }
-        precoAlvo: { type: number }
+        precoAlvo: { type: number, description: "Preço alvo ou limite inferior inclusivo para ENTRE" }
+        precoMaximo: { type: number, description: "Limite superior inclusivo, obrigatório para ENTRE" }
+        moeda: { type: string, description: "Código ISO 4217. Padrão BRL apenas para ativos B3", example: BRL }
         status: { $ref: '#/components/schemas/StatusAlerta' }
         dataCriacao: { type: string, format: date-time }
     RegistrarCotacaoRequest:

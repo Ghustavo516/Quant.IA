@@ -165,6 +165,47 @@ class FluxoCarteiraIntegrationTest {
     }
 
     @Test
+    void dedupDeCotacaoIncluiMoedaMesmoQuandoPrecoHorarioEFonteSaoIguais() {
+        var ativo = new AtivoVariavelDomain();
+        ativo.setTicket("DEDP3");
+        ativo.setNome("Dedup moedas");
+        ativo.setTipo(TipoVariavelEnum.ACAO);
+        ativos.cadastrar(ativo);
+        var instante = LocalDateTime.now().minusSeconds(1);
+        var brl = cotacoes.registrarComMoeda("DEDP3", BigDecimal.TEN, instante, "TESTE", "BRL");
+        var usd = cotacoes.registrarComMoeda("DEDP3", BigDecimal.TEN, instante, "TESTE", "USD");
+        var repetida = cotacoes.registrarComMoeda("DEDP3", BigDecimal.TEN, instante, "TESTE", "USD");
+        assertNotEquals(brl.getId(), usd.getId());
+        assertEquals(usd.getId(), repetida.getId());
+        assertEquals("USD", repetida.getMoeda());
+    }
+
+    @Test
+    void persisteFaixaEMoedaSemPermitirCancelarAlertaAlheio() {
+        var dono = usuarios.obterOuCriar(901L, 901L).getIdUsuario();
+        var outro = usuarios.obterOuCriar(902L, 902L).getIdUsuario();
+        var ativo = new AtivoVariavelDomain();
+        ativo.setTicket("RANG3");
+        ativo.setNome("Ativo faixa");
+        ativo.setTipo(TipoVariavelEnum.ACAO);
+        ativos.cadastrar(ativo);
+        var salvo = alertas.criar(dono, "RANG3", TipoCondicaoAlertaEnum.ENTRE,
+            new BigDecimal("30.25"), new BigDecimal("40.50"), "USD");
+        var lido = alertas.listar(dono).stream().filter(a -> a.getId().equals(salvo.getId())).findFirst().orElseThrow();
+        assertEquals(TipoCondicaoAlertaEnum.ENTRE, lido.getCondicao());
+        assertEquals(0, new BigDecimal("40.50").compareTo(lido.getPrecoMaximo()));
+        assertEquals("USD", lido.getMoeda());
+        cotacoes.registrarComMoeda("RANG3", new BigDecimal("35.25"), LocalDateTime.now(), "Yahoo Finance", "USD");
+        entityManager.flush();
+        entityManager.clear();
+        assertEquals("USD", cotacoes.consultarUltima("RANG3").getMoeda());
+        assertThrows(ResourceNotFoundException.class, () -> alertas.cancelar(outro, salvo.getId()));
+        alertas.cancelar(dono, salvo.getId());
+        assertEquals(StatusAlertaEnum.CANCELADO, alertas.listar(dono).stream()
+            .filter(a -> a.getId().equals(salvo.getId())).findFirst().orElseThrow().getStatus());
+    }
+
+    @Test
     void alertasEExcluirCarteiraPreservamDono() {
         Long dono = usuarios.obterOuCriar(70L, 71L).getIdUsuario();
         Long outro = usuarios.obterOuCriar(80L, 81L).getIdUsuario();

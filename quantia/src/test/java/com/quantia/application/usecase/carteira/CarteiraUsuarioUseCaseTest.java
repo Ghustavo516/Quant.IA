@@ -60,4 +60,20 @@ class CarteiraUsuarioUseCaseTest {
         assertThrows(BadRequestException.class, () -> useCase.registrarLancamento(1L, 9L, "PETR4",
                 TipoOperacaoEnum.ENTRADA, 1, new BigDecimal("1.001"), data));
     }
+
+    @Test
+    void rejeitaLancamentoFuturoSemAlterarCarteira() {
+        assertThrows(BadRequestException.class, () -> useCase.registrarLancamento(1L, 9L, "PETR4",
+            TipoOperacaoEnum.ENTRADA, 10, BigDecimal.TEN, LocalDateTime.now().plusDays(1)));
+        verifyNoInteractions(gateway);
+    }
+
+    @Test
+    void rejeitaTickerComFormatoInvalidoSemChegarAoBanco() {
+        for (String ticket : List.of("Petrobras S.A.", "A".repeat(33), "<PETR4>")) {
+            assertThrows(BadRequestException.class, () -> useCase.registrarLancamento(1L, 9L, ticket,
+                TipoOperacaoEnum.ENTRADA, 10, BigDecimal.TEN, null));
+        }
+        verifyNoInteractions(gateway);
+    }
 }

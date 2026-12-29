@@ -12,4 +12,5 @@ public interface CotacaoMercadoUseCase {
     CotacaoDomain consultarUltima(String ticket);
 
     CotacaoDomain registrar(String ticket, BigDecimal preco, LocalDateTime data, String fonte);
+    CotacaoDomain registrarComMoeda(String ticket, BigDecimal preco, LocalDateTime data, String fonte, String moeda);
 }
