@@ -10,10 +10,7 @@ import lombok.Setter;
 public class AtivoVariavelDomain {
 
     private Long id;
-
     private String ticket;
-
     private String nome;
-
     private TipoVariavelEnum tipo;
 }

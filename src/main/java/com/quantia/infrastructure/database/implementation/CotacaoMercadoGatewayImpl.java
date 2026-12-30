@@ -40,7 +40,9 @@ public class CotacaoMercadoGatewayImpl implements CotacaoMercadoGateway {
 
     @Override
     @Transactional
-    public CotacaoDomain registrar(String ticket, BigDecimal preco, LocalDateTime data, String fonte) {
+    public CotacaoDomain registrar(String ticket, BigDecimal preco,
+                                   LocalDateTime data, String fonte) {
+
         var ativo = ativoRepository.findByCodigoIgnoreCase(ticket)
                 .orElseThrow(() -> new ResourceNotFoundException("Ativo não encontrado"));
 

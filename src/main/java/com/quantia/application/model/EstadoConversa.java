@@ -10,10 +10,11 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Fatos transitórios da conversa; a propriedade dos recursos continua validada
- * no serviço.
+ * Guarda as seleções e os dados pendentes de uma conversa.
  */
 public class EstadoConversa {
+
+    private static final int LIMITE_OPCOES_ATIVOS = 5;
 
     private PendenciaConversaEnum pendente = PendenciaConversaEnum.NENHUMA;
 
@@ -25,13 +26,7 @@ public class EstadoConversa {
 
     private List<AtivoEncontradoDomain> opcoesAtivos = List.of();
 
-    private TipoOperacaoEnum tipo;
-
-    private Integer quantidade;
-
-    private BigDecimal preco;
-
-    private LocalDateTime data;
+    private RascunhoLancamento rascunho = RascunhoLancamento.VAZIO;
 
     public synchronized PendenciaConversaEnum pendente() {
         return pendente;
@@ -47,23 +42,20 @@ public class EstadoConversa {
 
     public synchronized void concluir() {
         pendente = PendenciaConversaEnum.NENHUMA;
-        tipo = null;
-        quantidade = null;
-        preco = null;
-        data = null;
+        rascunho = RascunhoLancamento.VAZIO;
     }
 
     public synchronized Long carteiraId() {
         return carteiraId;
     }
 
-    public synchronized String ticket() {
-        return ticket;
-    }
-
     public synchronized void carteira(Long id, String nome) {
         carteiraId = id;
         nomeCarteira = nome;
+    }
+
+    public synchronized String ticket() {
+        return ticket;
     }
 
     public synchronized void ticket(String valor) {
@@ -74,61 +66,65 @@ public class EstadoConversa {
     }
 
     public synchronized void opcoesAtivos(List<AtivoEncontradoDomain> ativos) {
-        opcoesAtivos = ativos.stream().limit(5).toList();
+        opcoesAtivos = ativos.stream().limit(LIMITE_OPCOES_ATIVOS).toList();
         ticket = ativos.size() == 1 ? ativos.getFirst().ticket() : null;
     }
 
     public synchronized TipoOperacaoEnum tipo() {
-        return tipo;
+        return rascunho.tipo();
     }
 
     public synchronized Integer quantidade() {
-        return quantidade;
+        return rascunho.quantidade();
     }
 
     public synchronized BigDecimal preco() {
-        return preco;
+        return rascunho.preco();
     }
 
     public synchronized LocalDateTime data() {
-        return data;
+        return rascunho.data();
     }
 
     public synchronized void lancamento(TipoOperacaoEnum tipo, Integer quantidade,
                                         BigDecimal preco, LocalDateTime data) {
-        if (tipo != null) {
-            this.tipo = tipo;
-        }
-        if (quantidade != null) {
-            this.quantidade = quantidade;
-        }
-        if (preco != null) {
-            this.preco = preco;
-        }
-        if (data != null) {
-            this.data = data;
-        }
+        rascunho = new RascunhoLancamento(
+            tipo == null ? rascunho.tipo() : tipo,
+            quantidade == null ? rascunho.quantidade() : quantidade,
+            preco == null ? rascunho.preco() : preco,
+            data == null ? rascunho.data() : data);
         aguardarLancamento();
     }
 
     public synchronized String contexto() {
-        if (pendente == PendenciaConversaEnum.NENHUMA && carteiraId == null && nomeCarteira == null
-                && ticket == null && opcoesAtivos.isEmpty()) {
+        if (!temContexto()) {
             return "";
         }
 
-        String contexto =
-                "Pendência: %s. Carteira: %s (%s). Ticker: %s".formatted(pendente, carteiraId, nomeCarteira, ticket);
+        String resumo = "Pendência: %s. Carteira: %s (%s). Ticker: %s".formatted(pendente, carteiraId, nomeCarteira, ticket);
         if (pendente == PendenciaConversaEnum.LANCAMENTO) {
-            contexto += ". Operação: %s, quantidade: %s, preço: %s, data: %s".formatted(tipo, quantidade, preco, data);
+            resumo += ". Operação: %s, quantidade: %s, preço: %s, data: %s".formatted(
+                rascunho.tipo(), rascunho.quantidade(), rascunho.preco(), rascunho.data());
         }
-        contexto += ". Campos nulos estão em aberto.";
-        if (!opcoesAtivos.isEmpty()) {
-            String opcoes = opcoesAtivos.stream()
-                    .map(ativo -> ativo.ticket() + " (" + ativo.nome() + ")")
-                    .collect(Collectors.joining(", "));
-            contexto += "\nAtivos encontrados pela Brapi: " + opcoes + ".";
+        resumo += ". Campos nulos estão em aberto.";
+
+        if (opcoesAtivos.isEmpty()) {
+            return resumo;
         }
-        return contexto;
+
+        String opcoes = opcoesAtivos.stream()
+                .map(ativo -> ativo.ticket() + " (" + ativo.nome() + ")")
+                .collect(Collectors.joining(", "));
+        return resumo + "\nAtivos encontrados pela Brapi: " + opcoes + ".";
+    }
+
+    private boolean temContexto() {
+        return pendente != PendenciaConversaEnum.NENHUMA
+                || carteiraId != null || nomeCarteira != null
+                || ticket != null || !opcoesAtivos.isEmpty();
+    }
+
+    private record RascunhoLancamento(TipoOperacaoEnum tipo, Integer quantidade, BigDecimal preco, LocalDateTime data) {
+        private static final RascunhoLancamento VAZIO = new RascunhoLancamento(null, null, null, null);
     }
 }

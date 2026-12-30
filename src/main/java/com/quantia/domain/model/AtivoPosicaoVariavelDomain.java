@@ -10,8 +10,6 @@ import java.util.List;
 public class AtivoPosicaoVariavelDomain {
 
     private Long id;
-
     private AtivoVariavelDomain ativoVariavel;
-
     private List<AtivoLancamentoVariavelDomain> ativoLancamentoList;
 }

@@ -10,8 +10,7 @@ import org.mapstruct.ReportingPolicy;
 
 @Mapper(componentModel = "spring",
         injectionStrategy = InjectionStrategy.CONSTRUCTOR,
-        uses = {AtivoEntityMapper.class,
-            DataEntityMapper.class},
+        uses = {AtivoEntityMapper.class, DataEntityMapper.class},
         unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface CotacaoEntityMapper {
 

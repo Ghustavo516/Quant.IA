@@ -8,8 +8,7 @@ public final class ContextoExecucao {
 
     private static final ThreadLocal<String> ATUAL = new ThreadLocal<>();
 
-    private ContextoExecucao() {
-    }
+    private ContextoExecucao() {}
 
     public static String atual() {
         return ATUAL.get();

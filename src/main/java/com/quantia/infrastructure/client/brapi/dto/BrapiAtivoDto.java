@@ -10,5 +10,4 @@ public record BrapiAtivoDto(
         String symbol,
         BigDecimal regularMarketPrice,
         Instant regularMarketTime
-) {
-}
+) { }

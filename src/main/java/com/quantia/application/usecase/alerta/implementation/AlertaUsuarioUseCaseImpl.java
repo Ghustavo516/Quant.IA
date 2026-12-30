@@ -46,7 +46,6 @@ public class AlertaUsuarioUseCaseImpl implements AlertaUsuarioUseCase {
         if (alertaId == null || alertaId <= 0) {
             throw new BadRequestException("Informe um alerta válido");
         }
-
         gateway.cancelar(usuarioId, alertaId);
     }
 

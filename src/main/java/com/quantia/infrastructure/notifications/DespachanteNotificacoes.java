@@ -27,19 +27,16 @@ import java.util.List;
 public class DespachanteNotificacoes {
 
     private static final Logger log = LoggerFactory.getLogger(DespachanteNotificacoes.class);
-
     private final NotificacaoAlertaRepository repository;
-
     private final MessageSenderPort sender;
-
     private final TransactionTemplate transacao;
-
     private final int maxTentativas;
 
     public DespachanteNotificacoes(NotificacaoAlertaRepository repository,
                                    MessageSenderPort sender,
                                    PlatformTransactionManager manager,
                                    @Value("${quantia.notificacoes.max-tentativas:5}") int maxTentativas) {
+
         if (maxTentativas < 1 || maxTentativas > 20) {
             throw new IllegalArgumentException("Limite de tentativas inválido");
         }
@@ -84,8 +81,7 @@ public class DespachanteNotificacoes {
         var registro = repository.bloquear(id).orElse(null);
         var agora = LocalDateTime.now();
         if (registro == null
-                || (registro.getStatus() != StatusNotificacaoEnum.PENDENTE
-                        && registro.getStatus() != StatusNotificacaoEnum.EM_ENVIO)
+                || (registro.getStatus() != StatusNotificacaoEnum.PENDENTE && registro.getStatus() != StatusNotificacaoEnum.EM_ENVIO)
                 || registro.getDisponivelEm().isAfter(agora)) {
             return null;
         }

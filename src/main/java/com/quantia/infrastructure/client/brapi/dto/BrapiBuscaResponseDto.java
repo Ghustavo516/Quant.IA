@@ -4,6 +4,5 @@ import java.util.List;
 
 public record BrapiBuscaResponseDto(List<Ativo> stocks) {
 
-    public record Ativo(String stock, String name) {
-    }
+    public record Ativo(String stock, String name) { }
 }

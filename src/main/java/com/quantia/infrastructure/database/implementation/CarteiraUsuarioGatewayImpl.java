@@ -139,6 +139,7 @@ public class CarteiraUsuarioGatewayImpl implements CarteiraUsuarioGateway {
     public CarteiraDomain renomear(Long usuarioId, Long carteiraId, String nome) {
         CarteiraEntity carteira = repository.buscarParaAlteracao(carteiraId, usuarioId)
                 .orElseThrow(() -> new ResourceNotFoundException("Carteira não encontrada"));
+
         carteira.setNome(nome);
         return paraDomain(repository.save(carteira));
     }
@@ -156,7 +157,8 @@ public class CarteiraUsuarioGatewayImpl implements CarteiraUsuarioGateway {
 
     @Override
     @Transactional
-    public void registrarLancamento(Long usuarioId, Long carteiraId, String ticket, TipoOperacaoEnum tipo,
+    public void registrarLancamento(Long usuarioId, Long carteiraId,
+                                    String ticket, TipoOperacaoEnum tipo,
                                     int quantidade, BigDecimal precoUnitario, LocalDateTime data) {
 
         CarteiraEntity carteira = repository.buscarParaAlteracao(carteiraId, usuarioId)

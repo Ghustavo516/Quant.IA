@@ -44,7 +44,10 @@ public class FilaTelegram implements FilaMensagensPort {
 
     private static final Logger log = LoggerFactory.getLogger(FilaTelegram.class);
 
+    private static final int MAX_CARACTERES_MENSAGEM = 16_000;
     private static final int MAX_TENTATIVAS_ENVIO = 5;
+    private static final long ESPERA_INICIAL_REENVIO_SEGUNDOS = 5;
+    private static final long ESPERA_MAXIMA_REENVIO_SEGUNDOS = 300;
     private static final PageRequest PRIMEIRA_TAREFA = PageRequest.of(0, 1);
     private static final PageRequest LOTE_RESPOSTAS = PageRequest.of(0, 20);
 
@@ -52,7 +55,7 @@ public class FilaTelegram implements FilaMensagensPort {
 
     private final OperacoesIdempotentes operacoes;
 
-    private final ComandoTelegramPort router;
+    private final ComandoTelegramPort comandos;
 
     private final ChatbotUseCase chatbot;
 
@@ -80,7 +83,7 @@ public class FilaTelegram implements FilaMensagensPort {
 
     public FilaTelegram(TarefaTelegramRepository tarefas,
                         OperacoesIdempotentes operacoes,
-                        ComandoTelegramPort router,
+                        ComandoTelegramPort comandos,
                         ChatbotUseCase chatbot,
                         MessageSenderPort sender,
                         PlatformTransactionManager manager,
@@ -92,7 +95,7 @@ public class FilaTelegram implements FilaMensagensPort {
 
         this.tarefas = tarefas;
         this.operacoes = operacoes;
-        this.router = router;
+        this.comandos = comandos;
         this.chatbot = chatbot;
         this.sender = sender;
         this.tx = new TransactionTemplate(manager);
@@ -106,7 +109,7 @@ public class FilaTelegram implements FilaMensagensPort {
     }
 
     private void recuperar(Boolean rapida) {
-        tx.executeWithoutResult(s -> tarefas.recuperarInterrompidas(rapida, prefixoBot + "%",
+        tx.executeWithoutResult(status -> tarefas.recuperarInterrompidas(rapida, prefixoBot + "%",
             EstadoTarefaTelegramEnum.PENDENTE, EstadoTarefaTelegramEnum.EXECUTANDO));
     }
 
@@ -115,7 +118,7 @@ public class FilaTelegram implements FilaMensagensPort {
     public synchronized boolean receber(Integer updateId, Long usuario, Long chat, String mensagem) {
         if (encerrado || updateId == null
                 || usuario == null || chat == null
-                || mensagem == null || mensagem.length() > 16000) {
+                || mensagem == null || mensagem.length() > MAX_CARACTERES_MENSAGEM) {
             return false;
         }
 
@@ -127,74 +130,82 @@ public class FilaTelegram implements FilaMensagensPort {
             return false;
         }
 
+        enfileirar(chave, usuario, chat, mensagem);
+        despachar();
+        return true;
+    }
+
+    private void enfileirar(String chave, Long usuario, Long chat, String mensagem) {
         var tarefa = new TarefaTelegramEntity();
+        var agora = LocalDateTime.now();
         tarefa.setChave(chave);
         tarefa.setUsuarioTelegram(usuario);
         tarefa.setChatId(chat);
         tarefa.setMensagem(mensagem);
         tarefa.setRapida(mensagem.startsWith("/"));
         tarefa.setEstado(EstadoTarefaTelegramEnum.PENDENTE);
-        var agora = LocalDateTime.now();
         tarefa.setCriadaEm(agora);
         tarefa.setProximaTentativa(agora);
+
         try {
-            tx.executeWithoutResult(s -> tarefas.saveAndFlush(tarefa));
+            tx.executeWithoutResult(status -> tarefas.saveAndFlush(tarefa));
         } catch (DataIntegrityViolationException exception) {
             if (!tarefas.existsByChave(chave)) {
                 throw exception;
             }
         }
-        despachar();
-        return true;
     }
 
     @Scheduled(fixedDelayString = "${quantia.telegram.recuperacao-ms:5000}")
     public void despachar() {
-        if (encerrado) {
-            return;
-        }
-
-        iniciar(false);
-        iniciar(true);
+        iniciarFila(false);
+        iniciarFila(true);
     }
 
-    private void iniciar(boolean rapida) {
+    private void iniciarFila(boolean rapida) {
         AtomicBoolean ocupado = rapida ? rapidoOcupado : normalOcupado;
         if (encerrado || !ocupado.compareAndSet(false, true)) {
             return;
         }
 
         try {
-            workers.execute(() -> processar(rapida, ocupado));
+            workers.execute(() -> processarFila(rapida, ocupado));
         } catch (RejectedExecutionException exception) {
             ocupado.set(false);
         }
     }
 
-    private void processar(boolean rapida, AtomicBoolean ocupado) {
+    private void processarFila(boolean rapida, AtomicBoolean ocupado) {
         try {
-            try {
-                recuperar(rapida);
-                processarPendentes(rapida);
-                if (!rapida && !encerrado) {
-                    reenviar();
-                }
-            } finally {
-                ocupado.set(false);
-            }
-
-            // Uma mensagem pode ter chegado depois da última consulta da fila.
-            if (!encerrado && !proximas(rapida).isEmpty()) {
-                iniciar(rapida);
+            recuperar(rapida);
+            processarPendentes(rapida);
+            if (!rapida && !encerrado) {
+                reenviarRespostas();
             }
         } catch (RuntimeException exception) {
             log.warn("Falha no processamento da fila: {}", exception.getClass().getSimpleName());
+            return;
+        } finally {
+            ocupado.set(false);
+        }
+
+        retomarFilaSeNecessario(rapida);
+    }
+
+    private void retomarFilaSeNecessario(boolean rapida) {
+        try {
+            // Uma mensagem pode chegar antes de o worker ser liberado.
+            if (!encerrado && !buscarProximasTarefas(rapida).isEmpty()) {
+                iniciarFila(rapida);
+            }
+        } catch (RuntimeException exception) {
+            log.warn("Falha ao consultar tarefas pendentes: {}", exception.getClass().getSimpleName());
         }
     }
 
     private void processarPendentes(boolean rapida) {
         while (!encerrado) {
-            var ids = proximas(rapida);
+            var ids = buscarProximasTarefas(rapida);
             if (ids.isEmpty()) {
                 return;
             }
@@ -202,66 +213,83 @@ public class FilaTelegram implements FilaMensagensPort {
             var tarefa = reservar(ids.getFirst());
             if (tarefa != null) {
                 executar(tarefa);
-                iniciar(!rapida);
+                iniciarFila(!rapida);
             }
         }
     }
 
-    private List<Long> proximas(boolean rapida) {
+    private List<Long> buscarProximasTarefas(boolean rapida) {
         return tarefas.proximas(prefixoBot + "%", rapida, EstadoTarefaTelegramEnum.PENDENTE,
             EstadoTarefaTelegramEnum.CONCLUIDA, PRIMEIRA_TAREFA);
     }
 
     private TarefaTelegramEntity reservar(Long id) {
-        return tx.execute(s -> tarefas.bloquear(id)
-                .filter(tarefa -> tarefa.getEstado() == EstadoTarefaTelegramEnum.PENDENTE)
-                .map(tarefa -> {
-                    tarefa.setEstado(EstadoTarefaTelegramEnum.EXECUTANDO);
-                    return tarefa;
-                }).orElse(null));
+        return tx.execute(status -> {
+            var tarefa = tarefas.bloquear(id).orElse(null);
+            if (tarefa == null || tarefa.getEstado() != EstadoTarefaTelegramEnum.PENDENTE) {
+                return null;
+            }
+
+            tarefa.setEstado(EstadoTarefaTelegramEnum.EXECUTANDO);
+            return tarefa;
+        });
     }
 
     private void executar(TarefaTelegramEntity tarefa) {
         long inicio = System.nanoTime();
-        String resposta;
-        ContextoExecucao.definir(tarefa.getChave());
-        try {
-            var anteriores = operacoes.resultados(tarefa.getChave());
-            if (!anteriores.isEmpty()) {
-                // Não pedir ao modelo que planeje novamente uma tarefa parcialmente confirmada.
-                resposta = String.join("\n", anteriores) + "\n"
-                        + "Recuperei os resultados registrados. Se faltou alguma etapa,"
-                        + " informe o que deseja concluir.";
-            } else {
-                resposta = tarefa.getMensagem().startsWith("/")
-                    ? router.execute(tarefa.getMensagem(), tarefa.getUsuarioTelegram(), tarefa.getChatId())
-                    : chatbot.execute(tarefa.getUsuarioTelegram(), tarefa.getChatId(), tarefa.getMensagem());
-            }
-        } catch (RuntimeException exception) {
-            falhas.increment();
-            var resultados = operacoes.resultados(tarefa.getChave());
-            resposta = resultados.isEmpty() ? "Não foi possível concluir seu pedido agora. Tente novamente."
-                : String.join("\n", resultados) + "\n" + "As etapas acima foram registradas; não consegui concluir o"
-                        + " restante do pedido.";
-            log.warn("Falha na tarefa {}: {}", tarefa.getId(), exception.getClass().getSimpleName());
-        } finally {
-            ContextoExecucao.limpar();
-        }
-        final String texto = resposta == null ? "Não obtive uma resposta. Pode tentar novamente?" : resposta;
-        tx.executeWithoutResult(s -> {
-            var atual = tarefas.bloquear(tarefa.getId()).orElseThrow();
-            atual.setResposta(texto);
-            atual.setEstado(EstadoTarefaTelegramEnum.CONCLUIDA);
-            atual.setProximaTentativa(LocalDateTime.now());
-            tarefas.save(atual);
-        });
+        String resposta = responder(tarefa);
+        String texto = resposta == null ? "Não obtive uma resposta. Pode tentar novamente?" : resposta;
+        concluirTarefa(tarefa.getId(), texto);
+
         concluidas.increment();
         log.info("tarefa_concluida id={} duracao_ms={} via={}", tarefa.getId(),
             (System.nanoTime() - inicio) / 1_000_000, tarefa.isRapida() ? "rapida" : "normal");
         entregar(tarefa.getId());
     }
 
-    private void reenviar() {
+    private String responder(TarefaTelegramEntity tarefa) {
+        String chave = tarefa.getChave();
+        ContextoExecucao.definir(chave);
+
+        try {
+            var anteriores = operacoes.resultados(chave);
+            if (!anteriores.isEmpty()) {
+                // Não pedir ao modelo que planeje novamente uma tarefa parcialmente confirmada.
+                return String.join("\n", anteriores) + "\n"
+                        + "Recuperei os resultados registrados. Se faltou alguma etapa,"
+                        + " informe o que deseja concluir.";
+            }
+
+            String mensagem = tarefa.getMensagem();
+            Long usuario = tarefa.getUsuarioTelegram();
+            Long chat = tarefa.getChatId();
+            if (mensagem.startsWith("/")) {
+                return comandos.execute(mensagem, usuario, chat);
+            }
+            return chatbot.execute(usuario, chat, mensagem);
+        } catch (RuntimeException exception) {
+            falhas.increment();
+            var resultados = operacoes.resultados(chave);
+            log.warn("Falha na tarefa {}: {}", tarefa.getId(), exception.getClass().getSimpleName());
+            return resultados.isEmpty() ? "Não foi possível concluir seu pedido agora. Tente novamente."
+                : String.join("\n", resultados) + "\n" + "As etapas acima foram registradas; não consegui concluir o"
+                        + " restante do pedido.";
+        } finally {
+            ContextoExecucao.limpar();
+        }
+    }
+
+    private void concluirTarefa(Long id, String resposta) {
+        tx.executeWithoutResult(status -> {
+            var tarefa = tarefas.bloquear(id).orElseThrow();
+            tarefa.setResposta(resposta);
+            tarefa.setEstado(EstadoTarefaTelegramEnum.CONCLUIDA);
+            tarefa.setProximaTentativa(LocalDateTime.now());
+            tarefas.save(tarefa);
+        });
+    }
+
+    private void reenviarRespostas() {
         for (Long id : tarefas.buscarRespostasPendentes(prefixoBot, EstadoTarefaTelegramEnum.CONCLUIDA,
             MAX_TENTATIVAS_ENVIO, LocalDateTime.now(), LOTE_RESPOSTAS)) {
             entregar(id);
@@ -272,35 +300,42 @@ public class FilaTelegram implements FilaMensagensPort {
         if (!enviosEmCurso.add(id)) {
             return;
         }
+
         try {
-            entregarInterno(id);
+            var tarefa = tarefas.findById(id).orElseThrow();
+            if (tarefa.isEntregue()
+                    || tarefa.getTentativasEnvio() >= MAX_TENTATIVAS_ENVIO
+                    || tarefa.getProximaTentativa().isAfter(LocalDateTime.now())) {
+                return;
+            }
+
+            boolean entregue = enviarAoTelegram(tarefa);
+            registrarEntrega(id, entregue);
         } finally {
             enviosEmCurso.remove(id);
         }
     }
 
-    private void entregarInterno(Long id) {
-        var tarefa = tarefas.findById(id).orElseThrow();
-        if (tarefa.isEntregue()
-                || tarefa.getTentativasEnvio() >= MAX_TENTATIVAS_ENVIO
-                || tarefa.getProximaTentativa().isAfter(LocalDateTime.now())) {
-            return;
-        }
-
-        boolean entregue = false;
+    private boolean enviarAoTelegram(TarefaTelegramEntity tarefa) {
         try {
             sender.sendMessage(tarefa.getChatId(), tarefa.getResposta());
-            entregue = true;
+            return true;
         } catch (RuntimeException exception) {
-            log.warn("Resposta pendente para tarefa {}: {}", id, exception.getClass().getSimpleName());
+            log.warn("Resposta pendente para tarefa {}: {}", tarefa.getId(), exception.getClass().getSimpleName());
+            return false;
         }
-        boolean sucesso = entregue;
-        tx.executeWithoutResult(s -> {
-            var atual = tarefas.bloquear(id).orElseThrow();
-            atual.setEntregue(sucesso);
-            atual.setTentativasEnvio(atual.getTentativasEnvio() + 1);
-            atual.setProximaTentativa(LocalDateTime.now().plusSeconds(Math.min(300, 5L << atual.getTentativasEnvio())));
-            tarefas.save(atual);
+    }
+
+    private void registrarEntrega(Long id, boolean entregue) {
+        tx.executeWithoutResult(status -> {
+            var tarefa = tarefas.bloquear(id).orElseThrow();
+            int tentativas = tarefa.getTentativasEnvio() + 1;
+            long espera = Math.min(ESPERA_MAXIMA_REENVIO_SEGUNDOS, ESPERA_INICIAL_REENVIO_SEGUNDOS << tentativas);
+
+            tarefa.setEntregue(entregue);
+            tarefa.setTentativasEnvio(tentativas);
+            tarefa.setProximaTentativa(LocalDateTime.now().plusSeconds(espera));
+            tarefas.save(tarefa);
         });
     }
 

@@ -16,8 +16,7 @@ import java.math.BigDecimal;
 
 @Mapper(componentModel = "spring",
         injectionStrategy = InjectionStrategy.CONSTRUCTOR,
-        uses = {AtivoEntityMapper.class,
-            DataEntityMapper.class},
+        uses = {AtivoEntityMapper.class, DataEntityMapper.class},
         unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface CarteiraEntityMapper {
 

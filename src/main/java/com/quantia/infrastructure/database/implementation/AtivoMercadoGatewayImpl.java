@@ -26,6 +26,7 @@ public class AtivoMercadoGatewayImpl implements AtivoMercadoGateway {
 
     @Override
     public List<AtivoVariavelDomain> listar() {
+
         return repository.findAll().stream().map(mapper::toDomain).toList();
     }
 

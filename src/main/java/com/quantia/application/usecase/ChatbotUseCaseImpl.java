@@ -13,9 +13,7 @@ import java.util.Set;
 @Service
 public class ChatbotUseCaseImpl implements ChatbotUseCase {
 
-    private static final Set<String> SAUDACOES =
-            Set.of("oi", "olá", "ola", "e aí", "e ai", "bom dia", "boa tarde", "boa noite");
-
+    private static final Set<String> SAUDACOES = Set.of("oi", "olá", "ola", "e aí", "e ai", "bom dia", "boa tarde", "boa noite");
     private final AiConversationPort aiConversationPort;
     private final UsuarioTelegramUseCase usuarioTelegram;
 

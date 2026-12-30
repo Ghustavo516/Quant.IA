@@ -22,8 +22,8 @@ import java.util.function.Supplier;
  */
 @Service
 public class OperacoesIdempotentes implements OperacoesIdempotentesPort {
-    private final OperacaoExecutadaRepository repository;
 
+    private final OperacaoExecutadaRepository repository;
     private final TransactionTemplate transaction;
 
     public OperacoesIdempotentes(OperacaoExecutadaRepository repository, PlatformTransactionManager manager) {
@@ -61,7 +61,8 @@ public class OperacoesIdempotentes implements OperacoesIdempotentesPort {
     private String digest(String valor) {
         try {
             return HexFormat.of()
-                    .formatHex(MessageDigest.getInstance("SHA-256").digest(valor.getBytes(StandardCharsets.UTF_8)));
+                    .formatHex(MessageDigest.getInstance("SHA-256")
+                            .digest(valor.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException exception) {
             throw new IllegalStateException(exception);
         }

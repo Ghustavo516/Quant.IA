@@ -6,6 +6,7 @@
 /.agents/
 /.codex/
 /.github/
+/.config/
 
 # IDEs
 .idea/

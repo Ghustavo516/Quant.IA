@@ -20,8 +20,7 @@ import java.util.List;
 @Setter
 @Entity
 @Table(name = "ativo_posicao",
-        uniqueConstraints = @UniqueConstraint(name = "uk_posicao_carteira_ativo",
-                columnNames = {"carteira_id", "ativo_mercado_id"}))
+        uniqueConstraints = @UniqueConstraint(name = "uk_posicao_carteira_ativo", columnNames = {"carteira_id", "ativo_mercado_id"}))
 public class AtivoPosicaoEntity {
 
     @Id
