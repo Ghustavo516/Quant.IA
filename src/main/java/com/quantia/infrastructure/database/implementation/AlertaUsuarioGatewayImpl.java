@@ -29,8 +29,9 @@ public class AlertaUsuarioGatewayImpl implements AlertaUsuarioGateway {
 
     private final AlertaEntityMapper mapper;
 
-    public AlertaUsuarioGatewayImpl(AlertaUsuarioRepository repository, AtivoMercadoRepository ativoRepository,
-            AlertaEntityMapper mapper) {
+    public AlertaUsuarioGatewayImpl(AlertaUsuarioRepository repository,
+                                    AtivoMercadoRepository ativoRepository,
+                                    AlertaEntityMapper mapper) {
         this.repository = repository;
         this.ativoRepository = ativoRepository;
         this.mapper = mapper;
@@ -64,9 +65,11 @@ public class AlertaUsuarioGatewayImpl implements AlertaUsuarioGateway {
 
         AlertaUsuarioEntity entity = repository.findByIdAndIdUsuario(alertaId, usuarioId)
                 .orElseThrow(() -> new ResourceNotFoundException("Alerta não encontrado"));
+
         if (entity.getStatus() != StatusAlertaEnum.ATIVO) {
             throw new BadRequestException("Somente alertas ativos podem ser cancelados");
         }
+
         entity.setStatus(StatusAlertaEnum.CANCELADO);
         repository.save(entity);
     }

@@ -21,7 +21,7 @@ public interface CarteiraUsuarioGateway {
     Optional<CarteiraPosicoesDomain> consultarPosicoes(Long usuarioId, Long carteiraId);
 
     List<AtivoLancamentoVariavelDomain> listarLancamentos(Long usuarioId, Long carteiraId, String ticket,
-            int pagina, int tamanho);
+                                                          int pagina, int tamanho);
 
     CarteiraDomain criar(Long usuarioId, String nome);
 
@@ -30,5 +30,5 @@ public interface CarteiraUsuarioGateway {
     void excluir(Long usuarioId, Long carteiraId);
 
     void registrarLancamento(Long usuarioId, Long carteiraId, String ticket, TipoOperacaoEnum tipo,
-            int quantidade, BigDecimal precoUnitario, LocalDateTime data);
+                             int quantidade, BigDecimal precoUnitario, LocalDateTime data);
 }

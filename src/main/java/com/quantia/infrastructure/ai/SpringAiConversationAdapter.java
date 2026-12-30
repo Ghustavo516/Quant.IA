@@ -101,8 +101,12 @@ public class SpringAiConversationAdapter implements AiConversationPort {
             (System.nanoTime() - inicio) / 1_000_000, uso == null ? null : uso.getPromptTokens(), tokensSaida,
             tokensPorSegundo);
 
-        String texto = resposta.getResults().stream().map(this::textoDaGeracao).filter(Objects::nonNull)
-                .filter(t -> !t.isBlank()).distinct().collect(Collectors.joining("\n\n"));
+        String texto = resposta.getResults().stream()
+                .map(this::textoDaGeracao)
+                .filter(Objects::nonNull)
+                .filter(t -> !t.isBlank()).distinct()
+                .collect(Collectors.joining("\n\n"));
+
         return texto.isBlank() ? SEM_RESPOSTA : texto;
     }
 

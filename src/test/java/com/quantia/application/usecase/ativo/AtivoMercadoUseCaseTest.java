@@ -19,7 +19,7 @@ import java.util.Optional;
 class AtivoMercadoUseCaseTest {
 
     private final AtivoMercadoGateway gateway = mock(AtivoMercadoGateway.class);
-    private final AtivoMercadoUseCaseImpl useCase = new AtivoMercadoUseCaseImpl(gateway);
+    private final AtivoMercadoUseCase useCase = new AtivoMercadoUseCaseImpl(gateway);
 
     @Test
     void cadastraAtivoComTicketNormalizadoSemAceitarIdDoCliente() {

@@ -35,6 +35,7 @@ public class RegistroComandosTelegram {
         if (registrado || tentativas >= 3) {
             return;
         }
+
         tentativas++;
         try {
             var resposta = bot.execute(new SetMyCommands(

@@ -15,7 +15,7 @@ import java.util.Optional;
 class UsuarioTelegramUseCaseTest {
     private final UsuarioGateway gateway = mock(UsuarioGateway.class);
 
-    private final UsuarioTelegramUseCaseImpl useCase = new UsuarioTelegramUseCaseImpl(gateway);
+    private final UsuarioTelegramUseCase useCase = new UsuarioTelegramUseCaseImpl(gateway);
 
     @Test
     void criaUsuarioNaPrimeiraMensagem() {

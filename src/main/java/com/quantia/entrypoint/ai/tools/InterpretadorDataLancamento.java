@@ -22,6 +22,7 @@ public final class InterpretadorDataLancamento {
         if (valor == null || valor.isBlank()) {
             return null;
         }
+
         String data = valor.strip();
         return switch (data.toLowerCase(java.util.Locale.ROOT)) {
             case "hoje" -> LocalDateTime.now();

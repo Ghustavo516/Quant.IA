@@ -21,7 +21,6 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
-import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
@@ -53,8 +52,8 @@ class NotificadorAlertasTest {
             }
         };
         var comEspera = new NotificadorAlertas(repository, alertas, cotacoes, true, 900, clock);
-        when(repository.buscarIdsETicketsPorStatus(StatusAlertaEnum.ATIVO))
-                .thenReturn(Collections.singletonList(new Object[]{1L, "PETR4"}));
+        var pendentes = List.of(pendente(1L, "PETR4"));
+        when(repository.buscarIdsETicketsPorStatus(StatusAlertaEnum.ATIVO)).thenReturn(pendentes);
         when(cotacoes.consultarCotacao("PETR4")).thenThrow(new IllegalStateException());
         comEspera.verificar();
         comEspera.verificar();
@@ -69,8 +68,8 @@ class NotificadorAlertasTest {
 
     @Test
     void coletaUmaVezPorAtivoEVerificaTodosOsAlertas() {
-        when(repository.buscarIdsETicketsPorStatus(StatusAlertaEnum.ATIVO))
-                .thenReturn(List.of(new Object[]{1L, "PETR4"}, new Object[]{2L, "PETR4"}));
+        var pendentes = List.of(pendente(1L, "PETR4"), pendente(2L, "PETR4"));
+        when(repository.buscarIdsETicketsPorStatus(StatusAlertaEnum.ATIVO)).thenReturn(pendentes);
         when(cotacoes.consultarCotacao("PETR4"))
                 .thenReturn(new CotacaoDomain("PETR4", new BigDecimal("40"), Date.from(Instant.now()), "BRAPI"));
 
@@ -84,8 +83,8 @@ class NotificadorAlertasTest {
 
     @Test
     void falhaDaBrapiNaoDisparaAlertaComCotacaoAntigaNemImpedeOutrosAtivos() {
-        when(repository.buscarIdsETicketsPorStatus(StatusAlertaEnum.ATIVO))
-                .thenReturn(List.of(new Object[]{1L, "PETR4"}, new Object[]{2L, "PETR4"}, new Object[]{3L, "VALE3"}));
+        var pendentes = List.of(pendente(1L, "PETR4"), pendente(2L, "PETR4"), pendente(3L, "VALE3"));
+        when(repository.buscarIdsETicketsPorStatus(StatusAlertaEnum.ATIVO)).thenReturn(pendentes);
         when(cotacoes.consultarCotacao("PETR4")).thenThrow(new IllegalStateException());
         when(cotacoes.consultarCotacao("VALE3"))
                 .thenReturn(new CotacaoDomain("VALE3", new BigDecimal("60"), Date.from(Instant.now()), "BRAPI"));
@@ -96,5 +95,11 @@ class NotificadorAlertasTest {
         verify(alertas, never()).verificar(eq(1L), any());
         verify(alertas, never()).verificar(eq(2L), any());
         verify(alertas).verificar(eq(3L), any(CotacaoDomain.class));
+    }
+    private AlertaUsuarioRepository.AlertaPendente pendente(Long id, String ticket) {
+        var alerta = mock(AlertaUsuarioRepository.AlertaPendente.class);
+        when(alerta.getId()).thenReturn(id);
+        when(alerta.getTicket()).thenReturn(ticket);
+        return alerta;
     }
 }

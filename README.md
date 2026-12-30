@@ -93,7 +93,7 @@ Esse cabeçalho identifica o usuário e não autentica um cliente externo. Os se
 
 ## Arquitetura
 
-O projeto tem um único módulo executável, organizado em camadas de Clean Architecture. As dependências de negócio apontam para o domínio e para os contratos da aplicação.
+O projeto tem um único módulo Java. A API HTTP, o bot e as ferramentas de IA chamam os casos de uso que aplicam as regras de negócio.
 
 ```text
 entrypoint ───────> application ───────> domain
@@ -105,8 +105,8 @@ entrypoint ───────> application ───────> domain
 | Camada | Responsabilidade |
 | --- | --- |
 | `domain` | Modelos de negócio, enums e exceções |
-| `application/usecase` | Validações e orquestração das operações |
-| `application/port` e `application/gateway` | Contratos de entrada, integrações, fila e persistência |
+| `application/usecase` | Serviços de carteira, mercado, usuário, alertas e conversa |
+| `application/port` e `application/gateway` | Contratos para integrações, fila e persistência |
 | `application/model` | Estado transitório das interações |
 | `entrypoint/controllers` | API HTTP, DTOs e tradução de erros |
 | `entrypoint/telegram` | Recebimento de mensagens e comandos |
@@ -119,9 +119,7 @@ entrypoint ───────> application ───────> domain
 | `infrastructure/notifications` | Agendamento, tentativas e entrega de alertas |
 | `infrastructure/config` | Composição das integrações |
 
-Os casos de uso mantêm anotações Spring para composição e transações. Eles dependem dos contratos internos para acesso a dados e serviços externos. Os DTOs específicos da Brapi ficam no adaptador HTTP. A aplicação recebe apenas a cotação necessária ao negócio.
-
-As consultas JPQL explícitas ficam nas implementações dos fragments em `infrastructure/database/repository/implementation`. As interfaces Spring Data mantêm contratos e consultas derivadas.
+Cada caso de uso declara uma interface de entrada. O serviço Spring implementa essa interface e depende dos contratos da aplicação. Consultas derivadas, JPQL e bloqueios ficam no repositório da entidade. O contrato HTTP fica no Swagger e os DTOs da Brapi ficam no cliente de mercado.
 
 ### Processamento de uma mensagem
 
@@ -133,7 +131,7 @@ A propriedade dos recursos e os saldos são validados no backend. A IA interpret
 
 ## IA local
 
-O perfil `quantia-qwen3:fast` usa Qwen3 4B Instruct 2507 quantizado em `IQ3_XS`. O arquivo [Modelfile](ollama/Modelfile) define o modelo e seu formato de chamadas de ferramentas.
+O perfil `quantia-qwen3:fast` usa Qwen3 4B Instruct 2507 quantizado em `IQ3_XS`. O arquivo [Modelfile](ollama/Modelfile) seleciona o modelo base e seus parâmetros. O Ollama interpreta as chamadas de ferramentas com o formato nativo do modelo.
 
 O [script de inicialização](ollama/start.sh) prepara o modelo, aplica o Modelfile e inicia o servidor. Os pesos são carregados na primeira solicitação. O cache de compilação CUDA permanece no volume do Ollama.
 
@@ -200,7 +198,7 @@ QUANTIA_TEST_OLLAMA=true ./mvnw -Dtest=ConversaOllamaIntegrationTest test
 
 Use `./mvnw verify` para executar os testes e empacotar a aplicação.
 
-Os fontes Java usam quatro espaços, linhas de até 120 caracteres e continuação de oito espaços. Os parâmetros são agrupados até o limite da linha. O perfil [formatter.xml](config/formatter.xml) pode ser importado pela IDE e é usado pelo formatter Maven.
+Os fontes Java usam quatro espaços e linhas de até 120 caracteres. Em construtores com assinatura em várias linhas, use um parâmetro por linha e alinhe os parâmetros. O perfil [formatter.xml](config/formatter.xml) pode ser importado pela IDE e é usado pelo formatter Maven.
 
 ```bash
 ./mvnw formatter:format

@@ -174,6 +174,8 @@ class FluxoCarteiraIntegrationTest {
         ativo.setTipo(TipoVariavelEnum.ACAO);
         ativos.cadastrar(ativo);
         var carteira = carteiras.criar(dono, "Principal");
+        carteiras.registrarLancamento(dono, carteira.getId(), "VALE3", TipoOperacaoEnum.ENTRADA, 2,
+            new BigDecimal("50"), LocalDateTime.now());
         var alerta = alertas.criar(dono, "VALE3", TipoCondicaoAlertaEnum.MAIOR_IGUAL, new BigDecimal("60"));
         LocalDateTime instante = LocalDateTime.now();
         var cotacao = cotacoes.registrar("VALE3", new BigDecimal("50"), instante, "teste");
@@ -183,6 +185,7 @@ class FluxoCarteiraIntegrationTest {
         alertas.cancelar(dono, alerta.getId());
         assertEquals(StatusAlertaEnum.CANCELADO, alertas.listar(dono).getFirst().getStatus());
         assertThrows(ResourceNotFoundException.class, () -> carteiras.excluir(outro, carteira.getId()));
+        assertEquals(1, carteiras.buscar(dono, carteira.getId()).getAtivoPosicaoVariavelList().size());
         carteiras.excluir(dono, carteira.getId());
         assertThrows(ResourceNotFoundException.class, () -> carteiras.buscar(dono, carteira.getId()));
     }

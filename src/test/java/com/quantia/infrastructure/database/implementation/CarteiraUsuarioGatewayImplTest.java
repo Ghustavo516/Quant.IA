@@ -36,8 +36,12 @@ class CarteiraUsuarioGatewayImplTest {
     private final LancamentoRendaVariavelRepository lancamentoRepository =
             mock(LancamentoRendaVariavelRepository.class);
 
-    private final CarteiraUsuarioGatewayImpl gateway = new CarteiraUsuarioGatewayImpl(repository, ativoRepository,
-        posicaoRepository, lancamentoRepository, carteiraMapper());
+    private final CarteiraUsuarioGatewayImpl gateway = new CarteiraUsuarioGatewayImpl(
+        repository,
+        ativoRepository,
+        posicaoRepository,
+        lancamentoRepository,
+        carteiraMapper());
 
     private static CarteiraEntityMapper carteiraMapper() {
         return new CarteiraEntityMapperImpl(new AtivoEntityMapperImpl(), new DataEntityMapper());
@@ -69,7 +73,8 @@ class CarteiraUsuarioGatewayImplTest {
 
         assertEquals("PETR4", resultado.getAtivoPosicaoVariavelList().getFirst().getAtivoVariavel().getTicket());
 
-        var quantidade = resultado.getAtivoPosicaoVariavelList().getFirst().getAtivoLancamentoList().getFirst().getQuantidade();
+        var quantidade =
+                resultado.getAtivoPosicaoVariavelList().getFirst().getAtivoLancamentoList().getFirst().getQuantidade();
 
         assertEquals(10, quantidade);
         verify(repository).findByIdAndIdUsuario(9L, 1L);
@@ -80,6 +85,7 @@ class CarteiraUsuarioGatewayImplTest {
     void criaCarteiraComDonoInformadoPeloServidor() {
         when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
         gateway.criar(4L, "Principal");
-        verify(repository).save(argThat(entity -> entity.getIdUsuario().equals(4L) && entity.getNome().equals("Principal")));
+        verify(repository)
+                .save(argThat(entity -> entity.getIdUsuario().equals(4L) && entity.getNome().equals("Principal")));
     }
 }

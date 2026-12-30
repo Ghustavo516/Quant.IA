@@ -118,7 +118,8 @@ class ConversaNaturalTest {
     void limiteDoSpringAiPreservaResultadoDaEtapaExecutada() {
         var modelo = mock(ChatModel.class);
         when(modelo.getOptions()).thenReturn(OllamaChatOptions.builder().build());
-        var chamadas = List.of(new AssistantMessage.ToolCall("1", "function", "criarCarteira", "{\"nome\":\"Principal\"}"),
+        var chamadas =
+                List.of(new AssistantMessage.ToolCall("1", "function", "criarCarteira", "{\"nome\":\"Principal\"}"),
                     new AssistantMessage.ToolCall("2", "function", "criarCarteira", "{\"nome\":\"Viagem\"}"));
         when(modelo.call(any(Prompt.class))).thenReturn(
             new ChatResponse(List.of(new Generation(AssistantMessage.builder().toolCalls(chamadas).build()))));
@@ -145,7 +146,8 @@ class ConversaNaturalTest {
     void compraEmEtapasResolveNomeCarteiraEPreservaDataInformada() {
         var estado = new EstadoConversa();
         var contexto = new ToolContext(Map.of("usuarioId", 1L, "estadoConversa", estado));
-        String pergunta = carteiras.registrar(null, null, "PETR4", TipoOperacaoEnum.ENTRADA, 10, null, "ontem", contexto);
+        String pergunta =
+                carteiras.registrar(null, null, "PETR4", TipoOperacaoEnum.ENTRADA, 10, null, "ontem", contexto);
         assertTrue(pergunta.contains("preço por unidade"));
         assertEquals(PendenciaConversaEnum.LANCAMENTO, estado.pendente());
         verifyNoInteractions(useCase);
@@ -153,7 +155,8 @@ class ConversaNaturalTest {
         carteira.setId(9L);
         carteira.setNome("Principal");
         when(useCase.listarResumo(1L)).thenReturn(List.of(carteira));
-        String resposta = carteiras.registrar(null, "Principal", null, null, null, new BigDecimal("35.50"), null, contexto);
+        String resposta =
+                carteiras.registrar(null, "Principal", null, null, null, new BigDecimal("35.50"), null, contexto);
         assertTrue(resposta.contains("registrado"));
         verify(useCase).registrarLancamento(1L, 9L, "PETR4", TipoOperacaoEnum.ENTRADA, 10, new BigDecimal("35.50"),
             LocalDate.now().minusDays(1).atStartOfDay());
@@ -165,7 +168,8 @@ class ConversaNaturalTest {
     void ausenciaDeDataNaoDescartaDadosDaCompraPendente(String data) {
         var estado = new EstadoConversa();
         var contexto = new ToolContext(Map.of("usuarioId", 1L, "estadoConversa", estado));
-        String resposta = carteiras.registrar(null, null, "PETR4", TipoOperacaoEnum.ENTRADA, null, null, data, contexto);
+        String resposta =
+                carteiras.registrar(null, null, "PETR4", TipoOperacaoEnum.ENTRADA, null, null, data, contexto);
         assertTrue(resposta.contains("quantidade"), resposta);
         assertEquals("PETR4", estado.ticket());
         assertEquals(TipoOperacaoEnum.ENTRADA, estado.tipo());

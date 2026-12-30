@@ -22,7 +22,9 @@ final class ContextoFerramenta {
     }
 
     static Long usuarioId(ToolContext contexto) {
-        if (contexto == null || !(contexto.getContext().get("usuarioId") instanceof Number id) || id.longValue() <= 0) {
+        if (contexto == null
+                || !(contexto.getContext().get("usuarioId") instanceof Number id)
+                || id.longValue() <= 0) {
             throw new IllegalStateException("Usuário não identificado");
         }
         return id.longValue();
@@ -33,7 +35,9 @@ final class ContextoFerramenta {
         });
     }
 
-    static String alterar(OperacoesIdempotentesPort operacoes, String chave, Supplier<String> acao, Runnable aposSucesso) {
+    static String alterar(OperacoesIdempotentesPort operacoes,
+                          String chave, Supplier<String> acao,
+                          Runnable aposSucesso) {
         try {
             String resposta = operacoes.executar(chave, acao);
             aposSucesso.run();

@@ -37,6 +37,7 @@ public class OperacoesIdempotentes implements OperacoesIdempotentesPort {
         if (atualizacao == null) {
             return operacao.get();
         }
+
         String digest = digest(chave);
         return transaction.execute(status -> repository.findByAtualizacaoAndChave(atualizacao, digest)
                 .map(OperacaoExecutadaEntity::getResposta).orElseGet(() -> {
@@ -52,7 +53,8 @@ public class OperacoesIdempotentes implements OperacoesIdempotentesPort {
     }
 
     public List<String> resultados(String atualizacao) {
-        return repository.findByAtualizacaoOrderByIdAsc(atualizacao).stream().map(OperacaoExecutadaEntity::getResposta)
+        return repository.findByAtualizacaoOrderByIdAsc(atualizacao).stream()
+                .map(OperacaoExecutadaEntity::getResposta)
                 .toList();
     }
 

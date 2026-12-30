@@ -147,7 +147,8 @@ class ChatbotCompletoOllamaIntegrationTest {
         despachante.enviarPendentes();
 
         assertEquals(StatusAlertaEnum.DISPARADO, alertas.listar(usuarioId).getFirst().getStatus());
-        var enviada = notificacoes.findAll().stream().filter(n -> n.getAlertaId().equals(alerta.getId())).toList();
+        var enviada = notificacoes.findAll().stream()
+                .filter(n -> n.getAlertaId().equals(alerta.getId())).toList();
         assertEquals(1, enviada.size());
         assertEquals(StatusNotificacaoEnum.ENVIADA, enviada.getFirst().getStatus());
         assertEquals(telegramId, enviada.getFirst().getChatId());

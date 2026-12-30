@@ -2,9 +2,6 @@
 set -eu
 
 mkdir -p "$CUDA_CACHE_PATH"
-if [ "$LLM_MODEL" = "quantia-qwen3:fast" ]; then
-    export OLLAMA_GO_TEMPLATE=1
-fi
 
 ollama serve &
 server_pid=$!

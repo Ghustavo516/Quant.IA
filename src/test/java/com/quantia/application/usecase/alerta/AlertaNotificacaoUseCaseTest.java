@@ -47,7 +47,7 @@ class AlertaNotificacaoUseCaseTest {
 
     private final NotificacaoAlertaGateway notificacoes = mock(NotificacaoAlertaGateway.class);
 
-    private final AlertaNotificacaoUseCaseImpl useCase =
+    private final AlertaNotificacaoUseCase useCase =
             new AlertaNotificacaoUseCaseImpl(alertas, cotacoes, usuarios, notificacoes, 15);
 
     @Test
@@ -124,7 +124,7 @@ class AlertaNotificacaoUseCaseTest {
         var outro = cotacao("40", LocalDateTime.now());
         outro.setAtivo("VALE3");
         useCase.verificar(1L, outro);
-        verifyNoInteractions(notificacoes);
+        verifyNoInteractions(cotacoes, usuarios, notificacoes);
     }
 
     private AlertaDomain alerta() {

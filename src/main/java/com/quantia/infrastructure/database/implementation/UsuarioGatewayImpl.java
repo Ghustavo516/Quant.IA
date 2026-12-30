@@ -28,13 +28,7 @@ public class UsuarioGatewayImpl implements UsuarioGateway {
 
     @Override
     public Optional<UsuarioDomain> buscarPorId(Long id) {
-
         return repository.findById(id).map(mapper::toDomain);
-    }
-
-    @Override
-    public Optional<UsuarioDomain> buscarParaAlteracao(Long id) {
-        return repository.buscarParaAlteracao(id).map(mapper::toDomain);
     }
 
     @Override

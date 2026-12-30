@@ -45,9 +45,11 @@ public class CarteiraUsuarioGatewayImpl implements CarteiraUsuarioGateway {
 
     private final CarteiraEntityMapper mapper;
 
-    public CarteiraUsuarioGatewayImpl(CarteiraRepository repository, AtivoMercadoRepository ativoRepository,
-            AtivoPosicaoRepository posicaoRepository, LancamentoRendaVariavelRepository lancamentoRepository,
-            CarteiraEntityMapper mapper) {
+    public CarteiraUsuarioGatewayImpl(CarteiraRepository repository,
+                                      AtivoMercadoRepository ativoRepository,
+                                      AtivoPosicaoRepository posicaoRepository,
+                                      LancamentoRendaVariavelRepository lancamentoRepository,
+                                      CarteiraEntityMapper mapper) {
         this.repository = repository;
         this.ativoRepository = ativoRepository;
         this.posicaoRepository = posicaoRepository;
@@ -58,25 +60,29 @@ public class CarteiraUsuarioGatewayImpl implements CarteiraUsuarioGateway {
     @Override
     @Transactional(readOnly = true)
     public List<CarteiraDomain> listar(Long usuarioId) {
-        var carteiras = repository.buscarPorUsuario(usuarioId);
+        var carteiras = repository.findByIdUsuario(usuarioId);
         if (carteiras.isEmpty()) {
             return List.of();
         }
+
         var posicoes = posicaoRepository.findByCarteiraIdIn(carteiras.stream().map(CarteiraEntity::getId).toList());
         var porCarteira = posicoes.stream().collect(Collectors.groupingBy(p -> p.getCarteira().getId()));
         var lancamentos = carregarLancamentos(posicoes);
-        return carteiras.stream().map(c -> paraDomain(c, porCarteira.getOrDefault(c.getId(), List.of()), lancamentos))
+
+        return carteiras.stream()
+                .map(c -> paraDomain(c, porCarteira.getOrDefault(c.getId(), List.of()), lancamentos))
                 .toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<CarteiraDomain> listarResumo(Long usuarioId) {
-        return repository.buscarPorUsuario(usuarioId).stream().map(entity -> {
-            CarteiraDomain resumo = mapper.toDomain(entity);
-            resumo.setAtivoPosicaoVariavelList(List.of());
-            return resumo;
-        }).toList();
+        return repository.findByIdUsuario(usuarioId).stream()
+                .map(entity -> {
+                    CarteiraDomain resumo = mapper.toDomain(entity);
+                    resumo.setAtivoPosicaoVariavelList(List.of());
+                    return resumo;
+                }).toList();
     }
 
     @Override
@@ -99,11 +105,12 @@ public class CarteiraUsuarioGatewayImpl implements CarteiraUsuarioGateway {
     @Override
     @Transactional(readOnly = true)
     public List<AtivoLancamentoVariavelDomain> listarLancamentos(Long usuarioId, Long carteiraId,
-            String ticket, int pagina, int tamanho) {
+                                                                 String ticket, int pagina, int tamanho) {
 
         if (repository.findByIdAndIdUsuario(carteiraId, usuarioId).isEmpty()) {
             throw new ResourceNotFoundException("Carteira não encontrada");
         }
+
         var ativo = ativoRepository.findByCodigoIgnoreCase(ticket)
                 .orElseThrow(() -> new ResourceNotFoundException("Ativo não encontrado"));
 
@@ -111,6 +118,7 @@ public class CarteiraUsuarioGatewayImpl implements CarteiraUsuarioGateway {
         if (posicaoEntity == null) {
             return List.of();
         }
+
         var posicao = mapper.toDomain(posicaoEntity);
         var paginacao = PageRequest.of(pagina, tamanho, Sort.by("data", "id").descending());
         return lancamentoRepository.findByPosicaoId(posicaoEntity.getId(), paginacao).stream()
@@ -141,20 +149,15 @@ public class CarteiraUsuarioGatewayImpl implements CarteiraUsuarioGateway {
         CarteiraEntity carteira = repository.buscarParaAlteracao(carteiraId, usuarioId)
                 .orElseThrow(() -> new ResourceNotFoundException("Carteira não encontrada"));
 
-        List<AtivoPosicaoEntity> posicoes = posicaoRepository.findByCarteiraId(carteiraId);
-        for (AtivoPosicaoEntity posicao : posicoes) {
-            lancamentoRepository.deleteAll(lancamentoRepository.findByPosicaoId(posicao.getId()));
-        }
-        lancamentoRepository.flush();
-        posicaoRepository.deleteAll(posicoes);
-        posicaoRepository.flush();
+        lancamentoRepository.excluirPorCarteira(carteiraId);
+        posicaoRepository.excluirPorCarteira(carteiraId);
         repository.delete(carteira);
     }
 
     @Override
     @Transactional
     public void registrarLancamento(Long usuarioId, Long carteiraId, String ticket, TipoOperacaoEnum tipo,
-            int quantidade, BigDecimal precoUnitario, LocalDateTime data) {
+                                    int quantidade, BigDecimal precoUnitario, LocalDateTime data) {
 
         CarteiraEntity carteira = repository.buscarParaAlteracao(carteiraId, usuarioId)
                 .orElseThrow(() -> new ResourceNotFoundException("Carteira não encontrada"));
@@ -232,11 +235,12 @@ public class CarteiraUsuarioGatewayImpl implements CarteiraUsuarioGateway {
         }
         return lancamentoRepository
                 .findByPosicaoIdInOrderByDataAscIdAsc(posicoes.stream().map(AtivoPosicaoEntity::getId).toList())
-                .stream().collect(Collectors.groupingBy(lancamento -> lancamento.getPosicao().getId()));
+                .stream()
+                .collect(Collectors.groupingBy(lancamento -> lancamento.getPosicao().getId()));
     }
 
     private CarteiraDomain paraDomain(CarteiraEntity entity, List<AtivoPosicaoEntity> posicoes,
-            Map<Long, List<LancamentoVariavelEntity>> lancamentos) {
+                                      Map<Long, List<LancamentoVariavelEntity>> lancamentos) {
 
         CarteiraDomain carteira = mapper.toDomain(entity);
         carteira.setAtivoPosicaoVariavelList(posicoes.stream().map(posicaoEntity -> {
@@ -249,7 +253,7 @@ public class CarteiraUsuarioGatewayImpl implements CarteiraUsuarioGateway {
     }
 
     private AtivoLancamentoVariavelDomain paraLancamento(LancamentoVariavelEntity entity,
-            AtivoPosicaoVariavelDomain posicao) {
+                                                         AtivoPosicaoVariavelDomain posicao) {
         AtivoLancamentoVariavelDomain lancamento = mapper.toDomain(entity);
         lancamento.setAtivoPosicao(posicao);
         return lancamento;

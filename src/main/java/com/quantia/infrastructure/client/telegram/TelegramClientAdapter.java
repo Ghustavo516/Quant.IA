@@ -30,6 +30,7 @@ public class TelegramClientAdapter implements MessageSenderPort {
             if (response == null || !response.isOk()) {
                 throw new IllegalStateException("Não foi possível entregar a mensagem ao Telegram");
             }
+
             inicio = fim;
         }
     }

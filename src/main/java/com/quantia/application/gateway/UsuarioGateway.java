@@ -10,7 +10,5 @@ public interface UsuarioGateway {
 
     Optional<UsuarioDomain> buscarPorId(Long id);
 
-    Optional<UsuarioDomain> buscarParaAlteracao(Long id);
-
     UsuarioDomain salvar(UsuarioDomain usuario);
 }

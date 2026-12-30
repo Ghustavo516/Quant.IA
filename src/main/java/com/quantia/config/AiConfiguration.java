@@ -1,4 +1,4 @@
-package com.quantia.infrastructure.config;
+package com.quantia.config;
 
 import com.quantia.entrypoint.ai.tools.AlertaUsuarioTools;
 import com.quantia.entrypoint.ai.tools.AtivoMercadoTools;
@@ -14,7 +14,7 @@ public class AiConfiguration {
 
     @Bean
     ChatClient chatClient(ChatClient.Builder builder, AtivoMercadoTools ativos, CarteiraUsuarioTools carteiras,
-            AlertaUsuarioTools alertas, CotacaoMercadoTools cotacoes) {
+                          AlertaUsuarioTools alertas, CotacaoMercadoTools cotacoes) {
         return builder.defaultTools(ativos, carteiras, alertas, cotacoes).build();
     }
 }

@@ -1,5 +1,6 @@
 package com.quantia.entrypoint.telegram;
 
+import com.quantia.application.port.output.ComandoTelegramPort;
 import com.quantia.entrypoint.telegram.handler.TelegramCommandHandler;
 
 import org.springframework.stereotype.Component;
@@ -15,7 +16,7 @@ import java.util.stream.Collectors;
  * direcionar para o handler
  */
 @Component
-public class TelegramCommandRouter {
+public class TelegramCommandRouter implements ComandoTelegramPort {
 
     private final Map<String, TelegramCommandHandler> handlers;
 
@@ -24,6 +25,7 @@ public class TelegramCommandRouter {
                 .collect(Collectors.toUnmodifiableMap(TelegramCommandHandler::command, Function.identity()));
     }
 
+    @Override
     public String execute(String message, Long userId, Long chatId) {
         if (message == null || message.isBlank()) {
             return "Mensagem inválida";

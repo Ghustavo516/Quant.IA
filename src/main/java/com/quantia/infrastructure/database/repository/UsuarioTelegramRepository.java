@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
 
-public interface UsuarioTelegramRepository extends JpaRepository<UsuarioEntity, Long>, UsuarioTelegramRepositoryCustom {
+public interface UsuarioTelegramRepository extends JpaRepository<UsuarioEntity, Long> {
 
     Optional<UsuarioEntity> findByIdTelegramUsuario(Long idTelegramUsuario);
 }

@@ -22,10 +22,11 @@ public class RetencaoCotacoes {
     private final int dias;
 
     public RetencaoCotacoes(CotacaoMercadoRepository repository,
-            @Value("${quantia.cotacoes.retencao-dias:0}") int dias) {
+                            @Value("${quantia.cotacoes.retencao-dias:0}") int dias) {
         if (dias < 0) {
             throw new IllegalArgumentException("Retenção de cotações inválida");
         }
+
         this.repository = repository;
         this.dias = dias;
     }
@@ -36,6 +37,7 @@ public class RetencaoCotacoes {
         if (dias == 0) {
             return;
         }
+
         var ids = repository.buscarHistoricoExpirado(LocalDateTime.now().minusDays(dias), PageRequest.of(0, 500));
         if (!ids.isEmpty()) {
             repository.deleteAllByIdInBatch(ids);

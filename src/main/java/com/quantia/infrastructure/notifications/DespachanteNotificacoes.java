@@ -36,11 +36,14 @@ public class DespachanteNotificacoes {
 
     private final int maxTentativas;
 
-    public DespachanteNotificacoes(NotificacaoAlertaRepository repository, MessageSenderPort sender,
-            PlatformTransactionManager manager, @Value("${quantia.notificacoes.max-tentativas:5}") int maxTentativas) {
+    public DespachanteNotificacoes(NotificacaoAlertaRepository repository,
+                                   MessageSenderPort sender,
+                                   PlatformTransactionManager manager,
+                                   @Value("${quantia.notificacoes.max-tentativas:5}") int maxTentativas) {
         if (maxTentativas < 1 || maxTentativas > 20) {
             throw new IllegalArgumentException("Limite de tentativas inválido");
         }
+
         this.repository = repository;
         this.sender = sender;
         this.maxTentativas = maxTentativas;
@@ -67,6 +70,7 @@ public class DespachanteNotificacoes {
         if (envio == null) {
             return;
         }
+
         try {
             sender.sendMessage(envio.chatId(), envio.mensagem());
         } catch (RuntimeException exception) {
@@ -99,10 +103,12 @@ public class DespachanteNotificacoes {
 
     private void concluir(Envio envio, String falha) {
         var registro = repository.bloquear(envio.id()).orElse(null);
-        if (registro == null || registro.getStatus() != StatusNotificacaoEnum.EM_ENVIO
+        if (registro == null
+                || registro.getStatus() != StatusNotificacaoEnum.EM_ENVIO
                 || registro.getTentativas() != envio.tentativa()) {
             return;
         }
+
         registro.setUltimaFalha(falha);
         if (falha == null) {
             registro.setStatus(StatusNotificacaoEnum.ENVIADA);

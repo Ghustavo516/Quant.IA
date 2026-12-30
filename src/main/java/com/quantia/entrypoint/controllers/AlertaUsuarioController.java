@@ -24,8 +24,9 @@ public class AlertaUsuarioController implements AlertaApi {
     private final UsuarioTelegramUseCase usuarios;
     private final MercadoDtoMapper mapper;
 
-    public AlertaUsuarioController(AlertaUsuarioUseCase useCase, UsuarioTelegramUseCase usuarios,
-            MercadoDtoMapper mapper) {
+    public AlertaUsuarioController(AlertaUsuarioUseCase useCase,
+                                   UsuarioTelegramUseCase usuarios,
+                                   MercadoDtoMapper mapper) {
         this.useCase = useCase;
         this.usuarios = usuarios;
         this.mapper = mapper;

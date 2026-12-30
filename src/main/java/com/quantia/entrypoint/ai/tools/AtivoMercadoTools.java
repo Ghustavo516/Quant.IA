@@ -24,7 +24,9 @@ public class AtivoMercadoTools {
         this.operacoes = operacoes;
     }
 
-    @Tool(name = "consultarAtivoMercado", returnDirect = true, resultConverter = RespostaTextoConverter.class,
+    @Tool(name = "consultarAtivoMercado",
+            returnDirect = true,
+            resultConverter = RespostaTextoConverter.class,
             description = "Consulta um ativo cadastrado pelo seu ticket.")
     public String consultar(@ToolParam(description = "Ticket do ativo, por exemplo PETR4") String ticket) {
         try {
@@ -35,13 +37,15 @@ public class AtivoMercadoTools {
         }
     }
 
-    @Tool(name = "cadastrarAtivoMercado", returnDirect = true, resultConverter = RespostaTextoConverter.class,
-            description = "Cadastra um ativo no catálogo de mercado, somente quando solicitado"
-            + " explicitamente com ticker, nome e tipo informados. Para ativos em"
-            + " carteira, use registrarLancamentoCarteira.")
+    @Tool(name = "cadastrarAtivoMercado",
+            returnDirect = true,
+            resultConverter = RespostaTextoConverter.class,
+            description = "Cadastra um ativo no catálogo de mercado, somente quando solicitado explicitamente"
+                    + " com ticker, nome e tipo informados. Para ativos em carteira, use registrarLancamentoCarteira.")
     public String cadastrar(@ToolParam(description = "Ticket do ativo") String ticket,
-            @ToolParam(description = "Nome do ativo") String nome,
-            @ToolParam(description = "Tipo: ACAO, FII, ETF ou CRIPTO") TipoVariavelEnum tipo, ToolContext contexto) {
+                            @ToolParam(description = "Nome do ativo") String nome,
+                            @ToolParam(description = "Tipo: ACAO, FII, ETF ou CRIPTO") TipoVariavelEnum tipo,
+                            ToolContext contexto) {
 
         String chave = "cadastrarAtivoMercado:" + String.valueOf(ticket).length() + ":" + ticket + ":"
                 + String.valueOf(nome).length() + ":" + nome + ":" + tipo;

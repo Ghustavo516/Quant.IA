@@ -23,9 +23,13 @@ public class UsuarioTelegramUseCaseImpl implements UsuarioTelegramUseCase {
     @Transactional
     @Override
     public UsuarioDomain obterOuCriar(Long telegramId, Long chatId) {
-        if (telegramId == null || telegramId <= 0 || chatId == null || chatId <= 0) {
+        if (telegramId == null
+                || telegramId <= 0
+                || chatId == null
+                || chatId <= 0) {
             throw new BadRequestException("Usuário do Telegram não identificado");
         }
+
         UsuarioDomain usuario = gateway.buscarPorTelegram(telegramId).orElseGet(() -> {
             UsuarioDomain novo = new UsuarioDomain();
             novo.setIdTelegramUsuario(telegramId);

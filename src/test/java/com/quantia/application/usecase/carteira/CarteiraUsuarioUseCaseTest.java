@@ -20,7 +20,7 @@ import java.util.Optional;
 class CarteiraUsuarioUseCaseTest {
 
     private final CarteiraUsuarioGateway gateway = mock(CarteiraUsuarioGateway.class);
-    private final CarteiraUsuarioUseCaseImpl useCase = new CarteiraUsuarioUseCaseImpl(gateway);
+    private final CarteiraUsuarioUseCase useCase = new CarteiraUsuarioUseCaseImpl(gateway);
 
     @Test
     void consultaSempreUsaIdentidadeDoUsuario() {
@@ -54,10 +54,11 @@ class CarteiraUsuarioUseCaseTest {
     void registraLancamentoComUsuarioETicketNormalizado() {
         LocalDateTime data = LocalDateTime.of(2026, 1, 5, 10, 0);
         useCase.registrarLancamento(1L, 9L, " petr4 ", TipoOperacaoEnum.ENTRADA, 10, new BigDecimal("35.00"), data);
-        verify(gateway).registrarLancamento(1L, 9L, "PETR4", TipoOperacaoEnum.ENTRADA, 10, new BigDecimal("35.00"), data);
+        verify(gateway).registrarLancamento(1L, 9L, "PETR4", TipoOperacaoEnum.ENTRADA, 10, new BigDecimal("35.00"),
+            data);
         assertThrows(BadRequestException.class,
             () -> useCase.registrarLancamento(1L, 9L, "PETR4", TipoOperacaoEnum.ENTRADA, 0, BigDecimal.ONE, data));
         assertThrows(BadRequestException.class, () -> useCase.registrarLancamento(1L, 9L, "PETR4",
-                TipoOperacaoEnum.ENTRADA, 1, new BigDecimal("1.001"), data));
+            TipoOperacaoEnum.ENTRADA, 1, new BigDecimal("1.001"), data));
     }
 }

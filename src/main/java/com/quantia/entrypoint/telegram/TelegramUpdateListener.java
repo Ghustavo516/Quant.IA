@@ -115,7 +115,8 @@ public class TelegramUpdateListener {
     }
 
     boolean processUpdate(Update update) {
-        if (update == null || update.message() == null || update.message().text() == null
+        if (update == null || update.message() == null
+                || update.message().text() == null
                 || update.message().from() == null || update.message().chat() == null) {
             return true;
         }

@@ -16,8 +16,9 @@ public class ConsultaUsuarioUseCaseImpl implements ConsultaUsuarioUseCase {
     private final CarteiraUsuarioUseCase carteiras;
     private final AlertaUsuarioUseCase alertas;
 
-    public ConsultaUsuarioUseCaseImpl(UsuarioTelegramUseCase telegram, CarteiraUsuarioUseCase carteiras,
-            AlertaUsuarioUseCase alertas) {
+    public ConsultaUsuarioUseCaseImpl(UsuarioTelegramUseCase telegram,
+                                      CarteiraUsuarioUseCase carteiras,
+                                      AlertaUsuarioUseCase alertas) {
         this.telegram = telegram;
         this.carteiras = carteiras;
         this.alertas = alertas;
@@ -28,6 +29,7 @@ public class ConsultaUsuarioUseCaseImpl implements ConsultaUsuarioUseCase {
         if (usuarioId == null || usuarioId <= 0) {
             throw new BadRequestException("Usuário não identificado");
         }
+
         UsuarioDomain usuario = new UsuarioDomain();
         usuario.setIdUsuario(usuarioId);
         usuario.setIdTelegramUsuario(telegram.buscarTelegram(usuarioId).orElse(null));

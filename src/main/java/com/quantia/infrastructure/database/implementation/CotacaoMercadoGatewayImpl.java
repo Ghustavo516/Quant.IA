@@ -24,8 +24,9 @@ public class CotacaoMercadoGatewayImpl implements CotacaoMercadoGateway {
 
     private final CotacaoEntityMapper mapper;
 
-    public CotacaoMercadoGatewayImpl(CotacaoMercadoRepository repository, AtivoMercadoRepository ativoRepository,
-            CotacaoEntityMapper mapper) {
+    public CotacaoMercadoGatewayImpl(CotacaoMercadoRepository repository,
+                                     AtivoMercadoRepository ativoRepository,
+                                     CotacaoEntityMapper mapper) {
         this.repository = repository;
         this.ativoRepository = ativoRepository;
         this.mapper = mapper;
@@ -40,13 +41,14 @@ public class CotacaoMercadoGatewayImpl implements CotacaoMercadoGateway {
     @Override
     @Transactional
     public CotacaoDomain registrar(String ticket, BigDecimal preco, LocalDateTime data, String fonte) {
-
         var ativo = ativoRepository.findByCodigoIgnoreCase(ticket)
                 .orElseThrow(() -> new ResourceNotFoundException("Ativo não encontrado"));
+
         var existente = repository.findFirstByAtivoIdAndDataAndFonteAndPreco(ativo.getId(), data, fonte, preco);
         if (existente.isPresent()) {
             return mapper.toDomain(existente.get());
         }
+
         CotacaoMercadoEntity entity = new CotacaoMercadoEntity();
         entity.setAtivo(ativo);
         entity.setPreco(preco);

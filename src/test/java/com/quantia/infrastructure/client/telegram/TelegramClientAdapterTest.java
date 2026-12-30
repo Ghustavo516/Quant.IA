@@ -24,8 +24,10 @@ class TelegramClientAdapterTest {
             partes.add((String) pedido.getParameters().get("text"));
             return resposta;
         });
+
         String texto = "a".repeat(3499) + "😀" + "b".repeat(4000);
         new TelegramClientAdapter(bot).sendMessage(1L, texto);
+
         assertEquals(texto, String.join("", partes));
         assertEquals(3, partes.size());
         assertTrue(

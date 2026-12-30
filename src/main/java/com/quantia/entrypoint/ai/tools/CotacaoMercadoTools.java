@@ -26,6 +26,7 @@ public class CotacaoMercadoTools {
 
     private static final DateTimeFormatter DATA_BRASIL =
             DateTimeFormatter.ofPattern("dd/MM/yyyy 'às' HH:mm").withZone(ZoneId.of("America/Sao_Paulo"));
+
     private static final Pattern TICKER_B3 = Pattern.compile("[A-Z]{4}[0-9]{1,2}F?");
 
     private final CotacaoMercadoUseCase useCase;
@@ -37,12 +38,15 @@ public class CotacaoMercadoTools {
         this.brapi = brapi;
     }
 
-    @Tool(name = "consultarCotacao", returnDirect = true, resultConverter = RespostaTextoConverter.class,
-            description = "Consulta a última cotação por nome da empresa ou ticker. Resolve nomes pela"
-            + " Brapi. Omita nomeOuTicker para continuar com o ativo selecionado. Não" + " confirma fechamento diário.")
+    @Tool(name = "consultarCotacao",
+            returnDirect = true,
+            resultConverter = RespostaTextoConverter.class,
+            description = "Consulta a última cotação por nome da empresa ou ticker. Resolve nomes pela Brapi."
+                    + " Omita nomeOuTicker para continuar com o ativo selecionado. Não confirma fechamento diário.")
     public String consultarComContexto(
-            @ToolParam(required = false, description = "Somente nome da empresa ou ticker, sem preço, fechou ou hoje") String nomeOuTicker,
-            ToolContext contexto) {
+                                       @ToolParam(required = false,
+                                               description = "Somente nome da empresa ou ticker, sem preço, fechou ou hoje") String nomeOuTicker,
+                                       ToolContext contexto) {
         var estado = ContextoFerramenta.estado(contexto);
         String termo = nomeOuTicker;
         if (termo == null || termo.isBlank()) {
@@ -51,6 +55,7 @@ public class CotacaoMercadoTools {
         if (termo == null || termo.isBlank()) {
             return "Informe o ticker ou nome da empresa.";
         }
+
         termo = termo.strip();
         try {
             String codigo = termo.toUpperCase(Locale.ROOT);
@@ -77,21 +82,24 @@ public class CotacaoMercadoTools {
 
     private String cotar(String codigo, ToolContext contexto) {
         CotacaoDomain cotacao = useCase.consultarCotacao(codigo);
+
         var estado = ContextoFerramenta.estado(contexto);
         if (estado != null) {
             estado.ticket(cotacao.getAtivo());
         }
+
         return formatar(cotacao);
     }
 
     private String pesquisar(String nome, ToolContext contexto, String indisponivel) {
         List<AtivoEncontradoDomain> encontrados = brapi.buscarAtivos(nome);
         var codigos = encontrados.stream().map(AtivoEncontradoDomain::ticket).collect(Collectors.toSet());
-        var ativos =
-                encontrados.stream().filter(ativo -> !ativo.ticket().equalsIgnoreCase(indisponivel)).filter(ativo -> {
+        var ativos = encontrados.stream().filter(ativo -> !ativo.ticket().equalsIgnoreCase(indisponivel))
+                .filter(ativo -> {
                     String ticket = ativo.ticket();
                     return !ticket.endsWith("F") || !codigos.contains(ticket.substring(0, ticket.length() - 1));
                 }).distinct().toList();
+
         var estado = ContextoFerramenta.estado(contexto);
         if (estado != null) {
             estado.opcoesAtivos(ativos);
@@ -103,7 +111,8 @@ public class CotacaoMercadoTools {
             var ativo = ativos.getFirst();
             return ativo.nome() + " (" + ativo.ticket() + ")\n" + cotar(ativo.ticket(), contexto);
         }
-        String opcoes = ativos.stream().limit(5).map(ativo -> ativo.ticket() + " — " + ativo.nome())
+        String opcoes = ativos.stream().limit(5)
+                .map(ativo -> ativo.ticket() + " — " + ativo.nome())
                 .collect(Collectors.joining("\n"));
         return "Encontrei estas opções:\n" + opcoes + "\nInforme o ticker desejado.";
     }

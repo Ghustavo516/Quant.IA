@@ -94,8 +94,8 @@ public class EstadoConversa {
         return data;
     }
 
-    public synchronized void lancamento(TipoOperacaoEnum tipo, Integer quantidade, BigDecimal preco,
-            LocalDateTime data) {
+    public synchronized void lancamento(TipoOperacaoEnum tipo, Integer quantidade,
+                                        BigDecimal preco, LocalDateTime data) {
         if (tipo != null) {
             this.tipo = tipo;
         }
@@ -116,13 +116,16 @@ public class EstadoConversa {
                 && ticket == null && opcoesAtivos.isEmpty()) {
             return "";
         }
-        String contexto = "Pendência: %s. Carteira: %s (%s). Ticker: %s".formatted(pendente, carteiraId, nomeCarteira, ticket);
+
+        String contexto =
+                "Pendência: %s. Carteira: %s (%s). Ticker: %s".formatted(pendente, carteiraId, nomeCarteira, ticket);
         if (pendente == PendenciaConversaEnum.LANCAMENTO) {
             contexto += ". Operação: %s, quantidade: %s, preço: %s, data: %s".formatted(tipo, quantidade, preco, data);
         }
         contexto += ". Campos nulos estão em aberto.";
         if (!opcoesAtivos.isEmpty()) {
-            String opcoes = opcoesAtivos.stream().map(ativo -> ativo.ticket() + " (" + ativo.nome() + ")")
+            String opcoes = opcoesAtivos.stream()
+                    .map(ativo -> ativo.ticket() + " (" + ativo.nome() + ")")
                     .collect(Collectors.joining(", "));
             contexto += "\nAtivos encontrados pela Brapi: " + opcoes + ".";
         }

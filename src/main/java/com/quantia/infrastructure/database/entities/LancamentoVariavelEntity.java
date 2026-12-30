@@ -24,7 +24,8 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @Entity
-@Table(name = "lancamento_var", indexes = @Index(name = "ix_lancamento_carteira_data", columnList = "carteira_id,data,id"))
+@Table(name = "lancamento_var",
+        indexes = @Index(name = "ix_lancamento_carteira_data", columnList = "carteira_id,data,id"))
 public class LancamentoVariavelEntity {
 
     @Id

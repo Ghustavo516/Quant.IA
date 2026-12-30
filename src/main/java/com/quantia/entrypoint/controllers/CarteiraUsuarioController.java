@@ -29,8 +29,9 @@ public class CarteiraUsuarioController implements CarteiraApi {
 
     private final CarteiraDtoMapper mapper;
 
-    public CarteiraUsuarioController(CarteiraUsuarioUseCase useCase, UsuarioTelegramUseCase usuarios,
-            CarteiraDtoMapper mapper) {
+    public CarteiraUsuarioController(CarteiraUsuarioUseCase useCase,
+                                     UsuarioTelegramUseCase usuarios,
+                                     CarteiraDtoMapper mapper) {
         this.useCase = useCase;
         this.usuarios = usuarios;
         this.mapper = mapper;
@@ -62,7 +63,7 @@ public class CarteiraUsuarioController implements CarteiraApi {
 
     @Override
     public ResponseEntity<CarteiraResponseDto> renomearCarteira(Long id, Long telegramId,
-            CriarCarteiraRequestDto request) {
+                                                                CriarCarteiraRequestDto request) {
         Long idUsuario = usuarios.buscarIdPorTelegram(telegramId);
         CarteiraDomain carteira = useCase.renomear(idUsuario, id, request.getNome());
         CarteiraResponseDto response = mapper.toResponse(carteira);
@@ -78,7 +79,7 @@ public class CarteiraUsuarioController implements CarteiraApi {
 
     @Override
     public ResponseEntity<List<LancamentoResponseDto>> listarLancamentos(Long id, Long telegramId, String ticket,
-            Integer pagina, Integer tamanho) {
+                                                                         Integer pagina, Integer tamanho) {
         Long usuarioId = usuarios.buscarIdPorTelegram(telegramId);
         var lancamentos = useCase.listarLancamentos(usuarioId, id, ticket, pagina, tamanho);
         return ResponseEntity.ok(mapper.toLancamentos(lancamentos));

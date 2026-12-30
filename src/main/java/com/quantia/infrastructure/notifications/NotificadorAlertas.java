@@ -42,17 +42,24 @@ public class NotificadorAlertas {
     private final Map<String, Falha> reconexoes = new LinkedHashMap<>();
 
     @Autowired
-    public NotificadorAlertas(AlertaUsuarioRepository repository, AlertaNotificacaoUseCase useCase,
-            CotacaoMercadoUseCase cotacoes, @Value("${quantia.alertas.coletar-brapi:true}") boolean coletarBrapi,
-            @Value("${quantia.alertas.backoff-maximo-segundos:900}") long maximo) {
+    public NotificadorAlertas(AlertaUsuarioRepository repository,
+                              AlertaNotificacaoUseCase useCase,
+                              CotacaoMercadoUseCase cotacoes,
+                              @Value("${quantia.alertas.coletar-brapi:true}") boolean coletarBrapi,
+                              @Value("${quantia.alertas.backoff-maximo-segundos:900}") long maximo) {
         this(repository, useCase, cotacoes, coletarBrapi, maximo, Clock.systemUTC());
     }
 
-    public NotificadorAlertas(AlertaUsuarioRepository repository, AlertaNotificacaoUseCase useCase,
-            CotacaoMercadoUseCase cotacoes, boolean coletarBrapi, long maximo, Clock clock) {
+    public NotificadorAlertas(AlertaUsuarioRepository repository,
+                              AlertaNotificacaoUseCase useCase,
+                              CotacaoMercadoUseCase cotacoes,
+                              boolean coletarBrapi,
+                              long maximo,
+                              Clock clock) {
         if (maximo < 60 || maximo > 86400) {
             throw new IllegalArgumentException("Backoff de alertas inválido");
         }
+
         this.repository = repository;
         this.useCase = useCase;
         this.cotacoes = cotacoes;
@@ -74,8 +81,8 @@ public class NotificadorAlertas {
 
     private void verificarComBrapi() {
         Map<String, List<Long>> alertasPorTicket = new LinkedHashMap<>();
-        for (Object[] alerta : repository.buscarIdsETicketsPorStatus(StatusAlertaEnum.ATIVO)) {
-            alertasPorTicket.computeIfAbsent((String) alerta[1], ticket -> new ArrayList<>()).add((Long) alerta[0]);
+        for (var alerta : repository.buscarIdsETicketsPorStatus(StatusAlertaEnum.ATIVO)) {
+            alertasPorTicket.computeIfAbsent(alerta.getTicket(), ticket -> new ArrayList<>()).add(alerta.getId());
         }
         reconexoes.keySet().retainAll(alertasPorTicket.keySet());
 
@@ -90,7 +97,7 @@ public class NotificadorAlertas {
             try {
                 cotacao = cotacoes.consultarCotacao(ticket);
                 cotacoes.registrar(ticket, cotacao.getPreco(),
-                    cotacao.getData().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime(), "BRAPI");
+                        cotacao.getData().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime(), "BRAPI");
                 reconexoes.remove(ticket);
             } catch (RuntimeException exception) {
                 registrarFalha(ticket, falha, exception);
